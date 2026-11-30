@@ -41,7 +41,7 @@ uv sync
 | Java (for SQLInspect) | Temurin 21 JRE | Docker base image `eclipse-temurin:21-jre` |
 | Python (for `tools/**/*.py`) | ≥ 3.9, standard library only | `pyproject.toml` / `uv.lock`, run with `uv run` |
 | cloc (step 1.1) | 2.12 | Not pinned: install it with your package manager. Other versions may give slightly different counts |
-| PostgreSQL (step 1.2) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15` |
+| PostgreSQL (steps 1.2 and 1.3) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15` (moving tag: the digest is printed by `restore_dump.sh`) |
 
 ## 1. Schema reconstruction
 
@@ -231,8 +231,64 @@ wc -l workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv     # expected: 710 an
 comm -23 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in Java, not in the DB: the 6 virtual columns
 comm -13 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in the DB, not in Java: expected empty
 
-docker rm -f ps-check   # when done
+docker rm -f ps-check   # when done (section 1.3 recreates it with tools/physical_schema/restore_dump.sh)
 ```
+
+### 1.3 Physical schema extraction
+
+Details and interpretation: [`01-schema-reconstruction/physical-schema/README.md`](01-schema-reconstruction/physical-schema/README.md#physical-schema-ps), section *Physical schema (PS)*.
+
+| Result | Command | Output | Notes |
+|---|---|---|---|
+| Restored seed dump | `tools/physical_schema/restore_dump.sh` | `workspace/ps/dump.sql`, `workspace/ps/restore.log` (ignored by Git), container `ps-check` | PostgreSQL 15 in Docker. About 5 min the first time; a second run does nothing if the restore is complete. |
+| PS of the 22 tables (CSV) and DDL for DB-Main | `uv run tools/physical_schema/extract_ps.py` | `01-schema-reconstruction/physical-schema/{columns,primary_keys,foreign_keys,indexes,check_constraints}.csv` and `ps_dbmain*.sql` | Reads the catalogue of `ps-check`, about 2 s. Deterministic: a second run gives identical files. Script AI-generated (see [`AI_USAGE.md`](AI_USAGE.md#13-physical-schema-extraction)). |
+
+```bash
+tools/physical_schema/restore_dump.sh
+# Expected, last lines:
+#   [restore_dump] tables in schema adempiere: 1177 (expected: 1177)
+#   [restore_dump] done
+# Note the image digest printed on the "image:" line (postgres:15 is a moving tag).
+# A container ps-check created by hand for section 1.2 (e) has no completion marker:
+# the script removes it and restores again.
+
+uv run tools/physical_schema/extract_ps.py
+# Expected output:
+#                 tables: 22  (expected 22)
+#                columns: 704  (expected 704)
+#           primary keys: 22  (expected 22)
+#     unique constraints: 0  (expected 0)
+#         unique indexes: 1  (expected 1)
+#           foreign keys: 96  (expected 96)
+#  internal foreign keys: 36  (expected 36)
+#      check constraints: 57  (expected 57)
+#    external FK targets: 32 tables
+# note: primary key of A_ASSET_INFO_OTH is (AD_CLIENT_ID), not A_ASSET_INFO_OTH_ID
+# Java check: 710 COLUMNNAME_* constants - 6 virtual columns = 704 columns in the database: ok
+# 01-schema-reconstruction/physical-schema/ps_dbmain.sql: 22 CREATE TABLE, 36 FOREIGN KEY, 57 CHECK
+# 01-schema-reconstruction/physical-schema/ps_dbmain_nofk.sql: 22 CREATE TABLE, 0 FOREIGN KEY, 57 CHECK
+# 01-schema-reconstruction/physical-schema/ps_dbmain_with_stubs.sql: 54 CREATE TABLE, 96 FOREIGN KEY, 57 CHECK
+# 01-schema-reconstruction/physical-schema/ps_dbmain_test_a_asset.sql: 1 CREATE TABLE, 1 FOREIGN KEY, 5 CHECK
+# DDL check: the 4 files load in an empty database: ok
+# Exit code 0. Exit code 2 and an "ERROR:" line if a check fails.
+
+# Determinism: a second run must not change any file
+uv run tools/physical_schema/extract_ps.py > /dev/null && git status --short 01-schema-reconstruction/physical-schema/
+# expected: empty
+
+# Only FK lines differ between the DDL with and without FK
+# (expected: the title line, the "-- Foreign keys" header and the 36 ALTER TABLE lines)
+diff 01-schema-reconstruction/physical-schema/ps_dbmain.sql 01-schema-reconstruction/physical-schema/ps_dbmain_nofk.sql | grep -c '^<'
+# expected: 40 (1 title + 3 header lines + 36 FK)
+
+docker rm -f ps-check   # when every step that needs the database is done
+```
+
+Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys.csv` 25 (22 PK on one column + 1 unique index on two columns), `foreign_keys.csv` 97 (96 FK on one column), `indexes.csv` 25 (23 indexes: 22 PK indexes + 1 unique index on two columns), `check_constraints.csv` 58.
+
+`extract_ps.py` checks itself and stops with exit code 2 if: a table of `database-scope/studied-tables.txt` is missing; the columns of a table differ from the `COLUMNNAME_*` constants of its `I_*.java` minus its virtual columns; a count differs from the values above (`--no-expected` to run on another version, bonus A); a type, `CHECK` form or index is not supported by the DDL generator; PostgreSQL syntax (`::`, `ANY (`, `adempiere.`) is left in a DDL file; a DDL file does not load in an empty database (created and dropped as `ps_ddl_check` on the same server, `--no-ddl-check` to skip). Other options: `--checks drop` (no `CHECK` in the DDL), `--psql "<command>"` (another PostgreSQL server, for example `--psql "psql -h localhost -U postgres -d adempiere"`), `--out`, `--tables`, `--models` (`--help` for the defaults).
+
+**Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain.sql`. *To be filled in after the test: DB-Main version, what was checked, what DB-Main did with the `CHECK` constraints.*
 
 ## 2. Database access analysis
 
@@ -296,6 +352,9 @@ Commands to regenerate every result, in order. Keep this list in sync with the s
 # 1.1: run the commands of section 1.1 above (cloc, Java files per table)
 # 1.2: run the checks of section 1.2 above (read-only, no output file in the repository),
 #      including: uv run tools/physical_schema/scan_migrations.py
+# 1.3: restore the seed dump, then extract the PS (CSV and DDL)
+tools/physical_schema/restore_dump.sh
+uv run tools/physical_schema/extract_ps.py
 
 # 2. Database access analysis
 ./tools/sqlinspect/run_sqlinspect_asset.sh

@@ -73,6 +73,37 @@ The model stopped once, because `git log` cannot date a file in the shallow subm
 
 While applying the review, the model checked its expectations against the files and corrected one of them. The review expected the 2 matches for `M_RequisitionLine` to be the creation of column 100917 and the update of its `FieldLength`. In fact, column 100917 is created by the migration and is not in the dump, so rule 4 cannot map its update. The second match is the update of the existing column 56816 (`C_BPartner_ID`). This limit is documented in the script, in `REPRODUCE.md` and in the README. The model also replaced the positive control `AD_TabCustom`: the new message of rule 1 showed that its match was a reference list (`AD_Ref_Table`), not a schema change.
 
+## 1.3 Physical schema extraction
+
+### Scripts `restore_dump.sh` and `extract_ps.py`, CSV files and DDL
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 29.11.2026 |
+| Specification | [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md), written by the group on 24.11.2026: deliverables, open decisions, expected values, pitfalls, tests and order of work. The prompt below only asked the model to carry out this plan. |
+| Output | [`tools/physical_schema/restore_dump.sh`](tools/physical_schema/restore_dump.sh) and [`tools/physical_schema/extract_ps.py`](tools/physical_schema/extract_ps.py) (header `Author: Claude Opus 5.5`); the files they generate in [`01-schema-reconstruction/physical-schema/`](01-schema-reconstruction/physical-schema/) (5 CSV, 4 `ps_dbmain*.sql`); the sections *Physical schema (PS)* and the file list of its README; section 1.3 of `REPRODUCE.md`; the ticks and corrections in `ROADMAP.md` and `ROADMAP_PS.md`. Nothing was pushed by the model: every change was handed to the group for review. |
+| Check (by the model) | Every value of the oracle of `ROADMAP_PS.md` checked in the catalogue before writing the script, then by the script itself. The 96 FK names compared with the `-- Name: …; Type: FK CONSTRAINT` headers of the dump (identical). Columns compared with the 22 `I_*.java` interfaces (710 − 6 virtual = 704). Two runs give byte-identical files. The 4 DDL files load in an empty database; `ps_dbmain.sql` and `ps_dbmain_nofk.sql` differ only by FK lines; no `::`, `ANY (` or `adempiere.` left. Error cases tested: missing table, wrong database, missing `psql`, a Java constant changed on a copy of the interfaces (each gives exit code 2 and a message). |
+| Check (by the group) | *To be filled in: review of the two scripts, re-run of `REPRODUCE.md` 1.3 with Docker, DB-Main import test by Nathan.* |
+
+**Limits of the model's checks.** Docker Hub was not reachable from the model's environment, so the restore ran on a local PostgreSQL **16** instead of the `postgres:15` container. `restore_dump.sh` was run through a small stand-in for the `docker` command (first restore, second run that does nothing, stopped container, container without the completion marker), and `extract_ps.py` was also run with its default `--psql` (`docker exec … psql`) through the same stand-in, with identical output. The scripts must still be run once with the real Docker and PostgreSQL 15 (`REPRODUCE.md` 1.3). DB-Main was not available: the DDL was only checked against PostgreSQL.
+
+**What the model found that the plan did not expect.** The primary key of `A_ASSET_INFO_OTH` is `AD_CLIENT_ID`, not `A_ASSET_INFO_OTH_ID` (the oracle said "22 PK, all on `<TABLE>_ID`"). The model traced it to migration `186_fixedAssetsIntegration.sql` and to `IsKey = 'N'` on every column of the table in the dictionary; we checked both (see the README, *Anomaly*). A first version of `indexes.csv` listed the PK index of `A_ASSET` twice, because the self-referencing FK points to the same index (`pg_constraint.conindid`); the model found it on the output and restricted the join to PK/UNIQUE constraints.
+
+**Decisions.** The open decisions of `ROADMAP_PS.md` were proposed by the model with their recommended option and accepted by us before the code was written (output directory, `psql --csv` through `subprocess`, container `ps-check`, PK indexes kept in `indexes.csv`, `CHECK` rewritten, internal FK in the main DDL plus a variant with stubs). The last two stay provisional until Nathan's DB-Main test.
+
+Prompt (in French):
+
+```md
+https://github.com/fstormacq/Master2-EIS
+
+Réalise l'extraction du schéma physique en suivant le roadmap du Physical Schema (1.3) dans la section 01-schema-reconstruction.
+
+Attention: ne pousse rien sur le dépôt, ne modifie aucun fichier sans que je sache quoi et où, et détaille ensuite les ajouts que tu as faits.
+```
+
+The model first asked whether it should write the code itself, because `ROADMAP_PS.md` said that the group would write it with the model as a guide, and whether the recommended decisions were fine. We answered yes to both. The detailed plan it followed is [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md).
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`
