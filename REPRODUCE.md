@@ -84,7 +84,7 @@ These commands produce no file in the repository. They are read-only checks that
 | (b) Migrations added after the dump | 18 XML files in `migration/394lts-3.9.4.001/`, plus `build.gradle` and `build.properties` | The 2 build files do not touch the schema |
 | (c) None of the migrations applied after the dump references one of the 22 tables | Highest `SeqNo` of the dump = 9900, the same 18 files as in (b), `0` for each file | XML parsing, by table name, `AD_Table_ID` and `AD_Column_ID` |
 | (d) Virtual columns in the migration scripts | 8 in `979_FA_Stabilization.sql`, 2 of them set back to physical by `980_armen_fix_dictionary.sql` | |
-| (e) Same check in the restored database | 22 tables, exactly 6 virtual columns, 0 extra column | PostgreSQL 15 in Docker, restored by `tools/physical_schema/restore_dump.sh` (about 30 s) |
+| (e) Same check in the restored database | 22 tables, exactly 6 virtual columns, 0 extra column | PostgreSQL 15 in Docker (pinned image). Restore takes about 30 s |
 
 #### (a) and (b): date of the dump and later migrations
 
@@ -178,11 +178,18 @@ grep -nE 'AD_Column_ID=(59319|59320)$' $M/980_armen_fix_dictionary.sql
 
 #### (e): same check in the restored database
 
-The restore is done by the same script as section 1.3, so that both sections use the same container (`ps-check`) and the same pinned image. The script creates the role `adempiere` (the dump grants rights to it), restores with `psql -f` (the dump is plain SQL, not a `pg_restore` archive) and stops at the first SQL error. Details in [1.3](#13-physical-schema-extraction).
+The dump grants rights to a role `adempiere`, which must exist before the restore. The restore uses `psql -f` (the dump is plain SQL, not a `pg_restore` archive), with `ON_ERROR_STOP` so that it stops at the first SQL error. The image is the one pinned in section 1.3 (`postgres:15` is a moving tag). The server is ready only after the line `PostgreSQL init process complete`: before it, `pg_isready` already answers for the temporary server that the image starts to run its init scripts.
+
+Section 1.3 automates these steps in `tools/physical_schema/restore_dump.sh`; running it instead gives the same container.
 
 ```bash
-tools/physical_schema/restore_dump.sh
-# expected, last lines: "tables in schema adempiere: 1177 (expected: 1177)" and "done"
+docker run -d --name ps-check -e POSTGRES_PASSWORD=check -e POSTGRES_DB=adempiere \
+  -v "$PWD/workspace/ps/dump.sql:/dump.sql:ro" postgres:15@sha256:91b9edc40277faf94bc1e3d7ae621b185fa70f3099b94309c4731a8296114870
+until docker logs ps-check 2>&1 | grep 'PostgreSQL init process complete' >/dev/null &&
+      docker exec ps-check pg_isready -U postgres -d adempiere -q; do sleep 1; done
+docker exec ps-check psql -U postgres -d adempiere -q -c 'CREATE ROLE adempiere'
+docker exec ps-check psql -U postgres -d adempiere -q -v ON_ERROR_STOP=1 -f /dump.sql > workspace/ps/restore.log 2>&1
+grep -c ERROR workspace/ps/restore.log   # expected: 0
 ```
 
 Then query the catalogue. `TABLES` holds the 22 table names, comma-separated. The function `psql_ps` runs `psql` in the container and passes `TABLES` as the psql variable `:'tables'`. A function is used rather than a variable such as `PSQL="docker exec …"`, because zsh (the default shell on macOS) does not split `$PSQL` into words and fails with `file name too long`. The commands work the same in bash and zsh.
@@ -227,7 +234,7 @@ wc -l workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv     # expected: 710 an
 comm -23 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in Java, not in the DB: the 6 virtual columns
 comm -13 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in the DB, not in Java: expected empty
 
-# Keep the container ps-check for section 1.3.
+docker rm -f ps-check   # when done (section 1.3 restores it again with tools/physical_schema/restore_dump.sh)
 ```
 
 ### 1.3 Physical schema extraction
