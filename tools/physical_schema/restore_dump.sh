@@ -13,8 +13,9 @@
 # Usage (from anywhere):
 #   tools/physical_schema/restore_dump.sh
 # Environment (optional):
-#   PS_CONTAINER  container name   (default: ps-check, same as REPRODUCE.md 1.2 (e))
-#   PS_IMAGE      PostgreSQL image (default: postgres:15)
+#   PS_CONTAINER  container name   (default: ps-check). extract_ps.py reads the
+#                 same variable, so both scripts always use the same container.
+#   PS_IMAGE      PostgreSQL image (default: postgres:15 pinned by digest, see IMAGE)
 #
 # Output: workspace/ps/dump.sql, workspace/ps/restore.log, a running container.
 # Exit code: 0 on success, non-zero on any error (the restore stops at the
@@ -27,7 +28,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 CONTAINER="${PS_CONTAINER:-ps-check}"
-IMAGE="${PS_IMAGE:-postgres:15}"
+# postgres:15 is a moving tag: the digest pins the exact image (multi-platform
+# index, PostgreSQL 15.20, the image used for the group's run of 01.12.2026).
+IMAGE="${PS_IMAGE:-postgres:15@sha256:91b9edc40277faf94bc1e3d7ae621b185fa70f3099b94309c4731a8296114870}"
 JAR="target/data/seed/Adempiere_pg.jar"
 DUMP="workspace/ps/dump.sql"
 LOG="workspace/ps/restore.log"
@@ -59,15 +62,22 @@ wait_ready() {
 }
 
 # --- Already restored? -------------------------------------------------------
+# A container created from another image (for example by hand with the moving
+# tag postgres:15) is recreated, so that every run uses the same pinned image.
 if container_exists; then
-  container_running || { log "starting existing container $CONTAINER"; docker start "$CONTAINER" >/dev/null; }
-  if docker exec "$CONTAINER" test -f "$MARKER"; then
-    wait_ready
-    log "container $CONTAINER already holds a complete restore: nothing to do"
-    log "image: $(docker inspect -f '{{.Config.Image}}' "$CONTAINER") $(docker image inspect -f '{{index .RepoDigests 0}}' "$(docker inspect -f '{{.Image}}' "$CONTAINER")" 2>/dev/null || true)"
-    exit 0
+  current_image=$(docker inspect -f '{{.Config.Image}}' "$CONTAINER")
+  if [ "$current_image" != "$IMAGE" ]; then
+    log "container $CONTAINER runs $current_image, not $IMAGE: recreating it"
+  else
+    container_running || { log "starting existing container $CONTAINER"; docker start "$CONTAINER" >/dev/null; }
+    if docker exec "$CONTAINER" test -f "$MARKER"; then
+      wait_ready
+      log "container $CONTAINER already holds a complete restore: nothing to do"
+      log "image: $IMAGE"
+      exit 0
+    fi
+    log "container $CONTAINER exists without a complete restore: recreating it"
   fi
-  log "container $CONTAINER exists without a complete restore: recreating it"
   docker rm -f "$CONTAINER" >/dev/null
 fi
 
@@ -95,7 +105,7 @@ log "image: $IMAGE $(docker image inspect -f '{{index .RepoDigests 0}}' "$IMAGE"
 # --- Restore -----------------------------------------------------------------
 # The dump grants rights to the role adempiere: it must exist first.
 docker exec "$CONTAINER" psql -U postgres -d adempiere -X -q -v ON_ERROR_STOP=1 -c 'CREATE ROLE adempiere'
-log "restoring the dump (about 5 min), log in $LOG"
+log "restoring the dump (30 s to a few minutes), log in $LOG"
 if ! docker exec "$CONTAINER" psql -U postgres -d adempiere -X -q -v ON_ERROR_STOP=1 -f /dump.sql > "$LOG" 2>&1; then
   tail -5 "$LOG" >&2
   die "restore failed, see $LOG"

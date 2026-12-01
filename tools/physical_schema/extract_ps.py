@@ -3,7 +3,7 @@
 restored seed dump, and generate a DDL that DB-Main can import.
 
 Input: the PostgreSQL catalogue of the database restored by restore_dump.sh
-(container ps-check). Everything is read from the catalogue (pg_catalog and
+(container ps-check, or $PS_CONTAINER). Everything is read from the catalogue (pg_catalog and
 information_schema), never from the text of the dump: the COPY blocks of the
 dump contain DDL strings that a regex would take for real definitions.
 
@@ -33,7 +33,8 @@ NULL::numeric), FK as ALTER TABLE at the end without DEFERRABLE / ON DELETE
 unique index of A_ASSET written as a UNIQUE constraint so that DB-Main shows it
 as a secondary identifier.
 
-Checks (the script stops with exit code 2 and a message if one fails):
+Checks (the script stops with exit code 2 and a message if one fails, and
+then writes nothing: the files of --out stay as they were):
 
   - every table of the list exists in the schema adempiere;
   - for each table, the columns of the database are the COLUMNNAME_* constants
@@ -55,7 +56,8 @@ Usage (from the repository root, after tools/physical_schema/restore_dump.sh):
 or with plain Python (3.9 or later): python3 tools/physical_schema/extract_ps.py
 
 --psql gives the command that runs psql on the restored database (default:
-psql in the container ps-check). For a local server, e.g.:
+psql in the container $PS_CONTAINER, ps-check by default, the variable read by
+restore_dump.sh). For a local server, e.g.:
     --psql "psql -h localhost -p 5432 -U postgres -d adempiere"
 
 Only the Python standard library is used. psql must support --csv (12+).
@@ -76,7 +78,8 @@ import sys
 
 DEFAULT_TABLES = "database-scope/studied-tables.txt"
 DEFAULT_OUT = "01-schema-reconstruction/physical-schema"
-DEFAULT_PSQL = "docker exec -i ps-check psql -U postgres -d adempiere"
+# Same container as restore_dump.sh: both scripts read PS_CONTAINER.
+DEFAULT_PSQL = f"docker exec -i {os.environ.get('PS_CONTAINER', 'ps-check')} psql -U postgres -d adempiere"
 DEFAULT_MODELS = "target/base/src/org/adempiere/core/domains/models"
 SCHEMA = "adempiere"
 TEST_TABLE = "A_ASSET"
@@ -159,9 +162,10 @@ ORDER BY 1, 2;
 """
 
 # PRIMARY KEY and UNIQUE constraints, plus unique indexes that do not back a
-# PRIMARY KEY, UNIQUE or EXCLUDE constraint of their own table (an FK also has
-# an index in conindid: the index of the referenced key) (there is no UNIQUE constraint in the dump, but
-# there is a unique index on A_ASSET(AD_CLIENT_ID, VALUE)).
+# PRIMARY KEY, UNIQUE or EXCLUDE constraint of their own table. The filter on
+# contype matters: an FK also has an index in conindid, the index of the key it
+# references. There is no UNIQUE constraint in the dump, but there is a unique
+# index on A_ASSET(AD_CLIENT_ID, VALUE).
 SQL_KEYS = f"""
 SELECT upper(r.relname) AS table_name, upper(c.conname) AS constraint_name,
        CASE c.contype WHEN 'p' THEN 'PRIMARY KEY' ELSE 'UNIQUE' END AS kind,
@@ -590,10 +594,10 @@ def main():
             print(f"Java check: {n_java} COLUMNNAME_* constants - {n_virtual} virtual columns"
                   f" = {n_java - n_virtual} columns in the database: ok")
 
-        os.makedirs(args.out, exist_ok=True)
-        for name, (key, fields) in CSV_FIELDS.items():
-            write_csv(os.path.join(args.out, name), ps[key], fields)
-
+        # Nothing is written before every check has passed: the DDL is built and
+        # loaded in an empty database first, then the CSV and DDL files are
+        # written together. A failed run leaves the previous, consistent set of
+        # files untouched (no new CSV next to a stale DDL).
         commit = submodule_commit()
         n_tables = len(tables)
         variants = [
@@ -607,19 +611,24 @@ def main():
         if TEST_TABLE in tables:
             variants.append(("ps_dbmain_test_a_asset.sql", [TEST_TABLE], "internal", False,
                              f"Test file: {TEST_TABLE} only, for the DB-Main import"))
-        written = []
-        for name, tbls, scope, stubs, title in variants:
-            text = ddl(ps, tbls, scope, args.checks, stubs, title, commit)
-            path = os.path.join(args.out, name)
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(text)
-            written.append((path, text))
+        ddl_files = [(os.path.join(args.out, name), ddl(ps, tbls, scope, args.checks, stubs, title, commit))
+                     for name, tbls, scope, stubs, title in variants]
+        for path, text in ddl_files:
             print(f"{path}: {text.count('CREATE TABLE ')} CREATE TABLE, "
                   f"{text.count(' FOREIGN KEY ')} FOREIGN KEY, {text.count(' CHECK (')} CHECK")
 
         if not args.no_ddl_check:
-            check_ddl_loads(psql, written)
-            print(f"DDL check: the {len(written)} files load in an empty database: ok")
+            check_ddl_loads(psql, ddl_files)
+            print(f"DDL check: the {len(ddl_files)} files load in an empty database: ok")
+
+        # Every check passed: write the files.
+        os.makedirs(args.out, exist_ok=True)
+        for name, (key, fields) in CSV_FIELDS.items():
+            write_csv(os.path.join(args.out, name), ps[key], fields)
+        for path, text in ddl_files:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        print(f"written: {len(CSV_FIELDS)} CSV and {len(ddl_files)} DDL files in {args.out}")
     except CheckError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2

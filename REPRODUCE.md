@@ -41,7 +41,7 @@ uv sync
 | Java (for SQLInspect) | Temurin 21 JRE | Docker base image `eclipse-temurin:21-jre` |
 | Python (for `tools/**/*.py`) | ≥ 3.9, standard library only | `pyproject.toml` / `uv.lock`, run with `uv run` |
 | cloc (step 1.1) | 2.12 | Not pinned: install it with your package manager. Other versions may give slightly different counts |
-| PostgreSQL (steps 1.2 and 1.3) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15` (moving tag: the digest is printed by `restore_dump.sh`) |
+| PostgreSQL (steps 1.2 and 1.3) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15@sha256:91b9edc40277…` (PostgreSQL 15.20), pinned by digest in `tools/physical_schema/restore_dump.sh` |
 
 ## 1. Schema reconstruction
 
@@ -84,7 +84,7 @@ These commands produce no file in the repository. They are read-only checks that
 | (b) Migrations added after the dump | 18 XML files in `migration/394lts-3.9.4.001/`, plus `build.gradle` and `build.properties` | The 2 build files do not touch the schema |
 | (c) None of the migrations applied after the dump references one of the 22 tables | Highest `SeqNo` of the dump = 9900, the same 18 files as in (b), `0` for each file | XML parsing, by table name, `AD_Table_ID` and `AD_Column_ID` |
 | (d) Virtual columns in the migration scripts | 8 in `979_FA_Stabilization.sql`, 2 of them set back to physical by `980_armen_fix_dictionary.sql` | |
-| (e) Same check in the restored database | 22 tables, exactly 6 virtual columns, 0 extra column | PostgreSQL 15 in Docker. Restore takes about 5 min |
+| (e) Same check in the restored database | 22 tables, exactly 6 virtual columns, 0 extra column | PostgreSQL 15 in Docker, restored by `tools/physical_schema/restore_dump.sh` (about 30 s) |
 
 #### (a) and (b): date of the dump and later migrations
 
@@ -178,15 +178,11 @@ grep -nE 'AD_Column_ID=(59319|59320)$' $M/980_armen_fix_dictionary.sql
 
 #### (e): same check in the restored database
 
-The dump grants rights to a role `adempiere`, which must exist before the restore. The restore uses `psql -f` (the dump is plain SQL, not a `pg_restore` archive).
+The restore is done by the same script as section 1.3, so that both sections use the same container (`ps-check`) and the same pinned image. The script creates the role `adempiere` (the dump grants rights to it), restores with `psql -f` (the dump is plain SQL, not a `pg_restore` archive) and stops at the first SQL error. Details in [1.3](#13-physical-schema-extraction).
 
 ```bash
-docker run -d --name ps-check -e POSTGRES_PASSWORD=check -e POSTGRES_DB=adempiere \
-  -v "$PWD/workspace/ps/dump.sql:/dump.sql:ro" postgres:15
-until docker exec ps-check pg_isready -U postgres -q; do sleep 2; done; sleep 3
-docker exec ps-check psql -U postgres -d adempiere -q -c 'CREATE ROLE adempiere'
-docker exec ps-check psql -U postgres -d adempiere -q -f /dump.sql > workspace/ps/restore.log 2>&1
-grep -c ERROR workspace/ps/restore.log   # expected: 0
+tools/physical_schema/restore_dump.sh
+# expected, last lines: "tables in schema adempiere: 1177 (expected: 1177)" and "done"
 ```
 
 Then query the catalogue. `TABLES` holds the 22 table names, comma-separated. The function `psql_ps` runs `psql` in the container and passes `TABLES` as the psql variable `:'tables'`. A function is used rather than a variable such as `PSQL="docker exec …"`, because zsh (the default shell on macOS) does not split `$PSQL` into words and fails with `file name too long`. The commands work the same in bash and zsh.
@@ -231,7 +227,7 @@ wc -l workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv     # expected: 710 an
 comm -23 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in Java, not in the DB: the 6 virtual columns
 comm -13 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in the DB, not in Java: expected empty
 
-docker rm -f ps-check   # when done (section 1.3 recreates it with tools/physical_schema/restore_dump.sh)
+# Keep the container ps-check for section 1.3.
 ```
 
 ### 1.3 Physical schema extraction
@@ -240,17 +236,17 @@ Details and interpretation: [`01-schema-reconstruction/physical-schema/README.md
 
 | Result | Command | Output | Notes |
 |---|---|---|---|
-| Restored seed dump | `tools/physical_schema/restore_dump.sh` | `workspace/ps/dump.sql`, `workspace/ps/restore.log` (ignored by Git), container `ps-check` | PostgreSQL 15 in Docker. About 5 min the first time; a second run does nothing if the restore is complete. |
-| PS of the 22 tables (CSV) and DDL for DB-Main | `uv run tools/physical_schema/extract_ps.py` | `01-schema-reconstruction/physical-schema/{columns,primary_keys,foreign_keys,indexes,check_constraints}.csv` and `ps_dbmain*.sql` | Reads the catalogue of `ps-check`, about 2 s. Deterministic: a second run gives identical files. Script AI-generated (see [`AI_USAGE.md`](AI_USAGE.md#13-physical-schema-extraction)). |
+| Restored seed dump | `tools/physical_schema/restore_dump.sh` | `workspace/ps/dump.sql`, `workspace/ps/restore.log` (ignored by Git), container `ps-check` | PostgreSQL 15.20 in Docker, image pinned by digest. About 30 s the first time (01.12.2026, Linux); a second run does nothing if the restore is complete. Container name: `PS_CONTAINER`, read by both scripts (default `ps-check`). |
+| PS of the 22 tables (CSV) and DDL for DB-Main | `uv run tools/physical_schema/extract_ps.py` | `01-schema-reconstruction/physical-schema/{columns,primary_keys,foreign_keys,indexes,check_constraints}.csv` and `ps_dbmain*.sql` | Reads the catalogue of `ps-check` (or `$PS_CONTAINER`), about 2 s. Deterministic: a second run gives identical files. Writes nothing if a check fails. Script AI-generated (see [`AI_USAGE.md`](AI_USAGE.md#13-physical-schema-extraction)). |
 
 ```bash
 tools/physical_schema/restore_dump.sh
 # Expected, last lines:
 #   [restore_dump] tables in schema adempiere: 1177 (expected: 1177)
 #   [restore_dump] done
-# Note the image digest printed on the "image:" line (postgres:15 is a moving tag).
-# A container ps-check created by hand for section 1.2 (e) has no completion marker:
-# the script removes it and restores again.
+#   (and an "image: postgres:15@sha256:91b9edc4…" line: the image is pinned by digest)
+# A container ps-check created from another image (for example by hand with the
+# moving tag postgres:15), or without the completion marker, is removed and restored again.
 
 uv run tools/physical_schema/extract_ps.py
 # Expected output:
@@ -270,7 +266,8 @@ uv run tools/physical_schema/extract_ps.py
 # 01-schema-reconstruction/physical-schema/ps_dbmain_with_stubs.sql: 54 CREATE TABLE, 96 FOREIGN KEY, 57 CHECK
 # 01-schema-reconstruction/physical-schema/ps_dbmain_test_a_asset.sql: 1 CREATE TABLE, 1 FOREIGN KEY, 5 CHECK
 # DDL check: the 4 files load in an empty database: ok
-# Exit code 0. Exit code 2 and an "ERROR:" line if a check fails.
+# written: 5 CSV and 4 DDL files in 01-schema-reconstruction/physical-schema
+# Exit code 0. Exit code 2 and an "ERROR:" line if a check fails; the files are then left unchanged.
 
 # Determinism: a second run must not change any file
 uv run tools/physical_schema/extract_ps.py > /dev/null && git status --short 01-schema-reconstruction/physical-schema/

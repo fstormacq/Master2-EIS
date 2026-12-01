@@ -70,7 +70,7 @@ Relevées dans le DDL du dump le 24.11.2026. Le script doit les retrouver **à p
 - `pg_isready` peut répondre OK pendant le serveur temporaire d'initialisation de l'image. Attendre la ligne `PostgreSQL init process complete` dans `docker logs`, puis `pg_isready`.
 - Sans `ON_ERROR_STOP=1`, `psql` continue après une erreur et renvoie 0.
 - Le dump fait des `GRANT … TO adempiere` : le rôle doit exister avant.
-- `postgres:15` est un tag mobile : noter le digest dans REPRODUCE.
+- `postgres:15` est un tag mobile : noter le digest dans REPRODUCE. *Fait le 01.12.2026 : l'image est figée par digest dans `restore_dump.sh` (`postgres:15@sha256:91b9edc40277…`, PostgreSQL 15.20).*
 
 **Test**
 
