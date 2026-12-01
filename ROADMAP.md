@@ -120,15 +120,20 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 
 ### 1.3 Extraire le schéma physique (PS)
 
-- [ ] Écrire un script `tools/…` qui extrait, pour les 22 tables :
+> Plan détaillé : [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md). Commandes : [`REPRODUCE.md`](REPRODUCE.md#13-physical-schema-extraction).
+
+- [x] Écrire un script `tools/…` qui extrait, pour les 22 tables (`tools/physical_schema/restore_dump.sh`, puis `tools/physical_schema/extract_ps.py`) :
   - tables et colonnes (type, nullabilité, valeur par défaut) ;
   - clés primaires et contraintes `UNIQUE` ;
   - contraintes `CHECK` ;
   - index ;
   - FK déclarées.
-- [ ] Produire les fichiers `columns.csv`, `primary_keys.csv`, `foreign_keys.csv`, `indexes.csv` et `ps.sql`
-- [ ] Rédiger une brève description du PS : nombre de tables, de colonnes et de FK (internes et externes au sous-ensemble), types utilisés, conventions de nommage
-- [ ] Mettre de côté `foreign_keys.csv` : c'est la **vérité terrain** pour la section 1.4
+- [x] Produire les fichiers `columns.csv`, `primary_keys.csv`, `foreign_keys.csv`, `indexes.csv`, `check_constraints.csv` et le DDL pour DB-Main (`ps_dbmain.sql`, `ps_dbmain_nofk.sql`, `ps_dbmain_with_stubs.sql`, `ps_dbmain_test_a_asset.sql`), à la place du `ps.sql` prévu
+- [x] Rédiger une brève description du PS : nombre de tables, de colonnes et de FK (internes et externes au sous-ensemble), types utilisés, conventions de nommage (section *Physical schema (PS)* du [README](01-schema-reconstruction/physical-schema/README.md))
+- [x] Mettre de côté `foreign_keys.csv` : c'est la **vérité terrain** pour la section 1.4 (96 FK, dont 36 internes, colonne `internal`)
+- [ ] Tester l'import de `ps_dbmain_test_a_asset.sql` dans DB-Main (Nathan), puis décider du traitement des FK externes et des `CHECK`
+
+> **Anomalie trouvée, à reprendre en 1.4, 1.5 et 4** : la PK de `A_ASSET_INFO_OTH` est `AD_CLIENT_ID`, pas `A_ASSET_INFO_OTH_ID` (au plus une ligne par client). Origine : migration `186_fixedAssetsIntegration.sql`. Détails dans le [README](01-schema-reconstruction/physical-schema/README.md).
 
 ### 1.4 Inférer les clés étrangères
 
@@ -187,7 +192,7 @@ Le schéma déclare des FK explicites. Il faut donc :
 - [x] Installer SQLInspect en ligne de commande : image Docker `linux/amd64` (`docker/sqlinspect/`, wrapper `tools/sqlinspect/sqlinspect.sh`), portable Linux / macOS (ARM émulé) / Windows
 - [x] Le lancer sur `target/`, en commençant par les modules pertinents : `base/`, `org.adempiere.asset/` (runs `asset` : 8 hotspots ; `base` : 620 hotspots, 633 requêtes)
   - [ ] Éventuellement sur d'autres modules (`client/`, `zkwebui/`…)
-  - [ ] Relancer avec `-schema` quand le `ps.sql` de la 1.3 sera prêt (pour remplir `*-taa.xml`)
+  - [ ] Relancer avec `-schema` maintenant que le DDL de la 1.3 est prêt (`ps_dbmain.sql`), pour remplir `*-taa.xml`
 - [x] Filtrer les résultats sur les requêtes qui touchent les 22 tables (`tools/sqlinspect/sqlinspect_summary.py`, `filtered/`) : **aucune requête** ne touche les 22 tables, 598/633 requêtes de `base` sont `{{na}}` (voir [`02-access-analysis/README.md`](02-access-analysis/README.md))
 - [x] Sauvegarder les sorties brutes dans `02-access-analysis/sqlinspect-results/raw/` (un sous-dossier par run : `asset/`, `base/`)
 - [x] Documenter la commande exacte, la version de l'outil et les éventuels problèmes rencontrés : `tools/sqlinspect/run_sqlinspect_*.sh`, [`REPRODUCE.md`](REPRODUCE.md#21-sqlinspect), [`SQLINSPECT_OUTPUTS.md`](02-access-analysis/sqlinspect-results/SQLINSPECT_OUTPUTS.md), analyse et limites dans [`02-access-analysis/README.md`](02-access-analysis/README.md)
