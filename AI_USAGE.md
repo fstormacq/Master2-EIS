@@ -95,8 +95,6 @@ While applying the review, the model checked its expectations against the files 
 Prompt (in French):
 
 ```md
-https://github.com/fstormacq/Master2-EIS
-
 Réalise l'extraction du schéma physique en suivant le roadmap du Physical Schema (1.3) dans la section 01-schema-reconstruction.
 
 Attention: ne pousse rien sur le dépôt, ne modifie aucun fichier sans que je sache quoi et où, et détaille ensuite les ajouts que tu as faits.
@@ -168,3 +166,56 @@ Prompt (translated from French): *"Check section 1 and add section 2. Prepare se
 | Check | Each limitation checked against the code (`DB.java:742`, `Query` API usage) and the results (`filtered/summary.md`). The explanation of `{{na}}` was checked on all 35 resolved queries: each one passes its SQL string directly to a JDBC method (`conn.prepareStatement(sql)` or `stmt.executeQuery(sql)`). |
 
 Prompts (translated from French): no prompt were given, but the model provided the text limitations based on the results and the ADempiere codebase.
+
+### Python script `tools/physical_schema/check_ddl.py` (check of the DDL before the SQLInspect re-run)
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 02.12.2026 |
+| Role of the model | **Guide and reviewer, not author of the logic.** The model explained the approach, the format of `ps_dbmain.sql` and the pitfalls (order of the tests, `CONSTRAINT` lines taken for columns, composite PK). Florian wrote `read_reference`, `read_ddl` and the comparison. The model then reviewed each part. |
+| Output | Refactoring of `read_reference` (`setdefault`, PK sorted by position). In `main`: the whole terminal output (one line per table with status, columns found / expected and PK, details of each problem, summary line, colours only on a terminal and without `NO_COLOR`). Extra columns in the DDL counted as errors, not as information. Module docstring. |
+| Check (by the model) | Run on `ps_dbmain.sql`, `ps_dbmain_nofk.sql` and `ps_dbmain_with_stubs.sql`: 22 tables, 0 errors, exit code 0 (32 stub tables reported as information for the last one). Run on a copy of `ps_dbmain.sql` broken on purpose (column `UUID` removed from `A_ASSET_INFO_LIC`, PK of `A_DEPRECIATION` removed, extra column in `A_ASSET_SPLIT`, table `A_ASSET_TYPE` removed): the 4 problems reported, exit code 1. |
+| Check (by the group) | Reviewed by Florian, 02.12.2026. |
+
+Prompts (in French, summarised): guide me to write the script simply and efficiently, step by step (reading the CSV, reading the DDL, comparison), without writing it for me; then "review what I did, take care of the display and the terminal output, add this to AI_USAGE".
+
+### Commands to test the runs with schema (`run_sqlinspect_*.sh --schema`)
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 02.12.2026 |
+| Output | The command lines below, given by the model to test both scripts and their outputs at once. Run by Florian. |
+| Results | Exit code 2 for the four wrong calls; 22 tables and 704 columns in both `*-schema.xml`; only `WARN` lines about unresolved imports in the logs; old runs unchanged; `Model.stats` identical with and without schema; `taa.xml`: `asset` 22 statements (22 from the schema, 0 from the Java code), `base` 57 (22 from the schema, 35 from the Java code); no table mapped to the Java statements. |
+
+```bash
+R=02-access-analysis/sqlinspect-results/raw
+
+for s in asset base; do
+  ./tools/sqlinspect/run_sqlinspect_$s.sh --foo;          echo "$s --foo: exit=$?"
+  ./tools/sqlinspect/run_sqlinspect_$s.sh --schema extra; echo "$s --schema extra: exit=$?"
+done
+
+./tools/sqlinspect/run_sqlinspect_asset.sh --schema > /dev/null
+time ./tools/sqlinspect/run_sqlinspect_base.sh --schema > /dev/null
+
+for s in asset base; do
+  echo "$s: $(grep -c '<Table ' $R/$s-schema/adempiere-$s-schema.xml) tables, $(grep -c '<Column ' $R/$s-schema/adempiere-$s-schema.xml) colonnes"
+done
+
+for s in asset base; do
+  echo "== $s"; grep -v " DEBUG " $R/$s-schema/adempiere-$s.log | grep -i "error\|warn\|exception" | head -5
+done
+
+git status --short $R/asset $R/base
+
+for s in asset base; do diff $R/$s/adempiere-$s-Model.stats $R/$s-schema/adempiere-$s-Model.stats && echo "$s: Model.stats identique"; done
+
+for s in asset base; do
+  f=$R/$s-schema/adempiere-$s-taa.xml
+  echo "$s: $(grep -c '<Statement' $f) statements, dont $(grep -c 'Path="01-schema' $f) du schéma et $(grep -c 'Path="/repo/target' $f) du code Java"
+done
+
+grep -A3 'Path="/repo/target' $R/base-schema/adempiere-base-taa.xml | grep -o 'name="[^"]*"' | sort | uniq -c
+```

@@ -1,0 +1,803 @@
+<?xml version="1.0" ?>
+<Project>
+  <Database name="DB">
+    <Schemas>
+      <Schema name="SCH">
+        <Tables>
+          <Table name="A_ASSET">
+            <Columns>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="VALUE" type="VARCHAR(40)"></Column>
+              <Column name="NAME" type="VARCHAR(60)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="HELP" type="VARCHAR(2000)"></Column>
+              <Column name="A_ASSET_GROUP_ID" type="DECIMAL"></Column>
+              <Column name="M_PRODUCT_ID" type="DECIMAL"></Column>
+              <Column name="SERNO" type="VARCHAR(255)"></Column>
+              <Column name="LOT" type="VARCHAR(255)"></Column>
+              <Column name="VERSIONNO" type="VARCHAR(20)"></Column>
+              <Column name="GUARANTEEDATE" type="TIMESTAMP"></Column>
+              <Column name="ASSETSERVICEDATE" type="TIMESTAMP"></Column>
+              <Column name="ISOWNED" type="CHAR(1)"></Column>
+              <Column name="ASSETDEPRECIATIONDATE" type="TIMESTAMP"></Column>
+              <Column name="USELIFEYEARS" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS" type="DECIMAL"></Column>
+              <Column name="LIFEUSEUNITS" type="DECIMAL"></Column>
+              <Column name="USEUNITS" type="DECIMAL"></Column>
+              <Column name="ISDISPOSED" type="CHAR(1)"></Column>
+              <Column name="ASSETDISPOSALDATE" type="TIMESTAMP"></Column>
+              <Column name="ISINPOSESSION" type="CHAR(1)"></Column>
+              <Column name="LOCATIONCOMMENT" type="VARCHAR(255)"></Column>
+              <Column name="M_LOCATOR_ID" type="DECIMAL"></Column>
+              <Column name="C_BPARTNER_ID" type="DECIMAL"></Column>
+              <Column name="C_BPARTNER_LOCATION_ID" type="DECIMAL"></Column>
+              <Column name="C_LOCATION_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="ISDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="ISFULLYDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="AD_USER_ID" type="DECIMAL"></Column>
+              <Column name="M_ATTRIBUTESETINSTANCE_ID" type="DECIMAL"></Column>
+              <Column name="QTY" type="DECIMAL"></Column>
+              <Column name="C_PROJECT_ID" type="DECIMAL"></Column>
+              <Column name="C_BPARTNERSR_ID" type="DECIMAL"></Column>
+              <Column name="M_INOUTLINE_ID" type="DECIMAL"></Column>
+              <Column name="LASTMAINTENENCEDATE" type="TIMESTAMP"></Column>
+              <Column name="NEXTMAINTENENCEDATE" type="TIMESTAMP"></Column>
+              <Column name="LASTMAINTENANCEUSEUNIT" type="DECIMAL"></Column>
+              <Column name="NEXTMAINTENANCEUSEUNIT" type="DECIMAL"></Column>
+              <Column name="LEASETERMINATIONDATE" type="TIMESTAMP"></Column>
+              <Column name="LEASE_BPARTNER_ID" type="DECIMAL"></Column>
+              <Column name="LASTMAINTENANCENOTE" type="VARCHAR(60)"></Column>
+              <Column name="LASTMAINTENANCEDATE" type="TIMESTAMP"></Column>
+              <Column name="LASTMAINTENANCEUNIT" type="DECIMAL"></Column>
+              <Column name="NEXTMAINTENENCEUNIT" type="DECIMAL"></Column>
+              <Column name="A_ASSET_CREATEDATE" type="TIMESTAMP"></Column>
+              <Column name="A_ASSET_REVALDATE" type="TIMESTAMP"></Column>
+              <Column name="A_PARENT_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="A_QTY_CURRENT" type="DECIMAL"></Column>
+              <Column name="A_QTY_ORIGINAL" type="DECIMAL"></Column>
+              <Column name="A_ASSET_CLASS_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_STATUS" type="VARCHAR(2)"></Column>
+              <Column name="A_ASSET_ACTION" type="VARCHAR(2)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="ASSETACTIVATIONDATE" type="TIMESTAMP"></Column>
+              <Column name="INVENTORYNO" type="VARCHAR(30)"></Column>
+              <Column name="A_ASSET_TYPE_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSETTYPE" type="VARCHAR(3)"></Column>
+              <Column name="C_ACTIVITY_ID" type="DECIMAL"></Column>
+              <Column name="MANUFACTURER" type="VARCHAR(30)"></Column>
+              <Column name="MANUFACTUREDYEAR" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+              <Column name="A_ASSET_SPLIT_ID" type="DECIMAL"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_ACCT">
+            <Columns>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="C_ACCTSCHEMA_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_ACCT" type="DECIMAL"></Column>
+              <Column name="A_ACCUMDEPRECIATION_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_LOSS" type="VARCHAR(40)"></Column>
+              <Column name="A_DISPOSAL_GAIN" type="VARCHAR(10)"></Column>
+              <Column name="A_ASSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ACCT_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_MANUAL_PERIOD" type="VARCHAR(2)"></Column>
+              <Column name="A_DEPRECIATION_TABLE_HEADER_ID" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_PRIOR" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_COST_OFFSET" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_CAL_METHOD" type="VARCHAR(3)"></Column>
+              <Column name="A_REVAL_ACCUMDEP_OFFSET_PRIOR" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_ACCUMDEP_OFFSET_CUR" type="VARCHAR(22)"></Column>
+              <Column name="A_PERIOD_START" type="DECIMAL"></Column>
+              <Column name="A_PERIOD_END" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_REVENUE" type="VARCHAR(40)"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="A_SPLIT_PERCENT" type="DECIMAL"></Column>
+              <Column name="A_SALVAGE_VALUE" type="DECIMAL"></Column>
+              <Column name="A_REVAL_DEPEXP_OFFSET" type="VARCHAR(22)"></Column>
+              <Column name="A_DEPRECIATION_VARIABLE_PERC" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_METHOD_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_MANUAL_AMOUNT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_CONV_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_SPREAD_ID" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_GAIN_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_PRIOR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ADEP_OFFSET_PRIOR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ADEP_OFFSET_CUR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_REVENUE_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_LOSS_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_DEPEXP_OFFSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_METHOD_F_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_F_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_CONV_F_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_VARIABLE_PERC_F" type="DECIMAL"></Column>
+              <Column name="VALIDFROM" type="TIMESTAMP"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_ADDITION">
+            <Columns>
+              <Column name="A_ASSET_ADDITION_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="ASSETVALUEAMT" type="DECIMAL"></Column>
+              <Column name="C_INVOICELINE_ID" type="DECIMAL"></Column>
+              <Column name="A_QTY_CURRENT" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(510)"></Column>
+              <Column name="GL_JOURNALBATCH_ID" type="DECIMAL"></Column>
+              <Column name="LINE" type="DECIMAL"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="M_INOUTLINE_ID" type="DECIMAL"></Column>
+              <Column name="DOCUMENTNO" type="VARCHAR(30)"></Column>
+              <Column name="C_INVOICE_ID" type="DECIMAL"></Column>
+              <Column name="A_SOURCETYPE" type="VARCHAR(3)"></Column>
+              <Column name="A_CAPVSEXP" type="VARCHAR(3)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="DOCSTATUS" type="VARCHAR(2)"></Column>
+              <Column name="DOCACTION" type="CHAR(2)"></Column>
+              <Column name="A_CREATEASSET" type="CHAR(1)"></Column>
+              <Column name="ISAPPROVED" type="CHAR(1)"></Column>
+              <Column name="M_MATCHINV_ID" type="DECIMAL"></Column>
+              <Column name="M_PRODUCT_ID" type="DECIMAL"></Column>
+              <Column name="M_ATTRIBUTESETINSTANCE_ID" type="DECIMAL"></Column>
+              <Column name="M_LOCATOR_ID" type="DECIMAL"></Column>
+              <Column name="C_CURRENCY_ID" type="DECIMAL"></Column>
+              <Column name="C_CONVERSIONTYPE_ID" type="DECIMAL"></Column>
+              <Column name="ASSETSOURCEAMT" type="DECIMAL"></Column>
+              <Column name="DELTAUSELIFEYEARS" type="DECIMAL"></Column>
+              <Column name="DELTAUSELIFEYEARS_F" type="DECIMAL"></Column>
+              <Column name="DATEDOC" type="TIMESTAMP"></Column>
+              <Column name="I_FIXEDASSET_ID" type="DECIMAL"></Column>
+              <Column name="DATEACCT" type="TIMESTAMP"></Column>
+              <Column name="CURRENCYRATE" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR_F" type="DECIMAL"></Column>
+              <Column name="C_PROJECT_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="A_ACCUMULATED_DEPR_ADJUST" type="CHAR(1)"></Column>
+              <Column name="ASSETAMTENTERED" type="DECIMAL"></Column>
+              <Column name="POSTED" type="CHAR(1)"></Column>
+              <Column name="A_PERIOD_START" type="DECIMAL"></Column>
+              <Column name="C_CHARGE_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSEDON" type="DECIMAL"></Column>
+              <Column name="A_SALVAGE_VALUE" type="DECIMAL"></Column>
+              <Column name="C_DOCTYPE_ID" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_CHANGE">
+            <Columns>
+              <Column name="A_ASSET_CHANGE_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="CHANGETYPE" type="VARCHAR(3)"></Column>
+              <Column name="CHANGEDATE" type="TIMESTAMP"></Column>
+              <Column name="CHANGEAMT" type="DECIMAL"></Column>
+              <Column name="USELIFEYEARS" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS" type="DECIMAL"></Column>
+              <Column name="LIFEUSEUNITS" type="DECIMAL"></Column>
+              <Column name="ASSETDEPRECIATIONDATE" type="TIMESTAMP"></Column>
+              <Column name="A_ASSET_RETIREMENT_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ADDITION_ID" type="DECIMAL"></Column>
+              <Column name="SERNO" type="VARCHAR(40)"></Column>
+              <Column name="LOT" type="VARCHAR(40)"></Column>
+              <Column name="VERSIONNO" type="VARCHAR(40)"></Column>
+              <Column name="A_ACCUMDEPRECIATION_ACCT" type="DECIMAL"></Column>
+              <Column name="A_ASSET_CREATEDATE" type="TIMESTAMP"></Column>
+              <Column name="A_ASSET_SPREAD_TYPE" type="VARCHAR(10)"></Column>
+              <Column name="A_DEPRECIATION_CALC_TYPE" type="VARCHAR(10)"></Column>
+              <Column name="A_DEPRECIATION_MANUAL_PERIOD" type="VARCHAR(2)"></Column>
+              <Column name="A_QTY_ORIGINAL" type="DECIMAL"></Column>
+              <Column name="A_QTY_CURRENT" type="DECIMAL"></Column>
+              <Column name="A_PERIOD_START" type="DECIMAL"></Column>
+              <Column name="A_PERIOD_END" type="DECIMAL"></Column>
+              <Column name="A_PARENT_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_REVENUE" type="VARCHAR(22)"></Column>
+              <Column name="A_DISPOSAL_LOSS" type="VARCHAR(22)"></Column>
+              <Column name="A_DEPRECIATION_VARIABLE_PERC" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_TABLE_HEADER_ID" type="DECIMAL"></Column>
+              <Column name="C_ACCTSCHEMA_ID" type="DECIMAL"></Column>
+              <Column name="ASSETVALUEAMT" type="DECIMAL"></Column>
+              <Column name="ASSETSERVICEDATE" type="TIMESTAMP"></Column>
+              <Column name="ASSETMARKETVALUEAMT" type="DECIMAL"></Column>
+              <Column name="ASSETDISPOSALDATE" type="TIMESTAMP"></Column>
+              <Column name="ASSETBOOKVALUEAMT" type="DECIMAL"></Column>
+              <Column name="ASSETACCUMDEPRECIATIONAMT" type="DECIMAL"></Column>
+              <Column name="AD_USER_ID" type="DECIMAL"></Column>
+              <Column name="ISINPOSESSION" type="CHAR(1)"></Column>
+              <Column name="ISFULLYDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="ISDISPOSED" type="CHAR(1)"></Column>
+              <Column name="ISDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="DEPRECIATIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="DATEACCT" type="TIMESTAMP"></Column>
+              <Column name="USEUNITS" type="DECIMAL"></Column>
+              <Column name="TEXTDETAILS" type="VARCHAR(60)"></Column>
+              <Column name="POSTINGTYPE" type="VARCHAR(10)"></Column>
+              <Column name="ISOWNED" type="CHAR(1)"></Column>
+              <Column name="CONVENTIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="C_VALIDCOMBINATION_ID" type="DECIMAL"></Column>
+              <Column name="C_LOCATION_ID" type="DECIMAL"></Column>
+              <Column name="C_BPARTNER_LOCATION_ID" type="DECIMAL"></Column>
+              <Column name="C_BPARTNER_ID" type="DECIMAL"></Column>
+              <Column name="A_SPLIT_PERCENT" type="DECIMAL"></Column>
+              <Column name="A_SALVAGE_VALUE" type="DECIMAL"></Column>
+              <Column name="A_REVAL_DEPEXP_OFFSET" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_PRIOR" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET" type="DECIMAL"></Column>
+              <Column name="A_REVAL_CAL_METHOD" type="VARCHAR(3)"></Column>
+              <Column name="A_REVAL_ACCUMDEP_OFFSET_PRIOR" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ACCUMDEP_OFFSET_CUR" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_MANUAL_AMOUNT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_ACCT" type="DECIMAL"></Column>
+              <Column name="A_ASSET_REVALDATE" type="TIMESTAMP"></Column>
+              <Column name="A_ASSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ACCT_ID" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_REVENUE_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_LOSS_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_DEPEXP_OFFSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_PRIOR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ADEP_OFFSET_PRIOR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ADEP_OFFSET_CUR_ACCT" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_CLASS">
+            <Columns>
+              <Column name="A_ASSET_CLASS_ID" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(2000)"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="VALUE" type="VARCHAR(40)"></Column>
+              <Column name="NAME" type="VARCHAR(2000)"></Column>
+              <Column name="A_LIFE_PERIOD_MIN" type="DECIMAL"></Column>
+              <Column name="A_LIFE_PERIOD_MAX" type="DECIMAL"></Column>
+              <Column name="A_VALUE_2004" type="VARCHAR(40)"></Column>
+              <Column name="A_LIFE_PERIOD_2004" type="DECIMAL"></Column>
+              <Column name="MFX_GRUPA" type="DECIMAL"></Column>
+              <Column name="MFX_SUBGRUPA" type="DECIMAL"></Column>
+              <Column name="MFX_CLASA" type="DECIMAL"></Column>
+              <Column name="MFX_SUBCLASA" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_DELIVERY">
+            <Columns>
+              <Column name="A_ASSET_DELIVERY_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="MOVEMENTDATE" type="TIMESTAMP"></Column>
+              <Column name="SERNO" type="VARCHAR(40)"></Column>
+              <Column name="LOT" type="VARCHAR(40)"></Column>
+              <Column name="VERSIONNO" type="VARCHAR(20)"></Column>
+              <Column name="M_INOUTLINE_ID" type="DECIMAL"></Column>
+              <Column name="EMAIL" type="VARCHAR(60)"></Column>
+              <Column name="MESSAGEID" type="VARCHAR(120)"></Column>
+              <Column name="DELIVERYCONFIRMATION" type="VARCHAR(120)"></Column>
+              <Column name="URL" type="VARCHAR(120)"></Column>
+              <Column name="REMOTE_ADDR" type="VARCHAR(60)"></Column>
+              <Column name="REMOTE_HOST" type="VARCHAR(60)"></Column>
+              <Column name="REFERRER" type="VARCHAR(255)"></Column>
+              <Column name="AD_USER_ID" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="M_PRODUCTDOWNLOAD_ID" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+              <Column name="C_BPARTNER_ID" type="DECIMAL"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_DISPOSED">
+            <Columns>
+              <Column name="A_ASSET_DISPOSED_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="A_DISPOSED_DATE" type="TIMESTAMP"></Column>
+              <Column name="A_DISPOSED_REASON" type="VARCHAR(10)"></Column>
+              <Column name="C_PERIOD_ID" type="DECIMAL"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="DATEDOC" type="TIMESTAMP"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="DATEACCT" type="TIMESTAMP"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="A_PROCEEDS" type="DECIMAL"></Column>
+              <Column name="A_DISPOSED_METHOD" type="VARCHAR(2)"></Column>
+              <Column name="A_ASSET_TRADE_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="DOCACTION" type="CHAR(2)"></Column>
+              <Column name="DOCSTATUS" type="VARCHAR(2)"></Column>
+              <Column name="ISAPPROVED" type="CHAR(1)"></Column>
+              <Column name="DOCUMENTNO" type="VARCHAR(30)"></Column>
+              <Column name="A_ACTIVATION_METHOD" type="VARCHAR(2)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="ISDISPOSED" type="CHAR(1)"></Column>
+              <Column name="A_ASSET_STATUS" type="VARCHAR(2)"></Column>
+              <Column name="A_DISPOSAL_AMT" type="DECIMAL"></Column>
+              <Column name="EXPENSE" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR" type="DECIMAL"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="POSTED" type="CHAR(1)"></Column>
+              <Column name="A_ACCUMULATED_DEPR_DELTA" type="DECIMAL"></Column>
+              <Column name="A_ASSET_COST" type="DECIMAL"></Column>
+              <Column name="PROCESSEDON" type="DECIMAL"></Column>
+              <Column name="C_INVOICE_ID" type="DECIMAL"></Column>
+              <Column name="C_INVOICELINE_ID" type="DECIMAL"></Column>
+              <Column name="C_DOCTYPE_ID" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_GROUP">
+            <Columns>
+              <Column name="A_ASSET_GROUP_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="NAME" type="VARCHAR(60)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="HELP" type="VARCHAR(2000)"></Column>
+              <Column name="ISOWNED" type="CHAR(1)"></Column>
+              <Column name="ISDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="ISONEASSETPERUOM" type="CHAR(1)"></Column>
+              <Column name="ISCREATEASACTIVE" type="CHAR(1)"></Column>
+              <Column name="ISTRACKISSUES" type="CHAR(1)"></Column>
+              <Column name="A_ASSET_CLASS_ID" type="DECIMAL"></Column>
+              <Column name="ISDEFAULT" type="CHAR(1)"></Column>
+              <Column name="A_ASSET_TYPE_ID" type="DECIMAL"></Column>
+              <Column name="ISFIXEDASSET" type="CHAR(1)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_GROUP_ACCT">
+            <Columns>
+              <Column name="A_ASSET_GROUP_ID" type="DECIMAL"></Column>
+              <Column name="C_ACCTSCHEMA_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_ACCT" type="DECIMAL"></Column>
+              <Column name="A_ACCUMDEPRECIATION_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_GROUP_ACCT_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_MANUAL_PERIOD" type="VARCHAR(2)"></Column>
+              <Column name="A_DEPRECIATION_VARIABLE_PERC" type="DECIMAL"></Column>
+              <Column name="A_SPLIT_PERCENT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_DEPEXP_OFFSET" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_COST_OFFSET_PRIOR" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_COST_OFFSET" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_CAL_METHOD" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_ACCUMDEP_OFFSET_PRIOR" type="VARCHAR(22)"></Column>
+              <Column name="A_REVAL_ACCUMDEP_OFFSET_CUR" type="VARCHAR(22)"></Column>
+              <Column name="USELIFEYEARS" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS" type="DECIMAL"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="DEPRECIATIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="CONVENTIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="A_DEPRECIATION_TABLE_HEADER_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_MANUAL_AMOUNT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_CALC_TYPE" type="VARCHAR(10)"></Column>
+              <Column name="A_ASSET_SPREAD_TYPE" type="VARCHAR(10)"></Column>
+              <Column name="A_REVAL_DEPEXP_OFFSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_PRIOR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_COST_OFFSET_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ADEP_OFFSET_PRIOR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_REVAL_ADEP_OFFSET_CUR_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_METHOD_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_CONV_F_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_CONV_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_METHOD_F_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_VARIABLE_PERC_F" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_F_ID" type="DECIMAL"></Column>
+              <Column name="USELIFEYEARS_F" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS_F" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_REVENUE_ACCT" type="DECIMAL"></Column>
+              <Column name="A_DISPOSAL_LOSS_ACCT" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_INFO_FIN">
+            <Columns>
+              <Column name="A_ASSET_INFO_FIN_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_DUE_ON" type="VARCHAR(22)"></Column>
+              <Column name="A_FINANCE_METH" type="VARCHAR(2)"></Column>
+              <Column name="A_PURCHASE_OPTION" type="CHAR(1)"></Column>
+              <Column name="A_PURCHASE_OPTION_CREDIT_PER" type="DECIMAL"></Column>
+              <Column name="C_BPARTNER_ID" type="DECIMAL"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="TEXTMSG" type="VARCHAR(510)"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="A_PURCHASE_PRICE" type="DECIMAL"></Column>
+              <Column name="A_PURCHASE_OPTION_CREDIT" type="DECIMAL"></Column>
+              <Column name="A_MONTHLY_PAYMENT" type="DECIMAL"></Column>
+              <Column name="A_EXPIRED_DATE" type="TIMESTAMP"></Column>
+              <Column name="A_CONTRACT_DATE" type="TIMESTAMP"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_INFO_INS">
+            <Columns>
+              <Column name="A_ASSET_INFO_INS_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_INS_VALUE" type="DECIMAL"></Column>
+              <Column name="A_POLICY_NO" type="VARCHAR(100)"></Column>
+              <Column name="A_REPLACE_COST" type="DECIMAL"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="TEXT" type="VARCHAR(510)"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="A_RENEWAL_DATE" type="TIMESTAMP"></Column>
+              <Column name="A_INSURANCE_CO" type="VARCHAR(22)"></Column>
+              <Column name="A_INS_PREMIUM" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_INFO_LIC">
+            <Columns>
+              <Column name="A_ASSET_INFO_LIC_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_LICENSE_FEE" type="DECIMAL"></Column>
+              <Column name="A_RENEWAL_DATE" type="TIMESTAMP"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="TEXT" type="VARCHAR(510)"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="A_STATE" type="VARCHAR(60)"></Column>
+              <Column name="A_LICENSE_NO" type="VARCHAR(120)"></Column>
+              <Column name="A_ISSUING_AGENCY" type="VARCHAR(22)"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_INFO_OTH">
+            <Columns>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_INFO_OTH_ID" type="DECIMAL"></Column>
+              <Column name="A_USER1" type="VARCHAR(3)"></Column>
+              <Column name="A_USER10" type="VARCHAR(3)"></Column>
+              <Column name="A_USER11" type="VARCHAR(10)"></Column>
+              <Column name="A_USER12" type="VARCHAR(10)"></Column>
+              <Column name="A_USER13" type="VARCHAR(10)"></Column>
+              <Column name="A_USER14" type="VARCHAR(10)"></Column>
+              <Column name="A_USER15" type="VARCHAR(10)"></Column>
+              <Column name="A_USER2" type="VARCHAR(3)"></Column>
+              <Column name="A_USER3" type="VARCHAR(3)"></Column>
+              <Column name="A_USER4" type="VARCHAR(3)"></Column>
+              <Column name="A_USER5" type="VARCHAR(3)"></Column>
+              <Column name="A_USER6" type="VARCHAR(3)"></Column>
+              <Column name="A_USER7" type="VARCHAR(3)"></Column>
+              <Column name="A_USER8" type="VARCHAR(3)"></Column>
+              <Column name="A_USER9" type="VARCHAR(3)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="TEXT" type="VARCHAR(510)"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_INFO_TAX">
+            <Columns>
+              <Column name="A_ASSET_INFO_TAX_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_INVESTMENT_CR" type="DECIMAL"></Column>
+              <Column name="A_STATE" type="VARCHAR(60)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="TEXTMSG" type="VARCHAR(510)"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="A_TAX_ENTITY" type="VARCHAR(22)"></Column>
+              <Column name="A_NEW_USED" type="CHAR(1)"></Column>
+              <Column name="A_FINANCE_METH" type="VARCHAR(2)"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_PRODUCT">
+            <Columns>
+              <Column name="A_ASSET_PRODUCT_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="M_PRODUCT_ID" type="DECIMAL"></Column>
+              <Column name="M_ATTRIBUTESETINSTANCE_ID" type="DECIMAL"></Column>
+              <Column name="M_LOCATOR_ID" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="A_QTY_CURRENT" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_SPLIT">
+            <Columns>
+              <Column name="A_ASSET_SPLIT_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_AMOUNT_SPLIT" type="DECIMAL"></Column>
+              <Column name="A_PERCENT_ORIGINAL" type="DECIMAL"></Column>
+              <Column name="A_QTY_CURRENT" type="DECIMAL"></Column>
+              <Column name="A_SPLIT_TYPE" type="VARCHAR(3)"></Column>
+              <Column name="C_PERIOD_ID" type="DECIMAL"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="DATEACCT" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="A_TRANSFER_BALANCE_IS" type="CHAR(1)"></Column>
+              <Column name="A_QTY_SPLIT" type="DECIMAL"></Column>
+              <Column name="A_PERCENT_SPLIT" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_WORKFILE_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_COST" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID_TO" type="VARCHAR(22)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+              <Column name="C_DOCTYPE_ID" type="DECIMAL"></Column>
+              <Column name="DOCUMENTNO" type="VARCHAR(60)"></Column>
+              <Column name="DATEDOC" type="TIMESTAMP"></Column>
+              <Column name="ISAPPROVED" type="CHAR(1)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="DOCSTATUS" type="VARCHAR(2)"></Column>
+              <Column name="DOCACTION" type="CHAR(2)"></Column>
+              <Column name="C_CAMPAIGN_ID" type="DECIMAL"></Column>
+              <Column name="C_ACTIVITY_ID" type="DECIMAL"></Column>
+              <Column name="C_PROJECT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORGTRX_ID" type="DECIMAL"></Column>
+              <Column name="USER1_ID" type="DECIMAL"></Column>
+              <Column name="USER2_ID" type="DECIMAL"></Column>
+              <Column name="USER3_ID" type="DECIMAL"></Column>
+              <Column name="USER4_ID" type="DECIMAL"></Column>
+              <Column name="C_PROJECTPHASE_ID" type="DECIMAL"></Column>
+              <Column name="C_PROJECTTASK_ID" type="DECIMAL"></Column>
+              <Column name="ISCOLLECTIVEASSET" type="CHAR(1)"></Column>
+              <Column name="POSTED" type="CHAR(1)"></Column>
+              <Column name="PROCESSEDON" type="DECIMAL"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_ASSET_TYPE">
+            <Columns>
+              <Column name="A_ASSET_TYPE_ID" type="DECIMAL"></Column>
+              <Column name="NAME" type="VARCHAR(120)"></Column>
+              <Column name="VALUE" type="VARCHAR(40)"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="ISOWNED" type="VARCHAR(2)"></Column>
+              <Column name="ISINPOSESSION" type="VARCHAR(2)"></Column>
+              <Column name="ISDEPRECIABLE" type="VARCHAR(2)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_DEPRECIATION">
+            <Columns>
+              <Column name="A_DEPRECIATION_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="NAME" type="VARCHAR(120)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(510)"></Column>
+              <Column name="DEPRECIATIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="SCRIPT" type="VARCHAR(2000)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="TEXT" type="VARCHAR(2000)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_DEPRECIATION_CONVENTION">
+            <Columns>
+              <Column name="A_DEPRECIATION_CONVENTION_ID" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(510)"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="CONVENTIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="TEXTMSG" type="VARCHAR(2000)"></Column>
+              <Column name="NAME" type="VARCHAR(120)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_DEPRECIATION_EXP">
+            <Columns>
+              <Column name="A_DEPRECIATION_EXP_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_ENTRY_TYPE" type="VARCHAR(3)"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="DATEACCT" type="TIMESTAMP"></Column>
+              <Column name="EXPENSE" type="DECIMAL"></Column>
+              <Column name="ISDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="A_PERIOD" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="DR_ACCOUNT_ID" type="DECIMAL"></Column>
+              <Column name="CR_ACCOUNT_ID" type="DECIMAL"></Column>
+              <Column name="EXPENSE_F" type="DECIMAL"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="HELP" type="VARCHAR(2000)"></Column>
+              <Column name="A_ASSET_COST" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR_F" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS_F" type="DECIMAL"></Column>
+              <Column name="A_ASSET_REMAINING" type="DECIMAL"></Column>
+              <Column name="A_ASSET_REMAINING_F" type="DECIMAL"></Column>
+              <Column name="A_ASSET_COST_DELTA" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR_DELTA" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR_F_DELTA" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ADDITION_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_DISPOSED_ID" type="DECIMAL"></Column>
+              <Column name="A_DEPRECIATION_ENTRY_ID" type="DECIMAL"></Column>
+              <Column name="A_ACCOUNT_NUMBER_ACCT" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_DEPRECIATION_METHOD">
+            <Columns>
+              <Column name="A_DEPRECIATION_METHOD_ID" type="DECIMAL"></Column>
+              <Column name="NAME" type="VARCHAR(120)"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="DEPRECIATIONTYPE" type="VARCHAR(10)"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="TEXT" type="VARCHAR(2000)"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(510)"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+          <Table name="A_DEPRECIATION_WORKFILE">
+            <Columns>
+              <Column name="A_DEPRECIATION_WORKFILE_ID" type="DECIMAL"></Column>
+              <Column name="AD_CLIENT_ID" type="DECIMAL"></Column>
+              <Column name="AD_ORG_ID" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR" type="DECIMAL"></Column>
+              <Column name="A_ASSET_COST" type="DECIMAL"></Column>
+              <Column name="A_ASSET_ID" type="DECIMAL"></Column>
+              <Column name="A_ASSET_LIFE_CURRENT_YEAR" type="DECIMAL"></Column>
+              <Column name="A_PERIOD_FORECAST" type="DECIMAL"></Column>
+              <Column name="A_PRIOR_YEAR_ACCUMULATED_DEPR" type="DECIMAL"></Column>
+              <Column name="POSTINGTYPE" type="CHAR(1)"></Column>
+              <Column name="ISDEPRECIATED" type="CHAR(1)"></Column>
+              <Column name="ISACTIVE" type="CHAR(1)"></Column>
+              <Column name="DATEACCT" type="TIMESTAMP"></Column>
+              <Column name="CREATEDBY" type="DECIMAL"></Column>
+              <Column name="CREATED" type="TIMESTAMP"></Column>
+              <Column name="ASSETDEPRECIATIONDATE" type="TIMESTAMP"></Column>
+              <Column name="A_SALVAGE_VALUE" type="DECIMAL"></Column>
+              <Column name="A_QTY_CURRENT" type="DECIMAL"></Column>
+              <Column name="UPDATEDBY" type="DECIMAL"></Column>
+              <Column name="UPDATED" type="TIMESTAMP"></Column>
+              <Column name="PROCESSING" type="CHAR(1)"></Column>
+              <Column name="A_PERIOD_POSTED" type="DECIMAL"></Column>
+              <Column name="A_LIFE_PERIOD" type="DECIMAL"></Column>
+              <Column name="A_ASSET_LIFE_YEARS" type="DECIMAL"></Column>
+              <Column name="A_BASE_AMOUNT" type="DECIMAL"></Column>
+              <Column name="A_CALC_ACCUMULATED_DEPR" type="DECIMAL"></Column>
+              <Column name="A_CURR_DEP_EXP" type="DECIMAL"></Column>
+              <Column name="A_CURRENT_PERIOD" type="DECIMAL"></Column>
+              <Column name="A_ACCUMULATED_DEPR_F" type="DECIMAL"></Column>
+              <Column name="A_ASSET_LIFE_YEARS_F" type="DECIMAL"></Column>
+              <Column name="A_LIFE_PERIOD_F" type="DECIMAL"></Column>
+              <Column name="USELIFEYEARS" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS" type="DECIMAL"></Column>
+              <Column name="USELIFEYEARS_F" type="DECIMAL"></Column>
+              <Column name="USELIFEMONTHS_F" type="DECIMAL"></Column>
+              <Column name="A_ASSET_REMAINING" type="DECIMAL"></Column>
+              <Column name="A_ASSET_REMAINING_F" type="DECIMAL"></Column>
+              <Column name="A_TIP_FINANTARE" type="CHAR(1)"></Column>
+              <Column name="A_VALOARE_COFINANTARE" type="DECIMAL"></Column>
+              <Column name="A_VALOARE_TERT" type="DECIMAL"></Column>
+              <Column name="DESCRIPTION" type="VARCHAR(255)"></Column>
+              <Column name="A_FUNDINGMODE_ID" type="DECIMAL"></Column>
+              <Column name="PROCESSED" type="CHAR(1)"></Column>
+              <Column name="UUID" type="VARCHAR(36)"></Column>
+            </Columns>
+          </Table>
+        </Tables>
+</Schema>
+    </Schemas>
+  </Database>
+</Project>

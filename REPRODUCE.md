@@ -316,6 +316,31 @@ sqlinspect -projectname adempiere-<run> \
   -outdir 02-access-analysis/sqlinspect-results/raw/<run>
 ```
 
+#### Re-run with the physical schema (`-schema`)
+
+| Result | Command | Output | Notes |
+|---|---|---|---|
+| Check of the DDL given to SQLInspect | `uv run tools/physical_schema/check_ddl.py` | None (terminal only) | Compares `ps_dbmain.sql` (or the file given as argument) with `columns.csv` and `primary_keys.csv`. Expected: `22 studied tables checked, 0 with errors`, exit code 0. Run it before the two commands below. |
+| Asset module with the schema | `./tools/sqlinspect/run_sqlinspect_asset.sh --schema` | `02-access-analysis/sqlinspect-results/raw/asset-schema/adempiere-asset-*` | Same options as the run without schema, plus `-schema 01-schema-reconstruction/physical-schema/ps_dbmain.sql`. About 3 s. |
+| Core module with the schema | `./tools/sqlinspect/run_sqlinspect_base.sh --schema` | `02-access-analysis/sqlinspect-results/raw/base-schema/adempiere-base-*` | Same. About 50 s and 1 GB of memory. |
+
+Expected results (checks below, from the repository root):
+
+```bash
+R=02-access-analysis/sqlinspect-results/raw
+for s in asset base; do
+  grep -c '<Table '  $R/$s-schema/adempiere-$s-schema.xml          # 22: the schema was read
+  grep -c '<Column ' $R/$s-schema/adempiere-$s-schema.xml          # 704
+  diff $R/$s/adempiere-$s-Model.stats $R/$s-schema/adempiere-$s-Model.stats   # no output: same hotspots and queries
+  f=$R/$s-schema/adempiere-$s-taa.xml
+  grep -c 'Path="01-schema' $f                                      # 22: the CREATE TABLE of the schema file
+  grep -c 'Path="/repo/target' $f                                   # asset: 0, base: 35 (the resolved queries)
+  grep -c '<Table ' $f                                              # asset: 22, base: 22 (only the CREATE TABLE; no query of the code is mapped to a studied table)
+done
+```
+
+With `-schema`, `*-taa.xml` also lists the `CREATE TABLE` statements of the schema file; only entries whose path starts with `/repo/target/` come from the code. The `*.log` files contain thousands of `WARN` (imports not resolved, as without schema) and some `MethodSlicer` `ERROR` (Java statements the tool does not support); none is about the schema. The number of these `ERROR` lines can change between runs (53 and 60 for `base`) without changing the results.
+
 ### 2.2 Accesses not detected by SQLInspect
 
 *No command yet.*
@@ -363,6 +388,10 @@ uv run tools/physical_schema/extract_ps.py
 # 2. Database access analysis
 ./tools/sqlinspect/run_sqlinspect_asset.sh
 ./tools/sqlinspect/run_sqlinspect_base.sh
+uv run tools/physical_schema/check_ddl.py
+
+./tools/sqlinspect/run_sqlinspect_asset.sh --schema
+./tools/sqlinspect/run_sqlinspect_base.sh --schema
 uv run tools/sqlinspect/sqlinspect_summary.py
 
 # 3. What-if analysis

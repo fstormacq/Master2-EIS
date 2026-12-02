@@ -1,0 +1,249 @@
+<?xml version="1.0" ?>
+<Metrics>
+  <Database>
+    <Statement Id="104" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="6">
+    </Statement>
+    <Statement Id="316" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="86">
+    </Statement>
+    <Statement Id="456" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="142">
+    </Statement>
+    <Statement Id="631" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="204">
+    </Statement>
+    <Statement Id="842" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="293">
+    </Statement>
+    <Statement Id="903" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="318">
+    </Statement>
+    <Statement Id="977" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="349">
+    </Statement>
+    <Statement Id="1108" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="396">
+    </Statement>
+    <Statement Id="1194" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="425">
+    </Statement>
+    <Statement Id="1325" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="480">
+    </Statement>
+    <Statement Id="1401" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="509">
+    </Statement>
+    <Statement Id="1456" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="531">
+    </Statement>
+    <Statement Id="1516" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="554">
+    </Statement>
+    <Statement Id="1588" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="585">
+    </Statement>
+    <Statement Id="1646" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="607">
+    </Statement>
+    <Statement Id="1699" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="627">
+    </Statement>
+    <Statement Id="1848" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="681">
+    </Statement>
+    <Statement Id="1902" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="701">
+    </Statement>
+    <Statement Id="1954" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="721">
+    </Statement>
+    <Statement Id="2004" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="741">
+    </Statement>
+    <Statement Id="2120" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="785">
+    </Statement>
+    <Statement Id="2168" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="804">
+    </Statement>
+    <Statement Id="2403" Path="/repo/target/base/src/org/compiere/db/DB_MariaDB.java" Line="758">
+      <Metrics>
+        <Metric name="Fields" value="2"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2425" Path="/repo/target/base/src/org/compiere/db/DB_MySQL.java" Line="793">
+      <Metrics>
+        <Metric name="Fields" value="2"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2430" Path="/repo/target/base/src/org/compiere/db/TestConnection.java" Line="150">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2452" Path="/repo/target/base/src/org/compiere/db/DB_PostgreSQL.java" Line="837">
+      <Metrics>
+        <Metric name="Fields" value="2"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2457" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTest.java" Line="332">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2462" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTest.java" Line="430">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2467" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTestPG.java" Line="219">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2472" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTestPG.java" Line="310">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2495" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="148">
+      <Metrics>
+        <Metric name="Fields" value="4"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2519" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="0">
+    </Statement>
+    <Statement Id="2542" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="148">
+      <Metrics>
+        <Metric name="Fields" value="4"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2550" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="180">
+    </Statement>
+    <Statement Id="2566" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="209">
+    </Statement>
+    <Statement Id="2577" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="241">
+    </Statement>
+    <Statement Id="2588" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="241">
+    </Statement>
+    <Statement Id="2624" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+      <Metrics>
+        <Metric name="Fields" value="7"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2703" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+      <Metrics>
+        <Metric name="Fields" value="7"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2736" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+      <Metrics>
+        <Metric name="Fields" value="7"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2809" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+      <Metrics>
+        <Metric name="Fields" value="7"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2817" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="560">
+    </Statement>
+    <Statement Id="2891" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+      <Metrics>
+        <Metric name="Fields" value="8"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2918" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+      <Metrics>
+        <Metric name="Fields" value="8"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="2989" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+      <Metrics>
+        <Metric name="Fields" value="8"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3016" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+      <Metrics>
+        <Metric name="Fields" value="8"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3024" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="849">
+    </Statement>
+    <Statement Id="3033" Path="/repo/target/base/src/org/compiere/model/PO_LOB.java" Line="146">
+    </Statement>
+    <Statement Id="3042" Path="/repo/target/base/src/org/compiere/model/MRegion.java" Line="63">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3050" Path="/repo/target/base/src/org/compiere/model/MCountry.java" Line="139">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3056" Path="/repo/target/base/src/org/compiere/process/InventoryCountCreate.java" Line="363">
+      <Metrics>
+        <Metric name="Fields" value="2"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3065" Path="/repo/target/base/src/org/compiere/process/ColumnEncryption.java" Line="293">
+      <Metrics>
+        <Metric name="Fields" value="2"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3071" Path="/repo/target/base/src/org/compiere/process/ColumnEncryption.java" Line="303">
+    </Statement>
+    <Statement Id="3082" Path="/repo/target/base/src/org/compiere/process/ColumnEncryption.java" Line="379">
+      <Metrics>
+        <Metric name="Fields" value="1"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3129" Path="/repo/target/base/src/org/compiere/process/ReplicationLocal.java" Line="564">
+      <Metrics>
+        <Metric name="Fields" value="3"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3185" Path="/repo/target/base/src/org/compiere/process/ReplicationLocal.java" Line="564">
+      <Metrics>
+        <Metric name="Fields" value="4"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+    <Statement Id="3241" Path="/repo/target/base/src/org/compiere/process/ReplicationLocal.java" Line="564">
+      <Metrics>
+        <Metric name="Fields" value="4"></Metric>
+        <Metric name="Nested Queries" value="0"></Metric>
+        <Metric name="Nesting Level" value="0"></Metric>
+      </Metrics>
+    </Statement>
+</Database>  
+</Metrics>

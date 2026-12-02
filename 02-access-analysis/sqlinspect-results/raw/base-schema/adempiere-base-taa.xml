@@ -1,0 +1,185 @@
+<?xml version="1.0" ?>
+<TableAccesses>
+  <Database>
+    <Statement Id="104" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="6">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="316" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="86">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_ACCT"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="456" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="142">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_ADDITION"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="631" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="204">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_CHANGE"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="842" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="293">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_CLASS"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="903" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="318">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_DELIVERY"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="977" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="349">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_DISPOSED"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1108" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="396">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_GROUP"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1194" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="425">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_GROUP_ACCT"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1325" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="480">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_INFO_FIN"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1401" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="509">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_INFO_INS"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1456" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="531">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_INFO_LIC"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1516" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="554">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_INFO_OTH"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1588" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="585">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_INFO_TAX"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1646" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="607">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_PRODUCT"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1699" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="627">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_SPLIT"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1848" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="681">
+      <Tables>
+        <Table name="DB.SCH.A_ASSET_TYPE"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1902" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="701">
+      <Tables>
+        <Table name="DB.SCH.A_DEPRECIATION"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="1954" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="721">
+      <Tables>
+        <Table name="DB.SCH.A_DEPRECIATION_CONVENTION"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="2004" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="741">
+      <Tables>
+        <Table name="DB.SCH.A_DEPRECIATION_EXP"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="2120" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="785">
+      <Tables>
+        <Table name="DB.SCH.A_DEPRECIATION_METHOD"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="2168" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="804">
+      <Tables>
+        <Table name="DB.SCH.A_DEPRECIATION_WORKFILE"></Table>
+      </Tables>
+    </Statement>
+    <Statement Id="2403" Path="/repo/target/base/src/org/compiere/db/DB_MariaDB.java" Line="758">
+    </Statement>
+    <Statement Id="2425" Path="/repo/target/base/src/org/compiere/db/DB_MySQL.java" Line="793">
+    </Statement>
+    <Statement Id="2430" Path="/repo/target/base/src/org/compiere/db/TestConnection.java" Line="150">
+    </Statement>
+    <Statement Id="2452" Path="/repo/target/base/src/org/compiere/db/DB_PostgreSQL.java" Line="837">
+    </Statement>
+    <Statement Id="2457" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTest.java" Line="332">
+    </Statement>
+    <Statement Id="2462" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTest.java" Line="430">
+    </Statement>
+    <Statement Id="2467" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTestPG.java" Line="219">
+    </Statement>
+    <Statement Id="2472" Path="/repo/target/base/src/org/compiere/dbPort/JdbcTestPG.java" Line="310">
+    </Statement>
+    <Statement Id="2495" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="148">
+    </Statement>
+    <Statement Id="2519" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="0">
+    </Statement>
+    <Statement Id="2542" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="148">
+    </Statement>
+    <Statement Id="2550" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="180">
+    </Statement>
+    <Statement Id="2566" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="209">
+    </Statement>
+    <Statement Id="2577" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="241">
+    </Statement>
+    <Statement Id="2588" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="241">
+    </Statement>
+    <Statement Id="2624" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+    </Statement>
+    <Statement Id="2703" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+    </Statement>
+    <Statement Id="2736" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+    </Statement>
+    <Statement Id="2809" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="523">
+    </Statement>
+    <Statement Id="2817" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="560">
+    </Statement>
+    <Statement Id="2891" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+    </Statement>
+    <Statement Id="2918" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+    </Statement>
+    <Statement Id="2989" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+    </Statement>
+    <Statement Id="3016" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="809">
+    </Statement>
+    <Statement Id="3024" Path="/repo/target/base/src/org/compiere/model/MSequence.java" Line="849">
+    </Statement>
+    <Statement Id="3033" Path="/repo/target/base/src/org/compiere/model/PO_LOB.java" Line="146">
+    </Statement>
+    <Statement Id="3042" Path="/repo/target/base/src/org/compiere/model/MRegion.java" Line="63">
+    </Statement>
+    <Statement Id="3050" Path="/repo/target/base/src/org/compiere/model/MCountry.java" Line="139">
+    </Statement>
+    <Statement Id="3056" Path="/repo/target/base/src/org/compiere/process/InventoryCountCreate.java" Line="363">
+    </Statement>
+    <Statement Id="3065" Path="/repo/target/base/src/org/compiere/process/ColumnEncryption.java" Line="293">
+    </Statement>
+    <Statement Id="3071" Path="/repo/target/base/src/org/compiere/process/ColumnEncryption.java" Line="303">
+    </Statement>
+    <Statement Id="3082" Path="/repo/target/base/src/org/compiere/process/ColumnEncryption.java" Line="379">
+    </Statement>
+    <Statement Id="3129" Path="/repo/target/base/src/org/compiere/process/ReplicationLocal.java" Line="564">
+    </Statement>
+    <Statement Id="3185" Path="/repo/target/base/src/org/compiere/process/ReplicationLocal.java" Line="564">
+    </Statement>
+    <Statement Id="3241" Path="/repo/target/base/src/org/compiere/process/ReplicationLocal.java" Line="564">
+    </Statement>
+</Database>  
+</TableAccesses>

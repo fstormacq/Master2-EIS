@@ -1,7 +1,7 @@
 # What SQLInspect generates
 
 > **Author:** Claude Opus 5.5 (AI-generated), 23.11.2026.
-> Written from the outputs in [`raw/asset/`](raw/asset/) and [`raw/base/`](raw/base/) (SQLInspect `0.4.2.v20241021-1301`, ADempiere `4ae098f`). Checked by hand against those files.
+> Written from the outputs in [`raw/asset/`](raw/asset/) and [`raw/base/`](raw/base/), updated on 02.12.2026 with the runs with schema ([`raw/asset-schema/`](raw/asset-schema/), [`raw/base-schema/`](raw/base-schema/)) (SQLInspect `0.4.2.v20241021-1301`, ADempiere `4ae098f`). Checked by hand against those files.
 
 This note explains the files that SQLInspect writes for each run, and which of them matter for this project.
 
@@ -21,8 +21,8 @@ Each run writes 9 files to the output directory, prefixed with the project name 
 | **`*-javametrics.xml`** | Same figures broken down by package, file and class, plus counts of `SELECT`, `INSERT`, `UPDATE` and `DELETE` | Distribution of accesses in the code (step 2.4) |
 | `*-sqlmetrics.xml` | For each resolved query: number of fields, number of nested queries, nesting level | Query complexity (step 2.4) |
 | `*-sqlsmells.xml` | SQL anti-patterns found in resolved queries, e.g. `IMPLICIT_COLUMNS` for `SELECT *` | Quality assessment (step 4) |
-| `*-taa.xml` | Table and column accesses per statement (*Table Access Analysis*). **Empty here**: SQLInspect needs a schema (`-schema <file.sql>`) to map queries to tables | Usable once the physical schema (step 1.3) is available |
-| `*-schema.xml` | Schema given with `-schema` or inferred with `-inferschema on`. Empty here | Not used |
+| `*-taa.xml` | Table and column accesses per statement (*Table Access Analysis*). One `<Statement>` per resolved query, with the tables and columns it uses. Tables and columns are only filled when a schema is given (`-schema <file.sql>`), and the `CREATE TABLE` of that schema file are listed too | Runs `*-schema/`: no query of the code is mapped to a studied table (see the [README](../README.md#re-run-with-the-physical-schema)) |
+| `*-schema.xml` | Schema given with `-schema` or inferred with `-inferschema on`. Empty in `asset/` and `base/`; 22 tables and 704 columns in the `*-schema/` runs | Check that the schema was read |
 | `*-SQLInspect.stats` | Time (ms) and memory (bytes) per analysis phase (`HOTSPOTS`, `QUERIES`, …, `ALL`). Changes on every run | Only to report run time |
 | `*-androidsmells.xml` | Android-specific smells. Always empty for ADempiere | Not used |
 

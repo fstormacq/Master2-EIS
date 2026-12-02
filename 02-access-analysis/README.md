@@ -29,7 +29,7 @@ Two options had to be chosen:
 | Hotspot finder | `JDBCHotspotFinder` only | ADempiere does not use JPA or Spring for data access. All SQL reaches the database through JDBC, wrapped by ADempiere's own `DB` class (`target/base/src/org/compiere/util/DB.java`) |
 | SQL dialect | `MySQL` | SQLInspect supports MySQL, Apache Impala, SQLite and MongoDB, but **not PostgreSQL**, ADempiere's main database. MySQL is the closest supported dialect; PostgreSQL-specific syntax may not be parsed |
 
-No schema was given to SQLInspect (`-schema`), because the physical schema of step 1.3 is not available yet. As a result, SQLInspect cannot map queries to tables and columns (`*-taa.xml` is empty). Instead, our script [`sqlinspect_summary.py`](../tools/sqlinspect/sqlinspect_summary.py) searches the rebuilt SQL for the names of the 22 tables.
+The first two runs were made without a schema (`-schema`), because the physical schema of step 1.3 was not available yet. As a result, SQLInspect could not map queries to tables and columns. Instead, our script [`sqlinspect_summary.py`](../tools/sqlinspect/sqlinspect_summary.py) searches the rebuilt SQL for the names of the 22 tables.
 
 ### Two runs: why `asset`, then `base`
 
@@ -47,6 +47,22 @@ Three queries are partially resolved: the structure of the SQL is known but the 
 
 Each run has 4 hotspots in files of the fixed-asset list of step 1.1, all `{{na}}`: `CalloutAsset` (×2), `MDepreciationMethod` and `MDepreciationConvention` in `asset`; `CreateAdempiere` (×3) and `MIssueProject` in `base`. The latter only mention a studied table and are not fixed-asset business code.
 
+### Re-run with the physical schema
+
+Once the physical schema of step 1.3 was ready, we ran SQLInspect again on both modules with `-schema ps_dbmain.sql` (`run_sqlinspect_*.sh --schema`, outputs in `raw/asset-schema/` and `raw/base-schema/`). Before that, [`check_ddl.py`](../tools/physical_schema/check_ddl.py) checked that `ps_dbmain.sql` has all the columns and the primary key of the 22 tables, compared with the PostgreSQL catalogue (`columns.csv`, `primary_keys.csv`).
+
+SQLInspect read the whole schema: 22 tables and 704 columns in `*-schema.xml`.
+
+**The schema does not change the detection.** Both runs find the same hotspots and queries as before (620 hotspots, 633 queries and 598 `{{na}}` for `base`; 8 hotspots and 8 queries for `asset`). The schema is only used to map the queries that are *already* rebuilt to tables and columns. It cannot rebuild a `{{na}}` query.
+
+**`*-taa.xml` contains:**
+
+- the 22 `CREATE TABLE` of the schema file itself (`Path="01-schema-reconstruction/..."`). They are not accesses from the code and must be filtered out;
+- for `base`, the 35 resolved queries, the same as in the run without schema, **none of them mapped to a table**. They query tables outside our scope (`AD_Sequence`, `C_Country`, ...), which are not in the schema;
+- for `asset`, nothing from the code, since its 8 queries are all `{{na}}`.
+
+So the result of the first runs is now confirmed by SQLInspect itself, not only by our search for table names: **no query found by SQLInspect accesses the 22 studied tables.**
+
 ### Limitations
 
 > *Limitations identified with the help of Claude Opus 5.5 (23.11.2026), then checked against the code and the results; see [`AI_USAGE.md`](../AI_USAGE.md).*
@@ -61,7 +77,7 @@ After examining the results, we identified several limitations of SQLInspect tha
 
 4. **MySQL dialect**: We had to use the MySQL dialect, because SQLInspect does not support PostgreSQL. PostgreSQL-specific syntax may be parsed incorrectly. The impact is small here, since only 35 queries were resolved and parsed.
 
-5. **No schema given**: SQLInspect was run without a schema, so it cannot map queries to tables and columns. This is because the physical schema of step 1.3 is not available yet.
+5. **Schema only maps resolved queries**: the first runs had no schema. With the schema of step 1.3, SQLInspect maps resolved queries to tables and columns, but this does not help here: none of the 35 resolved queries uses a studied table, and the `{{na}}` queries stay unresolved.
 
 6. **Limited analysis scope**: SQLInspect was only run on the `base/` and `org.adempiere.asset/` modules, and not on other modules such as `client/`, `zkwebui/`, or other custom modules.
 
@@ -71,4 +87,4 @@ After examining the results, we identified several limitations of SQLInspect tha
 
 As a consequence of these limitations, a custom analysis is needed to find the accesses to the 22 studied tables. This will be done in step 2.2, where we will write our own detection scripts for the missed cases. The results of this custom analysis will be merged with the SQLInspect results in step 2.3, and the final inventory will be used to generate statistics and a logical subschema in steps 2.4 and 2.5.
 
-An improvement is planned: once the physical schema of step 1.3 is available, we will rerun SQLInspect with the `-schema` option, so that the resolved queries are mapped to tables and columns (`*-taa.xml`). This will not resolve the `{{na}}` queries.
+The re-run with the physical schema (see above) confirmed that SQLInspect alone cannot find the accesses to the 22 tables.
