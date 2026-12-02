@@ -10,6 +10,8 @@
 | Exigence du prof | Pour chaque table retenue, indiquer d'où elle provient (code source, migrations…) et décrire une démarche **reproductible** |
 
 > **Périmètre revu le 02.12.2026 d'après l'énoncé complet** (*Database Reverse Engineering and Assessment for Java Applications*, WebCampus). Chaque étape commence par ce que l'énoncé demande (**Énoncé**). Ce qui va au-delà est marqué *(facultatif)* : on ne le fait que s'il reste du temps. Rien n'a été supprimé, pour que chacun voie ce qui a changé.
+>
+> **Priorités données par le prof** (présentation du projet, 20.10.2026) : « le cœur du projet, c'est de **trouver des requêtes**, de trouver éventuellement des **clés étrangères**, et d'avoir un **regard critique** sur la façon dont le système est construit, dans son schéma et ses requêtes ». Il préfère qu'on s'investisse dans les **étapes 2 et 3** ; passer moins de temps sur la conceptualisation « n'est pas grave ». Les LLM sont permis, à condition de documenter la démarche, de **vérifier chaque résultat** et de tenir compte de leur **non-déterminisme**. Revu le même jour avec les notes de cours : chaque étape indique les cours de référence et ce qu'ils impliquent.
 
 ---
 
@@ -89,7 +91,7 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 
 ## Étape 1 : schémas PS, LS, CS et clés étrangères
 
-> Cours de référence : 1 (*Introduction to DBRE*) et 5 (*Foreign Key Conceptualization*)
+> Cours de référence : 1 (*Introduction to DBRE* : extraction physique, extraction logique, conceptualisation ; techniques d'analyse du schéma, des données et des requêtes), 2 (*Dynamic Analysis for DBRE* : heuristiques de FK, precision et recall) et 5 (*Foreign Key Conceptualization* : patterns de FK)
 >
 > **Énoncé :** brève présentation du projet ; PS → LS (éventuellement enrichi) → CS. Comme le schéma a des FK explicites : (1) dans quelle mesure on peut les inférer depuis le PS **ou** depuis les requêtes (precision et recall), (2) s'il existe des FK implicites. Sorties : brève description du PS, résultats de l'analyse du schéma et des requêtes (FK implicites), les schémas PS, LS et CS.
 
@@ -144,19 +146,22 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 > **Proposition de simplification (02.12.2026), à valider par Louca.** L'énoncé demande l'inférence « depuis le PS **ou** depuis les requêtes » et des valeurs de precision et recall. H1 et H2 suffisent pour la partie schéma. Pour H3, la 2.2 ne trouve que peu de SQL sur nos tables (environ 26 littéraux, plus les vues) : les jointures peuvent être relevées à la main, sans outil. H4 s'appuie sur des métadonnées presque déclarées : elle est *(facultatif)*. Pour les combinaisons, H1 seule puis H1+H2 (puis + H3 si elle est faite) suffisent.
 
-- [ ] **Heuristique H1, par le nom** : une colonne `X_ID` est candidate vers la PK de la table `X`
+- [ ] **Heuristique H1, par le nom** : une colonne `X_ID` est candidate vers la PK de la table `X`. C'est l'analyse de schéma du cours 2 : la cible est une PK, le type est le même (H2), les noms se ressemblent
+  - [ ] *(facultatif)* Similarité de noms graduée (Jaro-Winkler, comme dans le cours 2) et courbe precision/recall selon le seuil
   - [ ] Gérer les cas particuliers : préfixes, alias comme `A_Parent_Asset_ID`, colonnes `*_Acct`, auto-références
 - [ ] **Heuristique H2, par le type** : la colonne doit avoir le même type que la PK cible
-- [ ] **Heuristique H3, par les requêtes** : extraire les conditions de jointure (`a.col = b.col`) du SQL trouvé à l'étape 2
+- [ ] **Heuristique H3, par les requêtes** : extraire les conditions de jointure (`a.col = b.col`) du SQL trouvé à l'étape 2 (analyse de requêtes, cours 1 et 2)
 - [ ] *(facultatif)* **Heuristique H4, par le dictionnaire** : `AD_Column.AD_Reference_ID` ∈ {Table, TableDir, Search} combiné à `AD_Reference_Value_ID`. Ces données sont dans le dump seed.
 - [ ] Pour chaque heuristique, puis pour leurs combinaisons, calculer :
   - **Precision** = FK correctement inférées / FK inférées
   - **Recall** = FK correctement inférées / FK déclarées
+  - pour H3, donner aussi le recall sur les FK **potentiellement détectables** (celles dont les deux tables apparaissent dans les requêtes trouvées), comme dans le cours 2 : une FK que rien n'exerce ne peut pas être trouvée par les requêtes
 - [ ] Analyser les faux positifs et faux négatifs : pourquoi l'heuristique se trompe-t-elle ? (quelques exemples commentés suffisent)
 - [ ] Lister les **FK implicites**, c'est-à-dire inférées avec confiance mais non déclarées. Pistes à examiner :
   - [ ] les tables `A_ASSET_INFO_*` → `A_ASSET` ;
   - [ ] `AD_CLIENT_ID` et `AD_ORG_ID`, présentes dans toutes les tables ;
   - [ ] les colonnes `*_ID` sans contrainte.
+- [ ] *(facultatif)* Confirmer les FK implicites candidates par **analyse des données** (cours 1) : requête d'inclusion sur la base restaurée (`ps-check`), valeurs orphelines comprises (pattern « 99 % correct » du cours 5)
 - [ ] Ajouter les FK implicites au schéma enrichi
 
 **Livrables :** `01-schema-reconstruction/foreign-key-inference/` (script, candidats, matrice de confusion, tableau precision/recall, liste des FK implicites)
@@ -164,11 +169,15 @@ Le schéma déclare des FK explicites. Il faut donc :
 ### 1.5 Schéma logique (LS)
 
 - [ ] Partir du PS, ajouter les FK implicites et les identifiants secondaires
+- [ ] Retirer les constructions physiques (index) : le LS ne garde que les tables, colonnes, identifiants et FK (cours 5)
+- [ ] Ajouter les 6 colonnes virtuelles (dans `I_*.java` mais pas en base, voir 1.2) ou justifier leur absence. La comparaison `I_*.java` ↔ base de la 1.2 est une **analyse du mapping ORM ↔ base** (cours 1) : la citer comme telle
 - [ ] Repérer les colonnes « techniques » communes à toutes les tables (`AD_Client_ID`, `AD_Org_ID`, `IsActive`, `Created`, `CreatedBy`, `Updated`, `UpdatedBy`, `UUID`) et décider comment les représenter
 - [ ] *(facultatif)* Enrichir avec ce que révèle le code : domaines de valeurs (listes de référence), contraintes métier dans les classes `M*`
 - [ ] Dessiner le LS en notation GER (DB-Main) ou à défaut avec un outil équivalent, et exporter en PNG/SVG
 
 ### 1.6 Schéma conceptuel (CS)
+
+> Le prof : la conceptualisation n'est pas le cœur du projet. Rester sobre, mais montrer qu'on comprend finement au moins une partie du schéma.
 
 - [ ] Abstraire le LS en entités, relations et attributs :
   - remplacer les FK par des types de relations ;
@@ -176,7 +185,8 @@ Le schéma déclare des FK explicites. Il faut donc :
   - repérer les sous-types possibles ;
   - traiter les tables `_ACCT` (une ligne par schéma comptable) ;
   - séparer ce qui relève de la classification, des mouvements et de l'amortissement.
-- [ ] Documenter chaque décision d'abstraction (transformation appliquée et justification)
+- [ ] Interpréter les FK notables avec le **catalogue de patterns du cours 5** : fiches `A_ASSET_INFO_*` (1-1 ? identifiante ?), référence réflexive (ne pas lui inventer de sens sans preuve dans le code ou les données), tables `_ACCT`, PK anormale de `A_ASSET_INFO_OTH`
+- [ ] Documenter les principales décisions d'abstraction (transformation appliquée et justification)
 - [ ] Dessiner le CS
 
 **Livrables de l'étape 1 :** description de l'application, PS, analyse des FK, LS, CS
@@ -187,7 +197,7 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 ## Étape 2 : localiser et analyser les accès à la base
 
-> Cours de référence : 2 (*Dynamic Analysis for DBRE*) et la présentation de SQLInspect
+> Cours de référence : 1 (requêtes dynamiques et ORM comme défis du DBRE), 2 (*Dynamic Analysis for DBRE*), 3 (épisode DAHLIA+ : extraction statique des requêtes JDBC et ORM, tables et colonnes accédées, precision et recall de l'extraction) et la présentation de SQLInspect
 >
 > **Énoncé :** localiser et analyser les requêtes (SQLInspect, LLM ou tout autre outil). Sorties : (1) explication **détaillée** du processus et des outils ; (2) la liste des emplacements d'accès, y compris les accès JDBC « (potentiellement) » non détectés, dans un format structuré, avec **au moins** le fichier et la ligne de début et de fin **ou la ligne de l'appel**, en séparant ce qu'a trouvé SQLInspect du reste ; (3) des statistiques commentées (type, complexité, répartition dans le code) ; (4) le LSS. L'énoncé n'impose ni un outil par mécanisme, ni un parseur, ni l'exhaustivité.
 
@@ -196,7 +206,7 @@ Le schéma déclare des FK explicites. Il faut donc :
 - [x] **À commencer immédiatement** : c'est le poste le plus susceptible de bloquer
 - [x] Installer SQLInspect en ligne de commande : image Docker `linux/amd64` (`docker/sqlinspect/`, wrapper `tools/sqlinspect/sqlinspect.sh`), portable Linux / macOS (ARM émulé) / Windows
 - [x] Le lancer sur `target/`, en commençant par les modules pertinents : `base/`, `org.adempiere.asset/` (runs `asset` : 8 hotspots ; `base` : 620 hotspots, 633 requêtes)
-  - [ ] Éventuellement sur d'autres modules (`client/`, `zkwebui/`…)
+  - [ ] *(facultatif)* Sur d'autres modules (`client/`, `zkwebui/`…) : couverts par le script de la 2.2, qui parcourt tout `target/`
   - [x] Relancer avec `-schema` maintenant que le DDL de la 1.3 est prêt (`ps_dbmain.sql`), pour remplir `*-taa.xml` : DDL vérifié par `tools/physical_schema/check_ddl.py` (22 tables, toutes les colonnes et PK), runs `raw/asset-schema/` et `raw/base-schema/` (`run_sqlinspect_*.sh --schema`). Mêmes hotspots et requêtes ; `*-taa.xml` ne relie **aucune** requête du code aux 22 tables (il liste aussi les 22 `CREATE TABLE` du schéma)
 - [x] Filtrer les résultats sur les requêtes qui touchent les 22 tables (`tools/sqlinspect/sqlinspect_summary.py`, `filtered/`) : **aucune requête** ne touche les 22 tables, 598/633 requêtes de `base` sont `{{na}}` (voir [`02-access-analysis/README.md`](02-access-analysis/README.md))
 - [x] Sauvegarder les sorties brutes dans `02-access-analysis/sqlinspect-results/raw/` (un sous-dossier par run : `asset/`, `base/`)
@@ -218,7 +228,9 @@ Mécanismes à couvrir :
 Démarche (environ 1 jour) :
 - [ ] **Un seul script** de candidats (`tools/access_detection/find_accesses.py`, regex simples, bibliothèque standard) qui parcourt **tout** `target/`, ce qui couvre aussi `client/`, `zkwebui/`… sans relancer SQLInspect. Il écrit une ligne par candidat : fichier, **ligne de l'appel**, mécanisme, extrait de code, et `operation`/`tables` quand une règle simple suffit (`new Query` → `SELECT`, `saveEx` → `INSERT`/`UPDATE`, constante `I_A_*.Table_Name` → table)
 - [ ] Compléter à la main (ou avec un LLM, documenté dans `AI_USAGE.md`) les `operation` et `tables` manquantes ; colonne `detected_by` = `script` / `manual` / `LLM`
-- [ ] Vérifier un échantillon à la main et estimer la précision du script
+- [ ] Vérifier un échantillon à la main et estimer la **précision** du script. Le **recall** n'est pas mesurable sans oracle (le cours 3 utilisait des tests exécutés) : le dire comme limite
+- [ ] Dans le README, justifier l'approche par le cours 3 : un accès ORM **compte comme une requête**, et sa table se déduit du mapping classe → table (`session.save(o)` → `insert into CLIENT` ; chez nous `MAsset` → `A_ASSET`, `saveEx` → `INSERT`/`UPDATE`)
+- [ ] *(facultatif)* Analyse dynamique (cours 2) : traces SQL ou logs PostgreSQL en faisant tourner ADempiere. Lourd ; à citer comme piste et comme limite de l'analyse statique
 - [ ] *(facultatif)* un script par mécanisme, ligne de fin (`end_line`), résolution automatique des `StringBuilder`, typage des variables pour savoir sur quel objet porte `saveEx()`, parseur Java (JavaParser)
 
 ### 2.3 Inventaire structuré des accès
@@ -249,7 +261,7 @@ Démarche (environ 1 jour) :
 - [ ] Tables et colonnes les plus accédées
 - [ ] Complexité des requêtes : nombre de jointures, sous-requêtes, agrégats, requêtes dynamiques (sur le SQL disponible : littéraux, `whereClause` de `Query`, vues)
 - [ ] 3 à 4 graphiques (opérations, mécanismes, répartition par classe ou package, tables les plus accédées), avec un **commentaire pour chacun** : que révèle-t-il du système ? Le reste en tableaux
-- [ ] Comparer SQLInspect aux autres méthodes : qu'est-ce que chacune détecte ou rate ? (un paragraphe)
+- [ ] Comparer SQLInspect aux autres méthodes : qu'est-ce que chacune détecte ou rate ? (un paragraphe ; le prof a cité cette comparaison comme un plus)
 
 ### 2.5 Schéma logique utilisé (LSS)
 
@@ -257,13 +269,13 @@ Démarche (environ 1 jour) :
 - [ ] Déterminer les colonnes utilisées avec un petit script : pour chaque colonne des 22 tables, chercher dans le code son nom dans du SQL, `getX`/`setX` et `COLUMNNAME_X`. Plus simple et plus fiable que de déduire les colonnes accès par accès
 - [ ] Retirer du LS les tables et colonnes jamais accédées
 - [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés
-- [ ] Chiffrer la proportion du LS réellement utilisée
+- [ ] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant)
 
 ### 2.6 Usage d'un LLM (facultatif)
 
 - [ ] Documenter le modèle, les prompts et les dates d'exécution
 - [ ] Vérifier **chaque** résultat dans le code source
-- [ ] *(facultatif)* Comparer plusieurs exécutions et noter les divergences
+- [ ] **Si un LLM sert à détecter des accès** : le lancer plusieurs fois et noter les divergences. Le prof insiste sur le non-déterminisme ; c'est alors une partie de la méthode, pas un bonus. Sans objet si le LLM ne sert qu'à écrire ou relire du code
 
 **Livrables de l'étape 2 :** processus et outils documentés, deux inventaires structurés, statistiques commentées, LSS
 
@@ -271,7 +283,7 @@ Démarche (environ 1 jour) :
 
 ## Étape 3 : analyse what-if
 
-> Cours de référence : 6 (*Data-Intensive System Evolution using Transformation*) pour les co-transformations et la classification S+ / S- / S=
+> Cours de référence : 6 (*Data-Intensive System Evolution using Transformation* : analyse d'impact, modifications conceptuelles / logiques / physiques, classes S+ / S- / S=, co-transformations) et 7 (*… using Generation* : une couche générée entre le programme et la base absorbe une partie des changements)
 >
 > **Énoncé :** au moins 10 scénarios d'évolution du **schéma physique utilisé (PSS)**, c'est-à-dire la partie du PS qui correspond au LSS de la 2.5. Pour chacun : description complète et impact sur les programmes (quels fragments de code changer : classes, méthodes, lignes) pour garder la cohérence.
 
@@ -279,6 +291,8 @@ Démarche (environ 1 jour) :
 
 - [ ] Écrire un petit script d'**analyse d'impact** : pour une table ou une colonne, il cherche dans le code son nom (SQL), `getX`/`setX`, `COLUMNNAME_X` et `I_X.Table_Name`, et s'appuie sur l'inventaire de l'étape 2. Pas d'outil générique
 - [ ] Choisir des scénarios sur des tables et colonnes **du LSS** : sur un élément jamais utilisé, l'impact est nul et le scénario n'apprend rien
+- [ ] Varier les niveaux et les classes (le prof veut des scénarios variés). Une modification **physique** (ajout d'un index) ne change aucune requête (cours 6) : au plus un scénario pour le montrer
+- [ ] On **prépare** l'évolution, on ne la réalise pas (le prof). *(facultatif)* Demander à un LLM le code adapté pour un scénario et juger le résultat
 - [ ] Définir un gabarit commun, `03-what-if-analysis/TEMPLATE.md`
 
 ### 3.2 Scénarios (au moins 10, variés)
@@ -298,12 +312,14 @@ Démarche (environ 1 jour) :
 ### 3.3 Contenu de chaque scénario
 
 - [ ] Description précise de la modification (DDL avant et après)
+- [ ] Niveau de la modification : conceptuel, logique ou physique (cours 6)
 - [ ] Classe sémantique : S+, S- ou S=
 - [ ] *(facultatif, une phrase au maximum)* Impact sur les données : migration nécessaire, perte d'information éventuelle
 - [ ] **Impact sur le code** : liste des fichiers, classes, méthodes et lignes concernés, issue de l'inventaire
 - [ ] Impact sur les artefacts générés et le dictionnaire : `X_*`, `I_*`, `AD_Column`, migrations, vues (une ligne : dans ADempiere, c'est souvent l'impact principal)
 - [ ] Adaptations nécessaires pour garder la cohérence, si c'est possible
-- [ ] *(facultatif)* Possibilité d'automatiser la propagation (co-transformation)
+- [ ] Propagation automatisable ? Une ligne : une co-transformation n'existe que pour S= (cours 6) ; pour S+ et S-, adaptation à la main
+- [ ] Rôle de la couche générée (cours 7) : les `X_*`/`I_*` sont générés à partir du dictionnaire ; un changement passe par le dictionnaire et la régénération, et le compilateur signale une partie du code touché, mais pas le SQL en chaîne de caractères
 
 **Livrable de l'étape 3 :** un fichier par scénario, plus un tableau récapitulatif (scénario, classe, nombre de fichiers et de lignes impactés, difficulté)
 
@@ -328,13 +344,15 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 
 ### 4.2 Code d'accès à la base
 
-- [ ] Mérites : ORM générée, API Query…
+- [ ] Mérites : couche persistante générée à partir du dictionnaire (cours 7), API Query…
 - [ ] Inconvénients, pistes à vérifier :
   - mélange de mécanismes d'accès ;
   - SQL concaténé (maintenance, risque d'injection) ;
   - dispersion des accès ;
   - couplage fort avec les noms de colonnes ;
-  - coût d'évolution révélé par l'étape 3.
+  - coût d'évolution révélé par l'étape 3 ;
+  - incohérences du mapping ORM ↔ base (cours 1) : colonnes virtuelles des `I_*`, PK de `A_ASSET_INFO_OTH` ;
+  - requêtes cachées (concaténation, ORM, `DB.*`) qui empêchent l'analyse automatique et la propagation des changements (cours 6) : les 598 `{{na}}` de SQLInspect en sont une preuve.
 
 ### 4.3 Recommandations
 
@@ -355,7 +373,7 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 
 - [ ] Choisir 3 versions : une ancienne (3.5.x), une intermédiaire (3.8 LTS), et la version actuelle (`4ae098f`)
 - [ ] Extraire le schéma des 22 tables pour chaque version (les dossiers `migration/` donnent les deltas)
-- [ ] Comparer les tables et colonnes ajoutées, supprimées ou modifiées, et l'évolution des FK
+- [ ] Comparer les tables et colonnes ajoutées, supprimées ou modifiées, et l'évolution des FK (comme DAHLIA, cours 3). Piège : distinguer une colonne **supprimée** d'une colonne **renommée**
 - [ ] *(facultatif)* Comparer les requêtes (étape 2 relancée sur les anciennes versions) : l'énoncé dit « schéma et/ou requêtes », le schéma suffit
 - [ ] Commenter l'évolution de la qualité, avec des illustrations (graphiques, diagrammes avant/après)
 
@@ -409,4 +427,5 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 - **Les tables `_ACCT`** et les colonnes `*_Acct` référencent des combinaisons comptables (`C_ValidCombination`), pas une table du même nom : attention à l'heuristique H1.
 - **Une table hors sous-ensemble** peut être la cible d'une FK : distinguez les FK internes et externes dans les chiffres.
 - **Reproductibilité** : chaque fichier généré doit pouvoir être reproduit par une commande documentée.
+- **LLM** : non déterministe ; vérifier chaque ligne qu'il renvoie dans le code avant de la garder.
 - **Ne pas en faire plus que l'énoncé** : avant d'ajouter un outil ou une analyse, vérifier qu'un livrable de l'énoncé le demande. Sinon, le marquer *(facultatif)*.

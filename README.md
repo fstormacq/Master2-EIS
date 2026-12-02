@@ -11,18 +11,18 @@ Group project for **INFOM218 — Software Evolution**, University of Namur (2026
 | **System studied** | ADempiere, `develop` branch, commit [`4ae098f`](https://github.com/adempiere/adempiere/commit/4ae098fd18065f1a658ff56de3b90e63aabfecb2) |
 | **Scope** | Fixed assets functional area: 22 tables, validated by the teaching team on 2 Nov 2026 |
 | **Database** | PostgreSQL |
-| **Status** | In progress: step 1.1 (application overview) and step 2.1 (SQLInspect on `org.adempiere.asset` and `base`, see [`02-access-analysis/README.md`](02-access-analysis/README.md)) done. See [`ROADMAP.md`](ROADMAP.md) for detailed progress |
+| **Status** | Done: 1.1 (application overview), 1.2 (source of the physical schema), 1.3 (physical schema, see [`physical-schema/`](01-schema-reconstruction/physical-schema/README.md)), 2.1 (SQLInspect, with and without the physical schema, see [`02-access-analysis/README.md`](02-access-analysis/README.md)). In progress: 1.4 (foreign keys), 1.5–1.6 (LS, CS), 2.2 (accesses not found by SQLInspect). See [`ROADMAP.md`](ROADMAP.md) for detailed progress |
 | **Team** | Louca Mathieu (spokesperson), Nathan Lambrechts, Florian Stormacq |
 
 ## What this project delivers
 
-| Step | Question answered | Main outputs |
-|---|---|---|
-| **1. Schema recovery** | What does the database look like? | Physical, logical and conceptual schemas; foreign key inference (precision/recall); implicit foreign keys |
-| **2. Database access analysis** | How does the code use the database? | Inventory of database accesses (SQLInspect + other methods), query statistics, used logical subschema |
-| **3. What-if analysis** | What breaks if the schema changes? | At least 10 schema evolution scenarios with their impact on the code |
-| **4. Quality assessment** | Is it well designed? | Strengths, weaknesses and recommendations for the schema and the data access code |
-| *Bonus A* | How did it evolve? | Comparison across three ADempiere versions |
+| Step | Question answered | Main outputs | Methods from the course |
+|---|---|---|---|
+| **1. Schema recovery** | What does the database look like? | Physical, logical and conceptual schemas; foreign key inference (precision/recall); implicit foreign keys | Physical extraction, logical extraction and conceptualization; schema, query and data analysis for foreign keys; foreign key patterns (lectures 1, 2, 5) |
+| **2. Database access analysis** | How does the code use the database? | Inventory of database accesses (SQLInspect + other methods), query statistics, used logical subschema (LSS) | Static extraction of JDBC and ORM queries, accessed tables and columns, precision of the extraction (lectures 2, 3; SQLInspect) |
+| **3. What-if analysis** | What breaks if the schema changes? | At least 10 evolution scenarios on the used part of the schema, with their impact on the code | Impact analysis; conceptual, logical and physical changes; S+ / S- / S= classes; co-transformations; generated access layer (lectures 6, 7) |
+| **4. Quality assessment** | Is it well designed? | Strengths, weaknesses and recommendations for the schema and the data access code | Findings of steps 1 to 3, ORM ↔ database mapping analysis (lecture 1) |
+| *Bonus A* | How did it evolve? | Comparison across three ADempiere versions | Historical schema analysis (lecture 3) |
 
 ## Scope: the fixed assets subset
 
@@ -54,6 +54,7 @@ bonus-version-evolution/   cross-version analysis
 report/                    final report and slides
 target/                    ADempiere source code (Git submodule, read-only)
 workspace/                 Eclipse workspace created by SQLInspect (not versioned)
+docs/                      local course material: statement, lecture notes (not versioned)
 ```
 
 Each folder has its own `README.md`. It explains what the folder contains and which command regenerates it. Every result in this repository is meant to be **reproducible** from the pinned source code.
@@ -79,13 +80,15 @@ Requirements depend on the step. [`REPRODUCE.md`](REPRODUCE.md#0-setup) lists th
 - [uv](https://docs.astral.sh/uv/) for the Python scripts (it installs a suitable Python if needed);
 - [cloc](https://github.com/AlDanial/cloc) for step 1.1.
 
-Step 2.1 in four commands:
+Step 2.1 in a few commands (the runs with `--schema` need the physical schema of step 1.3, already in the repository):
 
 ```bash
-./tools/sqlinspect/sqlinspect.sh -help          # builds the image on first run, then prints the CLI help
-./tools/sqlinspect/run_sqlinspect_asset.sh      # step 2.1 analysis of org.adempiere.asset
-./tools/sqlinspect/run_sqlinspect_base.sh       # step 2.1 analysis of base/
-uv run tools/sqlinspect/sqlinspect_summary.py   # step 2.1 per-run CSV and comparison table
+./tools/sqlinspect/sqlinspect.sh -help                 # builds the image on first run, then prints the CLI help
+./tools/sqlinspect/run_sqlinspect_asset.sh             # analysis of org.adempiere.asset
+./tools/sqlinspect/run_sqlinspect_base.sh              # analysis of base/
+./tools/sqlinspect/run_sqlinspect_asset.sh --schema    # same, with the physical schema (raw/asset-schema/)
+./tools/sqlinspect/run_sqlinspect_base.sh --schema     # same, with the physical schema (raw/base-schema/)
+uv run tools/sqlinspect/sqlinspect_summary.py          # per-run CSV and comparison table
 ```
 
 ## Analysed version

@@ -10,5 +10,6 @@ workspace/
 # --- MacOS Specific ---
 .DS_Store
 
-# --- Course material (not ours to publish) ---
+# --- Course material (not ours to publish): statement, lecture notes, transcriptions ---
 Project-instructions-evolution.pdf
+docs/
