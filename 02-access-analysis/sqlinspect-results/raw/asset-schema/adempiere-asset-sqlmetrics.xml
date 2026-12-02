@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<Metrics>
+  <Database>
+    <Statement Id="104" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="6">
+    </Statement>
+    <Statement Id="316" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="86">
+    </Statement>
+    <Statement Id="456" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="142">
+    </Statement>
+    <Statement Id="631" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="204">
+    </Statement>
+    <Statement Id="842" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="293">
+    </Statement>
+    <Statement Id="903" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="318">
+    </Statement>
+    <Statement Id="977" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="349">
+    </Statement>
+    <Statement Id="1108" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="396">
+    </Statement>
+    <Statement Id="1194" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="425">
+    </Statement>
+    <Statement Id="1325" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="480">
+    </Statement>
+    <Statement Id="1401" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="509">
+    </Statement>
+    <Statement Id="1456" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="531">
+    </Statement>
+    <Statement Id="1516" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="554">
+    </Statement>
+    <Statement Id="1588" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="585">
+    </Statement>
+    <Statement Id="1646" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="607">
+    </Statement>
+    <Statement Id="1699" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="627">
+    </Statement>
+    <Statement Id="1848" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="681">
+    </Statement>
+    <Statement Id="1902" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="701">
+    </Statement>
+    <Statement Id="1954" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="721">
+    </Statement>
+    <Statement Id="2004" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="741">
+    </Statement>
+    <Statement Id="2120" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="785">
+    </Statement>
+    <Statement Id="2168" Path="01-schema-reconstruction/physical-schema/ps_dbmain.sql" Line="804">
+    </Statement>
+</Database>  
+</Metrics>
