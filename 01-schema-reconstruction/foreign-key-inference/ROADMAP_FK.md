@@ -199,5 +199,5 @@ C'est la partie que l'outil ne peut pas faire seul.
    - [x] `REPRODUCE.md` section 1.4 (03.12)
    - [x] `AI_USAGE.md` : ce plan, la passe d'exécution, et une phrase sur la conversation préalable (03.12)
    - [x] `ROADMAP.md` : cocher la 1.4 (03.12)
+   - [x] README de la 1.3 : mettre à jour la phrase sur la vérité terrain de la 1.4
    - [ ] README de la 1.4 : méthode, résultats, analyse des erreurs, FK implicites
-   - [ ] README de la 1.3 : mettre à jour la phrase sur la vérité terrain de la 1.4
