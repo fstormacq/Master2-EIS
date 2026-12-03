@@ -294,6 +294,12 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 
 **Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain.sql`. *To be filled in after the test: DB-Main version, what was checked, what DB-Main did with the `CHECK` constraints.*
 
+### 1.4 Foreign key inference
+
+| Result | Command | Output | Notes |
+|---|---|---|---|
+| Candidate FKs of every heuristic, precision and recall | `uv run tools/fk_inference/fk_infer.py` | `01-schema-reconstruction/foreign-key-inference/*.csv` | Reads the CSVs of step 1.3 and the restored database (container `ps-check`, see 1.3). Deterministic: the CSVs are identical at every run. |
+
 ## 2. Database access analysis
 
 ### 2.1 SQLInspect
@@ -384,6 +390,8 @@ Commands to regenerate every result, in order. Keep this list in sync with the s
 # 1.3: restore the seed dump, then extract the PS (CSV and DDL)
 tools/physical_schema/restore_dump.sh
 uv run tools/physical_schema/extract_ps.py
+# 1.4: infer the FKs (needs the container of 1.3)
+uv run tools/fk_inference/fk_infer.py
 
 # 2. Database access analysis
 ./tools/sqlinspect/run_sqlinspect_asset.sh

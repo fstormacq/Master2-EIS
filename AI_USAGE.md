@@ -102,6 +102,32 @@ Attention: ne pousse rien sur le dépôt, ne modifie aucun fichier sans que je s
 
 The model first asked whether it should write the code itself, because `ROADMAP_PS.md` said that the group would write it with the model as a guide, and whether the recommended decisions were fine. We answered yes to both. The detailed plan it followed is [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md).
 
+## 1.4 Foreign key inference
+
+Before this section, an exploratory conversation with Claude (Claude Opus 5.5, in the Claude app, 21.11 to 02.12.2026) produced throw-away prototypes of the heuristics. They read the text of the dump and are not in the repository; their results only serve as expected values (the "oracle") in the plan below.
+
+### Plan `01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 02.12.2026 |
+| Output | [`ROADMAP_FK.md`](01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md) |
+| Check | Read and validated by Louca on 02.12.2026. Decisions: both scopes (96 and 36 FKs), H4 in this pass, H3 optional, Jaro-Winkler dropped. |
+
+No single prompt: the plan was drafted in the conversation above, at Louca's request, and revised after his remarks.
+
+### Python script `tools/fk_inference/fk_infer.py`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 03.12.2026 |
+| Output | [`tools/fk_inference/fk_infer.py`](tools/fk_inference/fk_infer.py) and the CSVs of [`01-schema-reconstruction/foreign-key-inference/`](01-schema-reconstruction/foreign-key-inference/) |
+| Check | Checks run by the model: the expected values of the plan are found again (one error in the plan corrected: 152 examined columns, not 146); two runs give identical files. Checks by the group: H1 computed by hand on `A_ASSET_GROUP` and `A_ASSET_SPLIT` (02.12.2026) from `columns.csv` and `foreign_keys.csv`: same TP / FP / FN as the script (2 / 2 / 0 and 8 / 3 / 5); script re-run on our machine (03.12.2026): same results. |
+
+Prompt (in French): *"Réalise `ROADMAP_FK.md` de la branche `fk-1.4`, étapes A à E, sur ta copie du dépôt à jour et avec une base restaurée de ton côté. Après chaque étape, lance son test et compare avec l'oracle. Si une valeur diffère, arrête-toi et montre-moi la différence sauf pour H4 dont les valeurs sont à confirmer. Ne fais pas l'étape F : prépare seulement `implicit_candidates.csv`. N'écris rien dans le dépôt GitHub : livre-moi le script et les CSV, je les copierai et vérifierai moi-même. Vérifie aussi que H1 donne TP 2 / FP 2 / FN 0 sur `A_ASSET_GROUP` et 8 / 3 / 5 sur `A_ASSET_SPLIT` pour voir si ça concorde avec la vérification faite manuellement."*
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`

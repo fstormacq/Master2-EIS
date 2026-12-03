@@ -47,7 +47,7 @@ Obtenues avec les prototypes (lecture du texte du dump, mêmes données). Le scr
 |---|---|
 | Tables dans le schéma `adempiere` | 992 tables (et 185 vues, à exclure) |
 | FK déclarées (vérité terrain) | 96, dont 36 internes |
-| Colonnes `*_ID` examinées | 146 (colonnes `*_ID` des 22 tables, hors PK et hors `A_ASSET_INFO_OTH_ID`) |
+| Colonnes `*_ID` examinées | 152 (colonnes `*_ID` des 22 tables, hors PK) ; H1b écarte en plus `A_ASSET_INFO_OTH_ID`, donc 151 *(corrigé le 03.12 : la première version indiquait 146 par erreur, c'est le nombre de FK devinées par H1b)* |
 
 | Heuristique | Portée | Devinées | TP | FP | FN | Précision | Rappel |
 |---|---|---|---|---|---|---|---|
@@ -56,9 +56,14 @@ Obtenues avec les prototypes (lecture du texte du dump, mêmes données). Le scr
 | H2 | identique à H1 | | | | | | |
 | H1b | toutes | 146 | 91 | 55 | 5 | 0,62 | 0,95 |
 | H1b | internes | 41 | 36 | 5 | 0 | 0,88 | 1,00 |
-| H4 *(prototype, à confirmer)* | toutes | 239 | 94 | 145 | 2 | 0,39 | 0,98 |
-| H4 *(prototype, à confirmer)* | internes | 42 | 35 | 7 | 1 | 0,83 | 0,97 |
-| H1b ∪ H4 *(facultatif)* | | *à mesurer* | | | | | |
+| H4 | toutes | 239 | 94 | 145 | 2 | 0,39 | 0,98 |
+| H4 | internes | 42 | 35 | 7 | 1 | 0,83 | 0,97 |
+| H4_TABLES (H4 sans les types fixes) | toutes | 186 | 90 | 96 | 6 | 0,48 | 0,94 |
+| H4_TABLES | internes | 42 | 35 | 7 | 1 | 0,83 | 0,97 |
+| H1b ∪ H4 | toutes | 248 | 96 | 152 | 0 | 0,39 | 1,00 |
+| H1b ∪ H4 | internes | 48 | 36 | 12 | 0 | 0,75 | 1,00 |
+
+H4, H4_TABLES et H1b ∪ H4 : valeurs mesurées par le script final le 03.12 (H4 identique au prototype).
 
 (H1b s'appelait H1PLUS dans les prototypes.)
 
@@ -70,12 +75,12 @@ Détail attendu de H1b (portée « toutes ») : TP par règle = exact 78, suffix
 
 **Règle absolue** (comme en 1.3) : jamais de lecture du texte du dump.
 
-- [ ] Lire `database-scope/studied-tables.txt` (même logique que `load_tables` / `read_table_names`)
-- [ ] Colonnes et types des 22 tables : `physical-schema/columns.csv`
-- [ ] PK des 22 tables : `physical-schema/primary_keys.csv` (lignes `kind = PRIMARY KEY`)
-- [ ] **Vérité terrain** : `physical-schema/foreign_keys.csv` (colonnes `table_name`, `column_name`, `ref_table`, `ref_column`, `internal`). Lue **uniquement** à l'étape D.
-- [ ] Toutes les tables de la base, leur PK et le type de leur PK : requête sur le catalogue de la base restaurée (`pg_constraint`, `contype = 'p'`, une seule colonne ; `information_schema.columns` pour le type), avec le même accès que `extract_ps.py` (`--psql`, conteneur `$PS_CONTAINER`, `ps-check` par défaut)
-- [ ] Pour H4 : `ad_table`, `ad_column`, `ad_ref_table` dans la base restaurée
+- [x] Lire `database-scope/studied-tables.txt` (même logique que `load_tables` / `read_table_names`)
+- [x] Colonnes et types des 22 tables : `physical-schema/columns.csv`
+- [x] PK des 22 tables : `physical-schema/primary_keys.csv` (lignes `kind = PRIMARY KEY`)
+- [x] **Vérité terrain** : `physical-schema/foreign_keys.csv` (colonnes `table_name`, `column_name`, `ref_table`, `ref_column`, `internal`). Lue **uniquement** à l'étape D.
+- [x] Toutes les tables de la base, leur PK et le type de leur PK : requête sur le catalogue de la base restaurée (`pg_constraint`, `contype = 'p'`, une seule colonne ; `information_schema.columns` pour le type), avec le même accès que `extract_ps.py` (`--psql`, conteneur `$PS_CONTAINER`, `ps-check` par défaut)
+- [x] Pour H4 : `ad_table`, `ad_column`, `ad_ref_table` dans la base restaurée
 
 **Pièges**
 
@@ -85,16 +90,16 @@ Détail attendu de H1b (portée « toutes ») : TP par règle = exact 78, suffix
 
 **Test**
 
-- [ ] 22 tables, 704 colonnes, 22 PK, 96 FK dont 36 internes (mêmes valeurs que la 1.3)
-- [ ] 992 tables de base dans le schéma `adempiere`
+- [x] 22 tables, 704 colonnes, 22 PK, 96 FK dont 36 internes (mêmes valeurs que la 1.3)
+- [x] 992 tables de base dans le schéma `adempiere`
 
 ## B. Heuristiques fondées sur le schéma
 
 Une candidate = (table, colonne, table cible, colonne cible, règle).
 
-- [ ] **H1, par le nom** (cours 1 et 2, *schema analysis*) : colonne `X_ID`, qui n'est pas la PK de sa table → table `X`, si `X` existe dans la base. La colonne cible est **la PK réelle de `X`**, lue dans le catalogue. Si `X` n'a pas de PK d'une seule colonne, garder la candidate avec la colonne cible vide et la règle `no_pk`, et l'afficher dans une ligne `note:` (jamais de `?` silencieux)
-- [ ] **H2, par le nom et le type** (cours 2 : « a et b ont le même type ») : H1, et même type que la PK de `X` (comparer `data_type`, `numeric_precision`, `numeric_scale`, `character_maximum_length`). Résultat attendu : identique à H1, car tous les identifiants sont `numeric(10,0)`. Le garder quand même : il coûte quelques lignes et le cours le demande
-- [ ] **H1b, H1 avec les noms de rôle** (cas particuliers listés dans le ROADMAP général), essayés dans cet ordre quand le nom exact échoue :
+- [x] **H1, par le nom** (cours 1 et 2, *schema analysis*) : colonne `X_ID`, qui n'est pas la PK de sa table → table `X`, si `X` existe dans la base. La colonne cible est **la PK réelle de `X`**, lue dans le catalogue. Si `X` n'a pas de PK d'une seule colonne, garder la candidate avec la colonne cible vide et la règle `no_pk`, et l'afficher dans une ligne `note:` (jamais de `?` silencieux)
+- [x] **H2, par le nom et le type** (cours 2 : « a et b ont le même type ») : H1, et même type que la PK de `X` (comparer `data_type`, `numeric_precision`, `numeric_scale`, `character_maximum_length`). Résultat attendu : identique à H1, car tous les identifiants sont `numeric(10,0)`. Le garder quand même : il coûte quelques lignes et le cours le demande
+- [x] **H1b, H1 avec les noms de rôle** (cas particuliers listés dans le ROADMAP général), essayés dans cet ordre quand le nom exact échoue :
 
 | Règle | Description | Exemple attendu |
 |---|---|---|
@@ -124,37 +129,38 @@ Le dictionnaire d'ADempiere (`AD_COLUMN.AD_REFERENCE_ID`) dit quelles colonnes s
 | Product Attribute (35) | `M_ATTRIBUTESETINSTANCE` |
 | Location (21) | `C_LOCATION` |
 
-- [ ] Requête SQL sur `ad_table`, `ad_column`, `ad_ref_table` pour les 22 tables, colonnes physiques seulement (ignorer les 6 colonnes virtuelles), hors PK
-- [ ] Une variante sans les types fixes (Account, Locator…) pour mesurer leur apport
+- [x] Requête SQL sur `ad_table`, `ad_column`, `ad_ref_table` pour les 22 tables, colonnes physiques seulement (ignorer les 6 colonnes virtuelles), hors PK
+- [x] Une variante sans les types fixes (Account, Locator…) pour mesurer leur apport
 
 **Pièges**
 
-- H4 trouve des références qui ne finissent pas par `_ID` : `CREATEDBY` et `UPDATEDBY` → `AD_USER` (44 colonnes), les 32 `*_ACCT`, et quelques colonnes comme `DEPRECIATIONTYPE`, qui pointent par un **code** (`AD_REF_TABLE.AD_KEY`) et non par la PK : ce sont des FK « non standard » (cours 5). Noter la colonne cible réelle.
+- H4 trouve des références qui ne finissent pas par `_ID` : `CREATEDBY` et `UPDATEDBY` → `AD_USER` (44 colonnes), les 32 `*_ACCT`, et quelques colonnes texte comme `DEPRECIATIONTYPE` ou `CONVENTIONTYPE`. *(Corrigé le 03.12, d'après les données : ces colonnes ne contiennent pas un code mais l'identifiant de la cible écrit en texte, par exemple `'50000'`, et `AD_REF_TABLE.AD_KEY` est bien la PK de la cible. Ce sont des FK « non standard » (cours 5) par leur type : `varchar` vers `numeric`.)* Le dictionnaire décrit aussi des colonnes texte comme Account (`A_ASSET_ACCT.A_DISPOSAL_LOSS`, `varchar(40)`) : comparer les valeurs en texte.
 - Les 2 FN attendus (`A_ASSET_CHANGE.A_ASSET_ADDITION_ID` et `A_ASSET_RETIREMENT_ID`) sont décrits comme de simples nombres dans le dictionnaire.
 
 ## D. Évaluation et écriture
 
-- [ ] Chaque heuristique écrit son `candidates_<H>.csv` ; l'évaluation **relit tous les `candidates_*.csv`** du dossier, sans liste d'heuristiques codée en dur. Une heuristique ajoutée plus tard (H3) n'a qu'à écrire son fichier dans le format commun
-- [ ] *(Facultatif)* La combinaison H1b ∪ H4 est l'union de deux fichiers, écrite à son tour en `candidates_H1b+H4.csv`
-- [ ] Une FK est identifiée par (table, colonne, table cible)
-- [ ] TP = devinée et déclarée ; FP = devinée seulement ; FN = déclarée seulement ; précision = TP / (TP + FP) ; rappel = TP / (TP + FN)
-- [ ] Deux portées : toutes (96) et internes (36)
-- [ ] Écrire les CSV avec `csv.writer(lineterminator="\n")`, lignes triées, pour des fichiers identiques à chaque exécution
-- [ ] Afficher le tableau d'évaluation en fin d'exécution
+- [x] Chaque heuristique écrit son `candidates_<H>.csv` ; l'évaluation **relit tous les `candidates_*.csv`** du dossier, sans liste d'heuristiques codée en dur. Une heuristique ajoutée plus tard (H3) n'a qu'à écrire son fichier dans le format commun
+- [x] *(Facultatif)* La combinaison H1b ∪ H4 est l'union de deux fichiers, écrite à son tour en `candidates_H1b+H4.csv`
+- [x] Une FK est identifiée par (table, colonne, table cible)
+- [x] TP = devinée et déclarée ; FP = devinée seulement ; FN = déclarée seulement ; précision = TP / (TP + FP) ; rappel = TP / (TP + FN)
+- [x] Deux portées : toutes (96) et internes (36)
+- [x] Écrire les CSV avec `csv.writer(lineterminator="\n")`, lignes triées, pour des fichiers identiques à chaque exécution
+- [x] Afficher le tableau d'évaluation en fin d'exécution
 
 **Test**
 
-- [ ] Les valeurs de l'oracle (sauf H4, à confirmer puis à reporter dans l'oracle)
-- [ ] Deux exécutions de suite : `git diff` vide
+- [x] Les valeurs de l'oracle (H4 confirmée et reportée le 03.12)
+- [x] Deux exécutions de suite : `git diff` vide
 
 ## E. Candidates de FK implicites (automatique)
 
-- [ ] Rassembler les FP de H1b et H4 dans `implicit_candidates.csv`
-- [ ] Les regrouper par famille : `AD_CLIENT_ID`/`AD_ORG_ID`, `CREATEDBY`/`UPDATEDBY`, `*_ACCT`, `A_ASSET_ID` des `A_ASSET_INFO_*`, autres
-- [ ] Pour chaque candidate, calculer les preuves disponibles :
+- [x] Rassembler les FP de H1b et H4 dans `implicit_candidates.csv`
+- [x] Les regrouper par famille : `AD_CLIENT_ID`/`AD_ORG_ID`, `CREATEDBY`/`UPDATEDBY`, `*_ACCT`, `A_ASSET_ID` des `A_ASSET_INFO_*`, autres
+- [x] Pour chaque candidate, calculer les preuves disponibles :
   - **dictionnaire** : le type de la colonne dans `AD_COLUMN`, et la table cible qu'il indique ;
   - **tables sœurs** : la même colonne est-elle déclarée comme FK dans une autre table du sous-ensemble ?
-  - **données** : nombre de lignes de la table, et nombre de valeurs orphelines (valeur non nulle absente de la table cible). Attention : la plupart des 22 tables sont vides dans le seed ;
+  - **type** : la colonne a-t-elle le même type que la colonne cible ?
+  - **données** : nombre de lignes de la table, et nombre de valeurs orphelines (valeur non nulle absente de la table cible, comparée en texte). Attention : la plupart des 22 tables sont vides dans le seed ;
   - **code** : nombre de fichiers Java non générés (hors `X_*`, `I_*`) qui mentionnent la colonne.
 
 ## F. Verdict sur les FK implicites (manuel)
@@ -169,27 +175,29 @@ C'est la partie que l'outil ne peut pas faire seul.
 
 **Premiers constats (vérifiés dans le dictionnaire le 24.11)** : `A_ASSET_GROUP.AD_ORG_ID` (Table Direct) et `A_ASSET_PRODUCT.M_LOCATOR_ID` (Locator) sont des références ; `CR_ACCOUNT_ID` est une référence vers `C_VALIDCOMBINATION`, pas `FM_ACCOUNT` ; `A_ASSET_INFO_INS.A_ASSET_ID` est décrit comme un simple « ID », alors que `A_ASSET_INFO_FIN.A_ASSET_ID` est un « Search » : incohérence à examiner dans le code.
 
+**À regarder aussi (constaté le 03.12)** : 5 colonnes `*_ACCT` de `A_ASSET_CHANGE` (`A_REVAL_*_ACCT`) sont décrites comme « Integer » dans le dictionnaire, donc ni H1b ni H4 ne les proposent et elles ne sont pas dans `implicit_candidates.csv`. Les colonnes du même nom dans d'autres tables sont de type Account : à décider avec la famille `*_ACCT`.
+
 ---
 
 ## Contrôles finaux (dans le script, avec des `assert` et des messages explicites)
 
-- [ ] Le script ne lit jamais le texte du dump
-- [ ] 22 tables, 96 FK dont 36 internes dans la vérité terrain
-- [ ] Code de sortie 2 et aucun fichier écrit si un contrôle échoue (comme `extract_ps.py`)
-- [ ] Une ligne `note:` pour la PK de `A_ASSET_INFO_OTH`, sans erreur
+- [x] Le script ne lit jamais le texte du dump
+- [x] 22 tables, 96 FK dont 36 internes dans la vérité terrain
+- [x] Code de sortie 2 et aucun fichier écrit si un contrôle échoue (comme `extract_ps.py`)
+- [x] Une ligne `note:` pour la PK de `A_ASSET_INFO_OTH`, sans erreur
 
 ## Ordre de travail
 
 1. [x] Valider ce plan et trancher les décisions (02.12.2026)
-2. [ ] A, puis son test
-3. [ ] B et D pour H1 et H2, comparer à l'oracle
-4. [ ] B pour H1b, comparer à l'oracle
-5. [ ] C (H4), et si c'est simple la combinaison H1b ∪ H4, puis reporter leurs valeurs dans l'oracle
-6. [ ] E
+2. [x] A, puis son test (03.12)
+3. [x] B et D pour H1 et H2, comparer à l'oracle (03.12)
+4. [x] B pour H1b, comparer à l'oracle (03.12)
+5. [x] C (H4) et la combinaison H1b ∪ H4, valeurs reportées dans l'oracle (03.12)
+6. [x] E (03.12) : 152 candidates dans `implicit_candidates.csv`
 7. [ ] F, à la main
 8. [ ] Documentation :
-   - `REPRODUCE.md` section 1.4 ;
-   - README de la 1.4 : méthode, résultats, analyse des erreurs, FK implicites ;
-   - README de la 1.3 : mettre à jour la phrase sur la vérité terrain de la 1.4 ;
-   - `AI_USAGE.md` : ce plan, la passe d'exécution, et une phrase sur la conversation préalable ;
-   - `ROADMAP.md` : cocher la 1.4.
+   - [x] `REPRODUCE.md` section 1.4 (03.12)
+   - [x] `AI_USAGE.md` : ce plan, la passe d'exécution, et une phrase sur la conversation préalable (03.12)
+   - [x] `ROADMAP.md` : cocher la 1.4 (03.12)
+   - [ ] README de la 1.4 : méthode, résultats, analyse des erreurs, FK implicites
+   - [ ] README de la 1.3 : mettre à jour la phrase sur la vérité terrain de la 1.4
