@@ -219,3 +219,14 @@ done
 
 grep -A3 'Path="/repo/target' $R/base-schema/adempiere-base-taa.xml | grep -o 'name="[^"]*"' | sort | uniq -c
 ```
+
+## 2.2 Accesses not detected by SQLInspect
+
+### Python script `tools/access_detection/find_accesses.py`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 03.12.2026 and 08.12.2026 |
+| Output | Command-line skeleton (argparse, CSV header), refactoring and fixes of the script written by Florian (header of the script). On 08.12.2026: the function `operation_above`, which finds the operation of a SQL query split over several lines (up to 5 lines above, within the same statement). |
+| Check | Script re-run on `target/`: still 152 candidates with the same files, lines and mechanisms; only the 4 rows of split queries changed (`CalloutAsset.java:138`, `MAssetGroup.java:95`, `FixedAsset.java:458` and `:482`), each opened in `target/` to check that the `SELECT` is on the line above. |

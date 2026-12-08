@@ -7,7 +7,7 @@ The goal of step 2 is to find **where and how the code accesses the 22 studied t
 ```
 02-access-analysis/
 |- sqlinspect-results/   # 2.1  database accesses found by SQLInspect            done
-|- other-accesses/       # 2.2  accesses SQLInspect cannot see (ORM, Query API)  to do
+|- other-accesses/       # 2.2  accesses SQLInspect cannot see (ORM, Query API)  done
 |- statistics/           # 2.4  statistics on all the accesses                   to do
 |- logical-subschema/    # 2.5  part of the logical schema actually used         to do
 ```

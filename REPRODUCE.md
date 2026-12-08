@@ -405,6 +405,15 @@ python3 -c "import csv; r=list(csv.DictReader(open('accesses_other.csv'))); prin
 
 The CSV is written by Python's `csv` module, with Windows line endings (`\r\n`): a `grep` pattern ending with `$` does not match (the `\r` comes before the end of line), hence the pattern without `$`.
 
+#### Precision sample
+
+```bash
+cd 02-access-analysis/other-accesses
+tail -n +2 accesses_other.csv | shuf -n 20 --random-source=<(yes) > sample.csv
+```
+
+Fixed random source: the same 20 rows on every run (with GNU `shuf`). Review and result (20/20 correct): [`sample_review.md`](02-access-analysis/other-accesses/sample_review.md).
+
 ### 2.3 Structured access inventory
 
 *No command yet.*
