@@ -1,6 +1,12 @@
 # --- Project Specific ---
 workspace/
 
+# --- Quarto render of REPRODUCE.qmd ---
+REPRODUCE.html
+REPRODUCE_files/
+.quarto/
+*.quarto_ipynb
+
 # --- Logs ---
 *.log
 

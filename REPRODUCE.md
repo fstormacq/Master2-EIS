@@ -11,6 +11,7 @@ When you produce or regenerate a result, add an entry to the matching section **
 - **Command:** run from the repository root. Prefer a script in `tools/` over a long inline command.
 - **Output:** the files written by the command.
 - **Tool version:** if a third-party tool is involved.
+- **Both files:** add the command here and, as an executed block, to [`REPRODUCE.qmd`](REPRODUCE.qmd) (see the [README](README.md#reproducing-with-quarto)).
 - **Notes:** anything needed to interpret or reproduce it (manual step, nondeterminism, known limitation).
 
 A result without an entry here is not considered reproducible. Manual steps (DB-Main, diagrams) are also listed, with the input and how the output was checked. Every use of an LLM is documented in [`AI_USAGE.md`](AI_USAGE.md) (model, date, prompt, how the output was checked).
@@ -40,7 +41,7 @@ uv sync
 | SQLInspect | `0.4.2.v20241021-1301` | `docker/sqlinspect/Dockerfile` (SHA-256 checked) |
 | Java (for SQLInspect) | Temurin 21 JRE | Docker base image `eclipse-temurin:21-jre` |
 | Python (for `tools/**/*.py`) | ≥ 3.9, standard library only | `pyproject.toml` / `uv.lock`, run with `uv run` |
-| cloc (step 1.1) | 2.12 | Not pinned: install it with your package manager. Other versions may give slightly different counts |
+| cloc (step 1.1) | 2.12 | Not pinned. Distribution packages are often older (Ubuntu: 2.06), and other versions give slightly different counts: install 2.12 from the [release page](https://github.com/AlDanial/cloc/releases/tag/v2.12) if needed (a single Perl script, for example in `~/.local/bin`) |
 | PostgreSQL (steps 1.2 and 1.3) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15@sha256:91b9edc40277…` (PostgreSQL 15.20), pinned by digest in `tools/physical_schema/restore_dump.sh` |
 
 ## 1. Schema reconstruction
@@ -51,7 +52,7 @@ Details and interpretation: [`01-schema-reconstruction/application-overview/READ
 
 | Result | Command | Output | Notes |
 |---|---|---|---|
-| Size of the whole ADempiere code | `cloc target/ --exclude-dir=.git --quiet --csv --out=01-schema-reconstruction/application-overview/cloc_total.csv` | `application-overview/cloc_total.csv` | cloc 2.12. About 35 s |
+| Size of the whole ADempiere code | `cloc target/ --exclude-dir=.git --quiet --csv --out=01-schema-reconstruction/application-overview/cloc_total.csv` | `application-overview/cloc_total.csv` | cloc 2.12. About 25 s. The header line holds the run time (`T=…`), which changes on every run |
 | Size of the asset module | `cloc target/org.adempiere.asset/ --quiet --csv --out=01-schema-reconstruction/application-overview/cloc_asset.csv` | `application-overview/cloc_asset.csv` | cloc 2.12 |
 | Java lines of code per top-level folder | Loop below | `application-overview/structure_folder.txt` | cloc 2.12 |
 | Java files that mention one of the 22 tables | Commands below | `application-overview/asset_related_files.txt` (138 files) | Whole-word match, with optional `I_` / `X_` prefix. `LC_ALL=C` makes the sort order identical on every machine |
@@ -61,7 +62,7 @@ Details and interpretation: [`01-schema-reconstruction/application-overview/READ
 for d in target/*/; do
   n=$(cloc "$d" --quiet --include-lang=Java --csv 2>/dev/null | awk -F, '$2=="Java"{print $5}')
   printf "%-45s %s\n" "$d" "${n:-0}"
-done | sort -k2 -rn > 01-schema-reconstruction/application-overview/structure_folder.txt
+done | LC_ALL=C sort -k2 -rn > 01-schema-reconstruction/application-overview/structure_folder.txt
 
 # Java files that mention one of the 22 studied tables
 tables=$(grep -oE '^A_[A-Z_]+' database-scope/studied-tables.txt | LC_ALL=C sort -u)
@@ -183,6 +184,7 @@ The dump grants rights to a role `adempiere`, which must exist before the restor
 Section 1.3 automates these steps in `tools/physical_schema/restore_dump.sh`; running it instead gives the same container.
 
 ```bash
+docker rm -f ps-check 2>/dev/null || true   # start from a fresh container
 docker run -d --name ps-check -e POSTGRES_PASSWORD=check -e POSTGRES_DB=adempiere \
   -v "$PWD/workspace/ps/dump.sql:/dump.sql:ro" postgres:15@sha256:91b9edc40277faf94bc1e3d7ae621b185fa70f3099b94309c4731a8296114870
 until docker logs ps-check 2>&1 | grep 'PostgreSQL init process complete' >/dev/null &&
@@ -304,7 +306,7 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 | JDBC accesses of the core module `base/` | `./tools/sqlinspect/run_sqlinspect_base.sh` | `02-access-analysis/sqlinspect-results/raw/base/adempiere-base-*` | Same options. 620 hotspots, 633 queries, 598 `{{na}}`. About 40 s and 1 GB of memory. |
 | Per-run query CSV and comparison table | `uv run tools/sqlinspect/sqlinspect_summary.py` | `02-access-analysis/sqlinspect-results/filtered/<run>-queries.csv`, `filtered/summary.md` | Reads every run in `raw/`. Run after the two commands above. Script AI-generated (see [`AI_USAGE.md`](AI_USAGE.md)), outputs checked against `raw/`. |
 
-For all SQLInspect runs: entry order varies between runs, content does not (the CSVs are sorted, so they are stable). `*-SQLInspect.stats` holds timings and changes every run. The `*.log` files are ignored by Git. What each output file contains is explained in [`SQLINSPECT_OUTPUTS.md`](02-access-analysis/sqlinspect-results/SQLINSPECT_OUTPUTS.md).
+For all SQLInspect runs: entry order varies between runs, content does not. The CSVs of `filtered/` are sorted by file and line, so only their `id` column (SQLInspect's own numbering of the queries) changes; `summary.md` changes only in its *Run time* row. `*-SQLInspect.stats` holds timings and changes every run. The `*.log` files are ignored by Git. What each output file contains is explained in [`SQLINSPECT_OUTPUTS.md`](02-access-analysis/sqlinspect-results/SQLINSPECT_OUTPUTS.md).
 
 Underlying SQLInspect command (inside the container, working directory = repository root), with `<run>` = `asset` (`-projectdir target/org.adempiere.asset`) or `base` (`-projectdir target/base`):
 
@@ -425,6 +427,12 @@ The sample above was drawn from the 139-row file; this last step comes after it,
 wc -l accesses_other.csv   # expected: 139 (138 accesses + header)
 ```
 
+For the full re-run, the same edit as a command (it gives a file identical to the one edited by hand):
+
+```bash
+sed -i -E '/^base\/src\/org\/compiere\/model\/MIssueProject\.java,133,/d; s#^(base/src/org/compiere/model/MIssueProject\.java,132,SQL,SELECT,)A_ASSET,(.*,script,)\r$#\1A_ASSET;A_ASSET_GROUP,\2"same query as line 133, merged by hand"\r#' accesses_other.csv
+```
+
 It is the only such case: no other pair of `SQL` / `JDBC_HELPER` rows of the same file is less than 6 lines apart.
 
 ### 2.3 Structured access inventory
@@ -466,30 +474,149 @@ print(len(r), Counter(x['operation'] for x in r), Counter(x['in_scope'] for x in
 
 ## Full re-run
 
-Commands to regenerate every result, in order. Keep this list in sync with the sections above.
+Commands to regenerate every result, in order, from the repository root. Keep this list in sync with the sections above. The same steps, executed with their output, are in [`REPRODUCE.qmd`](REPRODUCE.qmd) (see the [README](README.md#reproducing-with-quarto)). It takes a few minutes, most of it for `cloc` and SQLInspect on `base/`. Manual steps (DB-Main import, review of the precision sample) are not repeated.
 
 ```bash
-# 0. Setup: build the SQLInspect image
-./tools/sqlinspect/sqlinspect.sh -help
+# 0. Setup
+git submodule status                      # expected: 4ae098f… target
+uv sync
+./tools/sqlinspect/sqlinspect.sh -help    # builds the SQLInspect image
 
-# 1. Schema reconstruction
-# 1.1: run the commands of section 1.1 above (cloc, Java files per table)
-# 1.2: run the checks of section 1.2 above (read-only, no output file in the repository),
-#      including: uv run tools/physical_schema/scan_migrations.py
-# 1.3: restore the seed dump, then extract the PS (CSV and DDL)
+# 1.1 Application overview
+cloc target/ --exclude-dir=.git --quiet --csv --out=01-schema-reconstruction/application-overview/cloc_total.csv
+cloc target/org.adempiere.asset/ --quiet --csv --out=01-schema-reconstruction/application-overview/cloc_asset.csv
+for d in target/*/; do
+  n=$(cloc "$d" --quiet --include-lang=Java --csv 2>/dev/null | awk -F, '$2=="Java"{print $5}')
+  printf "%-45s %s\n" "$d" "${n:-0}"
+done | LC_ALL=C sort -k2 -rn > 01-schema-reconstruction/application-overview/structure_folder.txt
+tables=$(grep -oE '^A_[A-Z_]+' database-scope/studied-tables.txt | LC_ALL=C sort -u)
+pattern=$(echo "$tables" | sed -E 's/.*/(^|[^A-Za-z0-9_])(I_|X_)?&([^A-Za-z0-9_]|$)/' | paste -sd'|' -)
+grep -rliE "$pattern" target --include='*.java' | LC_ALL=C sort \
+  > 01-schema-reconstruction/application-overview/asset_related_files.txt
+
+# 1.2 Source of the physical schema: read-only checks (a) to (e), expected results in section 1.2.
+#     They need the network (git fetch) and Docker, and write only to workspace/ (ignored by Git).
+git -C target fetch --shallow-since=2022-10-01
+
+# (a) Blob hash of the jar: identical at tag 3.9.4 (2023-01-24) and at HEAD, different before
+for rev in ff9e4ef1 3.9.4 HEAD; do
+  echo "$rev $(git -C target rev-parse "$rev:data/seed/Adempiere_pg.jar") $(git -C target log -1 --format=%ad --date=short "$rev")"
+done
+
+# Content of the jar and header of the dump (pg_dump 15.1, plain SQL, schema adempiere)
+unzip -l target/data/seed/Adempiere_pg.jar
+mkdir -p workspace/ps && unzip -p target/data/seed/Adempiere_pg.jar Adempiere_pg.dmp > workspace/ps/dump.sql
+head -6 workspace/ps/dump.sql
+
+# (b) Migration files added (A) or modified (M) between the dump and the analysed commit
+git -C target diff --name-status 3.9.4 HEAD -- migration/
+
+grep -nw 539 target/migration/394lts-3.9.4.001/09970_Add_Import_Requisition.xml | head -2
+# <Data AD_Column_ID="12960" Column="Created">2021-10-29 09:27:25.539</Data>  -> false positive
+
+# Main check. Expected:
+#   22 AD_Table_ID and 710 AD_Column_ID found (710 = number of COLUMNNAME_* constants, see (e))
+#   Highest SeqNo in adempiere.ad_migration: 9900 (Synchronize DB version and date version on seed with code)
+#   18 files with a Migration SeqNo > 9900; same set as 394lts-3.9.4.001/ (18 files): yes
+#   0 for each of the 18 files, then "0 of 18 files reference the tables", exit code 0
+uv run tools/physical_schema/scan_migrations.py
+
+# Positive controls: the same search on tables that the migrations do modify.
+# By ID (rules 1 and 4). Expected: 1 file, 09930_4179_AddingBusinessPartnerLocationRequisitionLine.xml,
+# with 2 matches: the new column 100917 (AD_Table_ID=703 in PO AD_Column 100917)
+# and the update of the existing column 56816 (M_RequisitionLine.C_BPartner_ID, Action=U)
+uv run tools/physical_schema/scan_migrations.py --names M_REQUISITIONLINE
+# By name (rule 3). Expected: 2 files, 09990_Fix_Lenght_for_Employee_Validation_Code.xml
+# and 10000_4086_Add_Garden_World_Test_Data.xml
+uv run tools/physical_schema/scan_migrations.py --names HR_EMPLOYEE
+
+M=target/migration/370lts-380lts/postgresql
+
+# Expected: 8 rows. AD_Table_ID 53116 = A_Depreciation_Workfile (4), 53137 = A_Asset_Addition (2),
+# 53132 = A_Asset_Info_Fin and 53134 = A_Asset_Info_Lic (Processed)
+grep -oE "^INSERT INTO AD_Column \(AD_Client_ID,AD_Column_ID,AD_Element_ID,AD_Org_ID,AD_Reference_ID,AD_Table_ID,ColumnName,ColumnSQL,.* VALUES \(0,[0-9]+,[0-9]+,0,[0-9]+,[0-9]+,'[A-Za-z_]+','" \
+  $M/979_FA_Stabilization.sql | grep -oE "VALUES .*"
+
+# No UPDATE of migration 979 sets a non-NULL ColumnSQL (expected: 0)
+grep -c "UPDATE AD_Column SET.*ColumnSQL='" $M/979_FA_Stabilization.sql
+
+# Migration 980 sets ColumnSQL back to NULL for the two Processed columns (expected: lines 62 and 70)
+grep -nE 'AD_Column_ID=(59319|59320)$' $M/980_armen_fix_dictionary.sql
+
+docker rm -f ps-check 2>/dev/null || true   # start from a fresh container
+docker run -d --name ps-check -e POSTGRES_PASSWORD=check -e POSTGRES_DB=adempiere \
+  -v "$PWD/workspace/ps/dump.sql:/dump.sql:ro" postgres:15@sha256:91b9edc40277faf94bc1e3d7ae621b185fa70f3099b94309c4731a8296114870
+until docker logs ps-check 2>&1 | grep 'PostgreSQL init process complete' >/dev/null &&
+      docker exec ps-check pg_isready -U postgres -d adempiere -q; do sleep 1; done
+docker exec ps-check psql -U postgres -d adempiere -q -c 'CREATE ROLE adempiere'
+docker exec ps-check psql -U postgres -d adempiere -q -v ON_ERROR_STOP=1 -f /dump.sql > workspace/ps/restore.log 2>&1
+grep -c ERROR workspace/ps/restore.log   # expected: 0
+
+TABLES=$(grep -oE '^A_[A-Z_]+' database-scope/studied-tables.txt | paste -sd, -)
+psql_ps() { docker exec -i ps-check psql -U postgres -d adempiere -At -F, -v tables="$TABLES" "$@"; }
+
+# Number of tables found in the database (expected: 22)
+psql_ps <<'EOF'
+SELECT count(*) FROM information_schema.tables
+WHERE table_schema = 'adempiere' AND upper(table_name) = ANY (string_to_array(:'tables', ','));
+EOF
+
+# Virtual columns of the 22 tables, and whether they physically exist
+# (expected: 6 rows, the 6 columns of section (d) without Processed, all with physical = 0)
+psql_ps <<'EOF'
+SELECT t.tablename, c.columnname,
+       (SELECT count(*) FROM information_schema.columns ic
+        WHERE ic.table_schema = 'adempiere' AND ic.table_name = lower(t.tablename)
+          AND ic.column_name = lower(c.columnname)) AS physical
+FROM adempiere.ad_column c JOIN adempiere.ad_table t USING (ad_table_id)
+WHERE upper(t.tablename) = ANY (string_to_array(:'tables', ',')) AND c.columnsql IS NOT NULL
+ORDER BY 1, 2;
+EOF
+
+export LC_ALL=C
+D=target/base/src/org/adempiere/core/domains/models
+for t in $(echo "$TABLES" | tr , ' '); do
+  f=$(ls $D | grep -ix "I_$t.java")
+  grep -oE 'COLUMNNAME_[A-Za-z0-9_]+ *= *"[^"]+"' "$D/$f" | sed -E 's/.*"(.*)"/\1/' | awk -v t=$t '{print t"\t"tolower($0)}'
+done | sort -u > workspace/ps/java_cols.tsv
+psql_ps -F$'\t' <<'EOF' | sort -u > workspace/ps/db_cols.tsv
+SELECT upper(table_name), column_name FROM information_schema.columns
+WHERE table_schema = 'adempiere' AND upper(table_name) = ANY (string_to_array(:'tables', ','));
+EOF
+wc -l workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv     # expected: 710 and 704
+comm -23 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in Java, not in the DB: the 6 virtual columns
+comm -13 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in the DB, not in Java: expected empty
+
+docker rm -f ps-check   # when done (section 1.3 restores it again with tools/physical_schema/restore_dump.sh)
+
+# 1.3 Physical schema extraction
 tools/physical_schema/restore_dump.sh
 uv run tools/physical_schema/extract_ps.py
+docker rm -f ps-check
 
-# 2. Database access analysis
+# 2.1 SQLInspect (the runs with --schema need the DDL of 1.3)
 ./tools/sqlinspect/run_sqlinspect_asset.sh
 ./tools/sqlinspect/run_sqlinspect_base.sh
 uv run tools/physical_schema/check_ddl.py
-
 ./tools/sqlinspect/run_sqlinspect_asset.sh --schema
 ./tools/sqlinspect/run_sqlinspect_base.sh --schema
 uv run tools/sqlinspect/sqlinspect_summary.py
 
-# 3. What-if analysis
+# 2.2 Accesses not detected by SQLInspect
+uv run tools/access_detection/find_accesses.py
+cd 02-access-analysis/other-accesses
+cp candidates.csv accesses_other.csv
+grep -v ',script,other constructor' accesses_other.csv > tmp.csv && mv tmp.csv accesses_other.csv
+tail -n +2 accesses_other.csv | shuf -n 20 --random-source=<(yes) > sample.csv
+sed -i -E '/^base\/src\/org\/compiere\/model\/MIssueProject\.java,133,/d; s#^(base/src/org/compiere/model/MIssueProject\.java,132,SQL,SELECT,)A_ASSET,(.*,script,)\r$#\1A_ASSET;A_ASSET_GROUP,\2"same query as line 133, merged by hand"\r#' accesses_other.csv
+cd ../..
 
-# 4. Quality assessment
+# 2.3 Structured access inventory
+uv run tools/sqlinspect/make_inventory.py
+
+# 2.4, 2.5, 3, 4: no command yet
+
+# Expected: only files whose content legitimately changes on every run
+# (SQLInspect timings and entry order, see 2.1)
+git status --short
 ```
