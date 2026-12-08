@@ -238,7 +238,7 @@ Démarche (environ 1 jour) :
 
 ### 2.3 Inventaire structuré des accès
 
-- [ ] Définir un format commun, CSV ou JSON, par exemple :
+- [x] Définir un format commun (colonnes retenues : `file,line,mechanism,operation,tables,snippet,detected_by,note` ; pas de `columns`, déterminées en 2.5), CSV ou JSON, par exemple :
 
 | Champ | Exemple |
 |---|---|
@@ -250,11 +250,11 @@ Démarche (environ 1 jour) :
 | `columns` *(facultatif : les colonnes utilisées pour le LSS sont déterminées en 2.5)* | `A_ASSET.A_ASSET_ID;…` |
 | `detected_by` | `SQLInspect` / `script:<nom>` / `manual` / `LLM` |
 
-- [ ] Créer **deux fichiers séparés**, comme exigé par l'énoncé :
-  - `accesses_sqlinspect.csv`
-  - `accesses_other.csv`
+- [x] Créer **deux fichiers séparés** (`tools/sqlinspect/make_inventory.py` pour le premier), comme exigé par l'énoncé :
+  - `accesses_sqlinspect.csv` (`sqlinspect-results/`, 641 requêtes, 0 dans le périmètre)
+  - `accesses_other.csv` (`other-accesses/`, 139 accès)
 - [ ] *(facultatif)* Dédupliquer les accès communs aux deux sources. Les fichiers sont séparés par source, et SQLInspect ne trouve aucun accès aux 22 tables : en pratique, rien à dédupliquer
-- [ ] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (proposition : toutes, avec une colonne `in_scope`)
+- [x] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (décision : toutes, avec une colonne `in_scope`, sinon le fichier serait vide)
 
 ### 2.4 Statistiques commentées
 

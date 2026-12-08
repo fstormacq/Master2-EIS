@@ -416,7 +416,20 @@ Fixed random source: the same 20 rows on every run (with GNU `shuf`). Review and
 
 ### 2.3 Structured access inventory
 
-*No command yet.*
+The inventory is made of two files with the same columns (`file,line,mechanism,operation,tables,snippet,detected_by,note`), one per source, as the statement asks: [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv) (step 2.2) and `accesses_sqlinspect.csv`, which adds `in_scope` and `sql`.
+
+| Step | Command | Output | Notes |
+|---|---|---|---|
+| SQLInspect inventory | `uv run tools/sqlinspect/make_inventory.py` | `02-access-analysis/sqlinspect-results/accesses_sqlinspect.csv` | Reads `filtered/asset-schema-queries.csv` and `filtered/base-schema-queries.csv` (step 2.1). Keeps **all** the queries, with `in_scope = yes` when the query names a studied table. Python standard library only. |
+
+Expected result: **641** queries (8 + 633); operation empty for 606 (`{{na}}`), `SELECT` 27, `UPDATE` 8; `in_scope = yes` for **0** of them.
+
+```bash
+python3 -c "
+import csv; from collections import Counter
+r=list(csv.DictReader(open('02-access-analysis/sqlinspect-results/accesses_sqlinspect.csv')))
+print(len(r), Counter(x['operation'] for x in r), Counter(x['in_scope'] for x in r))"
+```
 
 ### 2.4 Statistics
 
