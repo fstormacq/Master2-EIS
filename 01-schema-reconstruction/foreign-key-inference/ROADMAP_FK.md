@@ -24,7 +24,9 @@ Les heuristiques ne lisent **jamais** les FK déclarées : elles ne servent qu'�
 | `details_<H>.csv` | Chaque FK devinée ou déclarée, étiquetée TP, FP ou FN, avec sa portée (interne/externe) |
 | `evaluation.csv` | Pour chaque heuristique et chaque portée : devinées, déclarées, TP, FP, FN, précision, rappel |
 | `implicit_candidates.csv` | Étape E : les FK devinées mais non déclarées, regroupées par famille, avec les preuves calculées automatiquement |
-| `implicit_fks.csv` | Étape F : le verdict **manuel** de chaque candidate (confirmée, probable, rejetée, cible corrigée), avec sa justification |
+| `implicit_verdicts.csv` | Étape F : le verdict de chaque candidate (157 lignes : les 152 candidates et 5 FK trouvées à la main), avec son groupe d'analyse |
+| `implicit_fks.csv` | Étape F : les FK implicites **confirmées** seulement (108 lignes), pour l'étape 1.5 |
+| `implicit_fks_justification.md` | Étape F : la méthode, la justification de chaque verdict et les commandes pour retrouver chaque preuve |
 | `README.md` | Méthode, résultats, analyse des erreurs, FK implicites |
 
 Tous dans `01-schema-reconstruction/foreign-key-inference/`, sauf le script.
@@ -167,15 +169,15 @@ Le dictionnaire d'ADempiere (`AD_COLUMN.AD_REFERENCE_ID`) dit quelles colonnes s
 
 C'est la partie que l'outil ne peut pas faire seul.
 
-- [ ] Décider une fois pour chaque famille (`AD_CLIENT_ID`/`AD_ORG_ID`, `CREATEDBY`/`UPDATEDBY`, `*_ACCT`), en vérifiant 2 ou 3 cas
-- [ ] Examiner une par une les autres candidates (une quinzaine)
-- [ ] Verdict : **confirmée** (au moins une preuve forte : dictionnaire ou code), **probable** (indices seulement : nom, tables sœurs), **rejetée**, ou **cible corrigée**
-- [ ] Écrire `implicit_fks.csv` (table, colonne, cible, preuves, verdict, justification)
-- [ ] Transmettre les FK confirmées à l'étape 1.5 (schéma logique)
+- [x] Décider pour chaque famille (`AD_CLIENT_ID`/`AD_ORG_ID`, `CREATEDBY`/`UPDATEDBY`, `*_ACCT`, `A_ASSET_INFO_*.A_ASSET_ID`), en vérifiant la preuve sur chaque ligne (07-08.12)
+- [x] Examiner les autres candidates : 35 lignes, regroupées en 4 sous-groupes (5a à 5d) (08.12)
+- [x] Verdict, selon une règle fixée pendant l'analyse : **confirmée** (preuve sur cette colonne : code, données ou mécanisme commun à toutes les tables), **probable** (deux sources concordent, ou même schéma que des colonnes confirmées), **indéterminée** (une seule source, colonne jamais remplie ni utilisée), **cible corrigée**, **rejetée**. Le dictionnaire n'est pas une preuve indépendante pour les candidates de H4, qui en viennent
+- [x] Écrire `implicit_verdicts.csv`, `implicit_fks.csv` et `implicit_fks_justification.md` (08.12). Bilan : 108 confirmées, 24 probables, 23 indéterminées, 2 cibles corrigées, aucune rejetée
+- [ ] Transmettre les FK confirmées à l'étape 1.5 (schéma logique) : `implicit_fks.csv` est prêt
 
 **Premiers constats (vérifiés dans le dictionnaire le 24.11)** : `A_ASSET_GROUP.AD_ORG_ID` (Table Direct) et `A_ASSET_PRODUCT.M_LOCATOR_ID` (Locator) sont des références ; `CR_ACCOUNT_ID` est une référence vers `C_VALIDCOMBINATION`, pas `FM_ACCOUNT` ; `A_ASSET_INFO_INS.A_ASSET_ID` est décrit comme un simple « ID », alors que `A_ASSET_INFO_FIN.A_ASSET_ID` est un « Search » : incohérence à examiner dans le code.
 
-**À regarder aussi (constaté le 03.12)** : 5 colonnes `*_ACCT` de `A_ASSET_CHANGE` (`A_REVAL_*_ACCT`) sont décrites comme « Integer » dans le dictionnaire, donc ni H1b ni H4 ne les proposent et elles ne sont pas dans `implicit_candidates.csv`. Les colonnes du même nom dans d'autres tables sont de type Account : à décider avec la famille `*_ACCT`.
+**À regarder aussi (constaté le 03.12)** : 5 colonnes `*_ACCT` de `A_ASSET_CHANGE` (`A_REVAL_*_ACCT`) sont décrites comme « Integer » dans le dictionnaire, donc ni H1b ni H4 ne les proposent et elles ne sont pas dans `implicit_candidates.csv`. Les colonnes du même nom dans d'autres tables sont de type Account : à décider avec la famille `*_ACCT`. *(Décidé le 08.12 : ajoutées à la main dans `implicit_verdicts.csv`, verdict probable.)*
 
 ---
 
@@ -194,10 +196,11 @@ C'est la partie que l'outil ne peut pas faire seul.
 4. [x] B pour H1b, comparer à l'oracle (03.12)
 5. [x] C (H4) et la combinaison H1b ∪ H4, valeurs reportées dans l'oracle (03.12)
 6. [x] E (03.12) : 152 candidates dans `implicit_candidates.csv`
-7. [ ] F, à la main
+7. [x] F, à la main (07-08.12) : voir `implicit_fks_justification.md`
 8. [ ] Documentation :
    - [x] `REPRODUCE.md` section 1.4 (03.12)
    - [x] `AI_USAGE.md` : ce plan, la passe d'exécution, et une phrase sur la conversation préalable (03.12)
    - [x] `ROADMAP.md` : cocher la 1.4 (03.12)
    - [x] README de la 1.3 : mettre à jour la phrase sur la vérité terrain de la 1.4
+   - [x] `AI_USAGE.md` : l'étape F
    - [ ] README de la 1.4 : méthode, résultats, analyse des erreurs, FK implicites

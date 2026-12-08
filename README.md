@@ -12,7 +12,7 @@ Group project for **INFOM218 — Software Evolution**, University of Namur (2026
 | **Scope** | Fixed assets functional area: 22 tables, validated by the teaching team on 2 Nov 2026 |
 | **Database** | PostgreSQL |
 | **Status** | Done: 1.1 (application overview), 1.2 (source of the physical schema), 1.3 (physical schema, see [`physical-schema/`](01-schema-reconstruction/physical-schema/README.md)), 2.1 (SQLInspect, with and without the physical schema, see [`02-access-analysis/README.md`](02-access-analysis/README.md)). In progress: 1.4 (foreign keys), 1.5–1.6 (LS, CS), 2.2 (accesses not found by SQLInspect). See [`ROADMAP.md`](ROADMAP.md) for detailed progress |
-| **Team** | Louca Mathieu (spokesperson), Nathan Lambrechts, Florian Stormacq |
+| **Team** | Louca Mathieu, Nathan Lambrechts, Florian Stormacq |
 
 ## What this project delivers
 

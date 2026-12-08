@@ -128,6 +128,17 @@ No single prompt: the plan was drafted in the conversation above, at Louca's req
 
 Prompt (in French): *"Réalise `ROADMAP_FK.md` de la branche `fk-1.4`, étapes A à E, sur ta copie du dépôt à jour et avec une base restaurée de ton côté. Après chaque étape, lance son test et compare avec l'oracle. Si une valeur diffère, arrête-toi et montre-moi la différence sauf pour H4 dont les valeurs sont à confirmer. Ne fais pas l'étape F : prépare seulement `implicit_candidates.csv`. N'écris rien dans le dépôt GitHub : livre-moi le script et les CSV, je les copierai et vérifierai moi-même. Vérifie aussi que H1 donne TP 2 / FP 2 / FN 0 sur `A_ASSET_GROUP` et 8 / 3 / 5 sur `A_ASSET_SPLIT` pour voir si ça concorde avec la vérification faite manuellement."*
 
+### Implicit foreign keys (step F): `implicit_verdicts.csv`, `implicit_fks.csv`, `implicit_fks_justification.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 07-08.12.2026 |
+| Output | [`implicit_verdicts.csv`](01-schema-reconstruction/foreign-key-inference/implicit_verdicts.csv), [`implicit_fks.csv`](01-schema-reconstruction/foreign-key-inference/implicit_fks.csv), [`implicit_fks_justification.md`](01-schema-reconstruction/foreign-key-inference/implicit_fks_justification.md) |
+| Check | The verdicts were decided by us, group by group, in a guided conversation: the model proposed the checks (SQL queries on the restored database, searches in the Java code at `4ae098f`) and drafted the justifications; we ran the commands on our machine and discussed each verdict. During this review the verdict rule was made stricter (the dictionary is not independent evidence for the candidates of H4; new verdict "undetermined"), 2 lines were downgraded from confirmed to probable, and several justifications were corrected after a second check (overstated claims, wrong line numbers). Final check (08.12.2026): every command of `implicit_fks_justification.md` run by Louca, with outputs matching the file. The model assembled the two CSV files from the verdicts. |
+
+No single prompt: the work was done in the same conversation as the plan.
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`

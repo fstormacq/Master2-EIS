@@ -298,7 +298,16 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 
 | Result | Command | Output | Notes |
 |---|---|---|---|
-| Candidate FKs of every heuristic, precision and recall | `uv run tools/fk_inference/fk_infer.py` | `01-schema-reconstruction/foreign-key-inference/*.csv` | Reads the CSVs of step 1.3 and the restored database (container `ps-check`, see 1.3). Deterministic: the CSVs are identical at every run. |
+| Candidate FKs of every heuristic, precision and recall, candidate implicit FKs | `uv run tools/fk_inference/fk_infer.py` | `01-schema-reconstruction/foreign-key-inference/{candidates_*,details_*,evaluation,implicit_candidates}.csv` (14 files) | Reads the CSVs of step 1.3 and the restored database (container `ps-check`, see 1.3). Deterministic: the CSVs are identical at every run. |
+| Verdicts on the implicit FKs and their justification | Manual (step F) | `foreign-key-inference/implicit_verdicts.csv`, `foreign-key-inference/implicit_fks_justification.md` | Input: `implicit_candidates.csv`, plus 5 FKs found by hand. Decided by hand, group by group (see [`AI_USAGE.md`](AI_USAGE.md#14-foreign-key-inference)). Checked with the commands of `implicit_fks_justification.md`, which give the expected result of each check. |
+| Confirmed implicit FKs | Command below | `foreign-key-inference/implicit_fks.csv` | The confirmed lines of `implicit_verdicts.csv`. Expected: 109 lines (header + 108 FKs). |
+
+```bash
+cd 01-schema-reconstruction/foreign-key-inference
+awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' implicit_verdicts.csv > implicit_fks.csv
+wc -l implicit_fks.csv   # expected: 109
+cd -
+```
 
 ## 2. Database access analysis
 
@@ -390,8 +399,11 @@ Commands to regenerate every result, in order. Keep this list in sync with the s
 # 1.3: restore the seed dump, then extract the PS (CSV and DDL)
 tools/physical_schema/restore_dump.sh
 uv run tools/physical_schema/extract_ps.py
-# 1.4: infer the FKs (needs the container of 1.3)
+# 1.4: infer the FKs (needs the container of 1.3), then extract the confirmed implicit FKs
 uv run tools/fk_inference/fk_infer.py
+awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' \
+  01-schema-reconstruction/foreign-key-inference/implicit_verdicts.csv \
+  > 01-schema-reconstruction/foreign-key-inference/implicit_fks.csv
 
 # 2. Database access analysis
 ./tools/sqlinspect/run_sqlinspect_asset.sh
