@@ -224,7 +224,7 @@ Mécanismes à couvrir :
 - [x] **ORM `PO`** : constructeurs `new MAsset(ctx, id, trxName)`, `save()`, `saveEx()`, `delete()` (100 candidats ; `save*()` noté `SAVE` = `INSERT` ou `UPDATE`, non décidable statiquement)
 - [x] **Helpers JDBC** : `DB.getSQLValue*`, `DB.executeUpdate*`, `DB.prepareStatement`, `DB.getKeyNamePairs`… (3 candidats ; les autres appels `DB.*` avec SQL sont classés `SQL`)
 - [x] **SQL en littéral ou concaténé** dans le code Java (`StringBuilder`, `+`) (20 candidats)
-- [x] **Hors Java** : vues SQL (`db/database/Create/Views.sql`) : 3 vues (`RV_Asset_Customer`, `RV_Asset_Delivery`, `RV_Asset_SumMonth`) lisent `A_ASSET` et `A_ASSET_DELIVERY`. **Hors inventaire** : ce sont des objets du schéma, pas des accès du code (à dire dans le README). Leurs jointures `A_Asset_ID` servent de preuve pour H3 (1.4)
+- [x] **Hors Java** : vues SQL : 4 vues PostgreSQL (`db/ddlutils/postgresql/views/`) lisent nos tables : `RV_ASSET_CUSTOMER`, `RV_ASSET_DELIVERY`, `RV_ASSET_SUMMONTH` (`A_ASSET`, `A_ASSET_DELIVERY`) et `RV_UNPOSTED` (`A_ASSET_ADDITION`). **Hors inventaire** : ce sont des objets du schéma, pas des accès du code (dit dans le README). Les jointures `A_Asset_ID` servent de preuve pour H3 (1.4)
 - [ ] *(facultatif)* rapports Jasper, processus définis dans le dictionnaire
 
 Démarche (environ 1 jour) :

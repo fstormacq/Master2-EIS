@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Step 2.3: write accesses_sqlinspect.csv, the SQLInspect queries in the same
 columns as accesses_other.csv, plus in_scope and sql.
 

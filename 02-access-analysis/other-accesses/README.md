@@ -34,7 +34,7 @@ A table is recognised by its name in the SQL, by a `Table_Name` constant (`X_A_A
 
 - **A constructor is not an access.** The 13 rows marked `other constructor` (for example `new MAssetAddition(matchInvoice)`) build an object in memory and send no query. For each of them, the `save` that writes the object is already a row of the CSV, so they were removed after a check in the code. In three cases this `save` is not next to the constructor: it is in the caller (`MAssetAddition.java:244` → `:201`) or inside the constructor itself (`MAssetDisposed`, `MAssetDelivery`). Details in [`REPRODUCE.md`](../../REPRODUCE.md#from-candidates-to-accesses_othercsv).
 - **`SAVE` stays `SAVE`.** ADempiere's `save()` sends an `INSERT` for a new object and an `UPDATE` for a loaded one. Deciding means following the object back to its creation, sometimes into another method, which a regex cannot do.
-- **SQL views are not in the inventory.** Three views of `db/database/Create/Views.sql` (`RV_Asset_Customer`, `RV_Asset_Delivery`, `RV_Asset_SumMonth`) read `A_ASSET` and `A_ASSET_DELIVERY`. They are objects of the schema, not accesses from the code. Their joins on `A_Asset_ID` are evidence for the foreign-key inference of step 1.4 (heuristic H3).
+- **SQL views are not in the inventory.** Four PostgreSQL views read studied tables (`db/ddlutils/postgresql/views/`): `RV_ASSET_CUSTOMER`, `RV_ASSET_DELIVERY` and `RV_ASSET_SUMMONTH` read `A_ASSET` and `A_ASSET_DELIVERY`; `RV_UNPOSTED` reads `A_ASSET_ADDITION` (among many other document tables). They are objects of the schema, not accesses from the code. The joins on `A_Asset_ID` of the first three are evidence for the foreign-key inference of step 1.4 (heuristic H3).
 
 ## Results
 
