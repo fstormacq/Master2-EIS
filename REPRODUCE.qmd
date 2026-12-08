@@ -528,7 +528,29 @@ print(len(r), Counter(x['operation'] for x in r), Counter(x['in_scope'] for x in
 
 ### 2.4 Statistics
 
-*No command yet.*
+| Step | Command | Output | Notes |
+|----|---------|-------------|---------------------------------|
+| Statistics and figures | `uv run tools/statistics/access_stats.py` | `02-access-analysis/statistics/figures/*.png` (4 figures, 200 dpi), `tables/complexity.csv`, `tables/summary.csv`, `stats.md` | Reads `accesses_other.csv` (2.2), `accesses_sqlinspect.csv` (2.3) and `database-scope/studied-tables.txt`, never writes them. Needs `matplotlib` (in `pyproject.toml`). Deterministic. Counting rules and comments on the figures: [`02-access-analysis/statistics/README.md`](02-access-analysis/statistics/README.md). |
+
+The script first checks its inputs: 138 accesses, 641 SQLInspect rows, 22 tables, and no table outside the 22. If a check fails, it stops (exit code 1) with a message that names the file and the count it found.
+
+```{bash}
+uv run tools/statistics/access_stats.py
+# expected: 138 accesses, 641 SQLInspect hotspots, 22 tables: 4 figures, 2 tables and stats.md written to 02-access-analysis/statistics/
+```
+
+Expected results (figure titles and `stats.md`):
+
+- **F1:** 63% of the accesses go through the ORM (`PO` 87, `QUERY_API` 29, `SQL` 19, `JDBC_HELPER` 3). Largest cell: `PO` × `SAVE` = 66.
+- **F2:** 139 table uses (one access, `MIssueProject.java:132`, spans 2 tables). `A_ASSET` gets 33 (24%). The 5 `A_ASSET_INFO_*` tables get 0.
+- **F3:** 36 files. The top 5 hold 63 accesses (46%). By module: `org.adempiere.asset` 131, `serverApps` 4, `base` 3.
+- **F4:** 641 hotspots, 35 resolved, 0 on the 22 tables (`in_scope` and the regex check agree), against 138 for the script.
+- **T1:** 48 accesses with SQL text: 0 joins, 3 with a subquery, 6 with an aggregate, 0 with `GROUP BY`, 42 concatenated or dynamic.
+
+```{bash}
+wc -l 02-access-analysis/statistics/tables/*.csv   # expected: 49 complexity.csv (48 + header), 117 summary.csv
+ls 02-access-analysis/statistics/figures/          # expected: the 4 PNG files
+```
 
 ### 2.5 Used logical subschema
 
