@@ -41,6 +41,7 @@ The 22 tables cover the full lifecycle of a fixed asset, from acquisition to dep
 ```
 ROADMAP.md                 project plan and progress tracking
 REPRODUCE.md               every command used to produce the results, in order
+REPRODUCE.qmd              same steps, executable with Quarto: every command is run, with its output
 AI_USAGE.md                every use of an LLM: model, date, prompt, how it was checked
 pyproject.toml, uv.lock    Python environment for the scripts in tools/ (managed by uv)
 database-scope/            list of the studied tables
@@ -90,6 +91,32 @@ Step 2.1 in a few commands (the runs with `--schema` need the physical schema of
 ./tools/sqlinspect/run_sqlinspect_base.sh --schema     # same, with the physical schema (raw/base-schema/)
 uv run tools/sqlinspect/sqlinspect_summary.py          # per-run CSV and comparison table
 ```
+
+### Reproducing with Quarto
+
+[`REPRODUCE.qmd`](REPRODUCE.qmd) is the executable version of [`REPRODUCE.md`](REPRODUCE.md): rendering it with [Quarto](https://quarto.org) **runs every step of the analysis in order**, from the repository root, and writes `REPRODUCE.html` with the output of each command under it. It needs the same tools as the steps themselves (Docker, `cloc`, `uv`, the network) and takes a few minutes. `REPRODUCE.md` stays the reference to read on GitHub and to copy commands from; keep both in sync.
+
+Requirements, once (user install on Linux; see [quarto.org](https://quarto.org/docs/get-started/) for macOS and Windows):
+
+```bash
+# Quarto
+mkdir -p ~/opt && curl -L https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz | tar -xz -C ~/opt
+ln -sf ~/opt/quarto-1.11.9/bin/quarto ~/.local/bin/quarto
+
+# Jupyter with a bash kernel, in an environment of its own (the project environment stays standard library only)
+uv venv ~/.venvs/quarto
+uv pip install --python ~/.venvs/quarto/bin/python jupyter bash_kernel
+~/.venvs/quarto/bin/python -m bash_kernel.install --sys-prefix
+```
+
+Render (from the repository root):
+
+```bash
+QUARTO_PYTHON=~/.venvs/quarto/bin/python quarto render REPRODUCE.qmd   # writes REPRODUCE.html (not versioned)
+git status --short                                                     # what the run changed, also shown at the end of the document
+```
+
+The whole document runs in a single bash session: a `cd` or a variable set in one block is still there in the next one.
 
 ## Analysed version
 

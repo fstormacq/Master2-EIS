@@ -1,0 +1,153 @@
+file,line,mechanism,operation,tables,snippet,detected_by,note
+base/src/org/compiere/model/MInOut.java,2111,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+base/src/org/compiere/model/MIssueProject.java,132,SQL,SELECT,A_ASSET,"String sql = ""SELECT * FROM A_Asset a """,script,
+base/src/org/compiere/model/MIssueProject.java,133,SQL,SELECT,A_ASSET_GROUP,"+ ""WHERE EXISTS (SELECT * FROM A_Asset_Group ag ""	//	Tracking Assets",script,
+base/src/org/compiere/model/MProduct.java,720,SQL,UPDATE,A_ASSET,"String sql = ""UPDATE A_Asset a """,script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,55,PO,SELECT,A_ASSET,"MAsset asset = new MAsset(ctx, (Integer) value, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,138,SQL,SELECT,A_DEPRECIATION,"+ ""FROM A_Depreciation """,script,operation found on a previous line
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,87,QUERY_API,SELECT,A_ASSET,"MAsset retValue = new Query(ctx,I_A_Asset.Table_Name,whereClause,trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,126,QUERY_API,SELECT,A_ASSET,"return new Query(ctx, MAsset.Table_Name, whereClause, null)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,383,QUERY_API,SELECT,A_ASSET_DELIVERY,"List<MAssetDelivery> list = new Query(getCtx(),I_A_Asset_Delivery.Table_Name,whereClause,get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,399,SQL,SELECT,A_ASSET_DELIVERY,"String sql = ""SELECT COUNT(*) FROM A_Asset_Delivery WHERE A_Asset_ID=?"";",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,645,JDBC_HELPER,UPDATE,A_ASSET,"DB.executeUpdateEx(""UPDATE A_Asset SET A_Parent_Asset_ID=A_Asset_ID WHERE A_Asset_ID="" + A_Asset_ID, get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,653,PO,SELECT,A_ASSET_GROUP,"MAssetGroup assetgroup = new MAssetGroup(getCtx(), getA_Asset_Group_ID(), get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,658,JDBC_HELPER,UPDATE,A_ASSET,"DB.executeUpdateEx(""UPDATE A_Asset SET IsDepreciated='"" + isDepreciated + ""', isOwned ='"" + isOwned + ""' WHERE A_Asset_I",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,665,PO,,A_ASSET_ACCT,"MAssetAcct assetacct = new MAssetAcct(this, assetgrpacct);",script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,667,PO,SAVE,A_ASSET_ACCT,assetacct.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,670,PO,,A_DEPRECIATION_WORKFILE,"MDepreciationWorkfile assetwk = new MDepreciationWorkfile(this, assetacct.getPostingType(), assetgrpacct);",script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,676,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,692,SQL,UPDATE,A_DEPRECIATION_WORKFILE,"final String sql = ""UPDATE "" + MDepreciationWorkfile.Table_Name",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,706,SQL,DELETE,A_ASSET_ADDITION,"String sql = ""DELETE FROM ""+MAssetAddition.Table_Name+"" WHERE ""+MAssetAddition.COLUMNNAME_Processed+""=? AND ""+MAssetAddi",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,782,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAcct.java,82,PO,SELECT,A_ASSET_ACCT,"acct = new MAssetAcct(ctx, A_Asset_Acct_ID, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAcct.java,125,QUERY_API,SELECT,A_ASSET_ACCT,"acct = new Query(ctx, Table_Name, whereClause.toString(), trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,141,PO,,A_ASSET_ADDITION,MAssetAddition assetAddition = new MAssetAddition(matchInvoice);,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,154,PO,SAVE,A_ASSET_ADDITION,assetAddition.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,166,PO,,A_ASSET_ADDITION,MAssetAddition assetAddition = new MAssetAddition(importFixedAsset);,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,175,PO,SAVE,A_ASSET_ADDITION,assetAddition.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,188,PO,,A_ASSET_ADDITION,MAssetAddition assetAddition = new MAssetAddition(project);,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,201,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,209,PO,SAVE,A_ASSET_ADDITION,assetAddition.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,226,PO,,A_ASSET,asset = new MAsset(getMatchInv(false));,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,227,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,232,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,237,PO,,A_ASSET,asset = new MAsset(getI_FixedAsset(false));,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,238,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,244,PO,,A_ASSET,asset = new MAsset(getC_Project(false));,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,681,QUERY_API,SELECT,A_ASSET_ADDITION,"List<MAssetAddition> list = new Query(getCtx(), Table_Name, whereClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,769,PO,,A_DEPRECIATION_WORKFILE,"assetwk = new MDepreciationWorkfile(asset, getPostingType(), null);",script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,793,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,815,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,821,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,829,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,853,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,949,QUERY_API,SELECT,A_ASSET_ADDITION,"List<MAssetAddition> listAddition = new Query(getCtx(), MAssetAddition.Table_Name, additionClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,972,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,982,QUERY_API,SELECT,A_DEPRECIATION_EXP,"list = new Query(getCtx(), MDepreciationExp.Table_Name, whereClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,995,PO,DELETE,A_DEPRECIATION_WORKFILE,assetwk.deleteEx(true);,script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1003,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1018,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1284,PO,SAVE,A_ASSET_PRODUCT,assetProduct.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1296,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1303,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1351,SQL,SELECT,A_ASSET_ADDITION,"final String sql = ""SELECT COUNT(*) FROM A_Asset_Addition WHERE A_Asset_ID=? AND A_CreateAsset='Y'""",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,1357,PO,SELECT,A_ASSET,"MAsset asset = new MAsset(getCtx(), getA_Asset_ID(), get_TrxName());   // Goodwill",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetChange.java,100,PO,SAVE,A_ASSET_CHANGE,change.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetChange.java,130,PO,SAVE,A_ASSET_CHANGE,change.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetChange.java,144,PO,SAVE,A_ASSET_CHANGE,change.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetChange.java,165,PO,SAVE,A_ASSET_CHANGE,change.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetChange.java,199,PO,SAVE,A_ASSET_CHANGE,change.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetClass.java,55,PO,SELECT,A_ASSET_CLASS,"assetClass = new MAssetClass(ctx, id, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetClass.java,71,QUERY_API,SELECT,A_ASSET_CLASS,"return new Query(ctx, Table_Name, whereClause, null)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDelivery.java,95,PO,SAVE,A_ASSET_DELIVERY,saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,54,PO,,A_ASSET_DISPOSED,MAssetDisposed assetDisposed = new MAssetDisposed(invLine);,script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,71,PO,SAVE,A_ASSET_DISPOSED,saveEx(invLine.get_TrxName());,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,135,PO,SAVE,A_ASSET_DISPOSED,saveEx(get_TrxName()); //added by @win,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,252,PO,SAVE,A_ASSET_PRODUCT,assetProduct.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,258,PO,SAVE,A_ASSET,asset.saveEx(get_TrxName());,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,442,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,75,PO,SELECT,A_ASSET_GROUP,"ag = new MAssetGroup(ctx, A_Asset_Group_ID, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,95,SQL,SELECT,A_ASSET_GROUP,"+ "" FROM ""+Table_Name",script,operation found on a previous line
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,181,PO,SAVE,A_ASSET_GROUP_ACCT,newAcct.saveEx(get_TrxName());,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroupAcct.java,53,QUERY_API,SELECT,A_ASSET_GROUP_ACCT,"return new Query(ctx, Table_Name, COLUMNNAME_A_Asset_Group_ID+""=?"", trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroupAcct.java,64,QUERY_API,SELECT,A_ASSET_GROUP_ACCT,"return new Query(ctx, Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroupAcct.java,102,PO,SELECT,A_ASSET_GROUP,"m_parent = new MAssetGroup(getCtx(), A_Asset_Group_ID, get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetProduct.java,26,QUERY_API,SELECT,A_ASSET_PRODUCT,"return Optional.ofNullable(new Query(asset.getCtx() , MAssetProduct.Table_Name , MAssetProduct.COLUMNNAME_A_Asset_ID + """,script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetProduct.java,74,QUERY_API,SELECT,A_ASSET_PRODUCT,"MAssetProduct ap = new Query(ctx, MAssetProduct.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetReval.java,140,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetReval.java,143,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,506,PO,SAVE,A_ASSET_PRODUCT,assetProduct.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,521,PO,SAVE,A_DEPRECIATION_WORKFILE,assetBalance.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,564,PO,SAVE,A_ASSET,assetTarget.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,585,PO,SAVE,A_DEPRECIATION_WORKFILE,assetBalanceTarget.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,673,PO,SAVE,A_DEPRECIATION_EXP,depreciationTarge.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,683,PO,SELECT,A_ASSET,"optionalFixedAssetToBeSplit = Optional.ofNullable(new MAsset(getCtx(), getA_Asset_ID(), get_TrxName()));",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,703,QUERY_API,SELECT,A_ASSET,"return new Query(getCtx(), MAsset.Table_Name, MAsset.COLUMNNAME_A_Asset_Split_ID + ""=?"", get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetTransfer.java,214,PO,SAVE,A_ASSET_ACCT,assetAcct.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetType.java,61,PO,SELECT,A_ASSET_TYPE,"o = new MAssetType(ctx, A_Asset_Type_ID, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetType.java,105,QUERY_API,SELECT,A_ASSET,"return new Query(Env.getCtx(), MAsset.Table_Name, whereClause, null)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetUse.java,75,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetUse.java,84,PO,SAVE,A_ASSET_CHANGE,change.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciation.java,80,PO,SELECT,A_DEPRECIATION,"depr = new MDepreciation(ctx, A_Depreciation_ID, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciation.java,109,QUERY_API,SELECT,A_DEPRECIATION,"depr = new Query(ctx, Table_Name, whereClause, null)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationConvention.java,51,PO,SELECT,A_DEPRECIATION_CONVENTION,"conv = new MDepreciationConvention(ctx, A_Depreciation_Convention_ID, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationEntry.java,107,SQL,UPDATE,A_DEPRECIATION_EXP,"String sql = ""UPDATE "" + MDepreciationExp.Table_Name + "" SET """,script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationEntry.java,125,SQL,UPDATE,A_DEPRECIATION_EXP,"final String sql = ""UPDATE "" + MDepreciationExp.Table_Name + "" SET """,script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationEntry.java,159,QUERY_API,SELECT,A_DEPRECIATION_EXP,"Iterator<MDepreciationExp> it = new Query(getCtx(), MDepreciationExp.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,65,PO,SELECT,A_DEPRECIATION_EXP,"MDepreciationExp depexp = new MDepreciationExp(ctx, depreciationExpId, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,167,PO,SAVE,A_DEPRECIATION_EXP,depexp.saveEx(assetBalance.get_TrxName());,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,212,PO,SAVE,A_DEPRECIATION_EXP,saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,217,PO,SAVE,A_DEPRECIATION_WORKFILE,assetBalance.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,228,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,252,PO,SAVE,A_DEPRECIATION_WORKFILE,wk.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,282,QUERY_API,SELECT,A_DEPRECIATION_EXP,"boolean match = new Query(ctx, MDepreciationExp.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,306,QUERY_API,SELECT,A_DEPRECIATION_EXP,"List<MDepreciationExp> list = new Query(ctx, MDepreciationExp.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,326,QUERY_API,SELECT,A_DEPRECIATION_EXP,"return new Query(ctx, MDepreciationExp.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,339,SQL,UPDATE,A_DEPRECIATION_EXP,"final String sql = ""UPDATE ""+Table_Name+"" SET Processed=? WHERE ""+COLUMNNAME_A_Depreciation_Exp_ID+""=?"";",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationMethod.java,77,PO,SELECT,A_DEPRECIATION_METHOD,"depr = new MDepreciationMethod(ctx, A_Depreciation_Method_ID, null);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationMethod.java,100,QUERY_API,SELECT,A_DEPRECIATION_METHOD,"depr = new Query(ctx, Table_Name, COLUMNNAME_DepreciationType+""=?"", null)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,169,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,290,QUERY_API,SELECT,A_DEPRECIATION_WORKFILE,"return new Query(ctx, Table_Name, MDepreciationWorkfile.COLUMNNAME_A_Asset_ID+""=?"", trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,333,QUERY_API,SELECT,A_DEPRECIATION_WORKFILE,"MDepreciationWorkfile wk = new Query(ctx, MDepreciationWorkfile.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,339,QUERY_API,SELECT,A_DEPRECIATION_WORKFILE,"MDepreciationWorkfile wk = new Query(ctx, MDepreciationWorkfile.Table_Name, whereClause, trxName)",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,582,QUERY_API,SELECT,A_DEPRECIATION_EXP,"MDepreciationExp depexp = new Query(getCtx(), MDepreciationExp.Table_Name, whereClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,713,SQL,DELETE,A_DEPRECIATION_EXP,"final String sql = ""DELETE FROM ""+ MDepreciationExp.Table_Name",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,223,PO,,A_ASSET,"MAsset asset = new MAsset(inOut, inOutLine, deliveryCount);",script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,224,PO,SAVE,A_ASSET,asset.saveEx(inOut.get_TrxName());,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,240,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,362,SQL,SELECT,A_ASSET_GROUP,"""SELECT count(*) FROM A_Asset_Group WHERE IsActive='Y' AND IsDefault='Y' AND Ad_Client_ID=? AND Ad_Org_ID=?"",",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,385,JDBC_HELPER,UPDATE,A_ASSET_GROUP,"DB.executeUpdateEx(""UPDATE A_Asset_Group SET IsDefault='N' WHERE IsActive='Y' AND Ad_Client_ID=? AND Ad_Org_ID=? AND A_A",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,401,SQL,SELECT,A_ASSET_GROUP,"""SELECT count(*) FROM A_Asset_Group WHERE IsActive='Y' AND IsDefault='Y' AND Ad_Client_ID=? AND Ad_Org_ID=? AND A_Asset_",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,458,SQL,SELECT,A_ASSET_ADDITION,"+""FROM A_Asset_Addition WHERE C_Invoice_ID=? "";",script,operation found on a previous line
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,460,PO,SELECT,A_ASSET_ADDITION,"MAssetAddition assetAdd = new MAssetAddition(invoice.getCtx(), A_Asset_Addition_ID, invoice.get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,482,SQL,SELECT,A_ASSET_ADDITION,"+""FROM A_Asset_Addition WHERE C_Invoice_ID=? "";",script,operation found on a previous line
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,484,PO,SELECT,A_ASSET_ADDITION,"MAssetAddition assetAdd = new MAssetAddition(invoice.getCtx(), A_Asset_Addition_ID, invoice.get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,498,PO,SAVE,A_ASSET_ADDITION,assetAdd.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/AssetAdditionProcessAll.java,25,QUERY_API,SELECT,A_ASSET_ADDITION,"rs = new Query(getCtx(), MAssetAddition.Table_Name, whereClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/AssetDelivery.java,124,QUERY_API,SELECT,A_ASSET,"new Query(getCtx(), I_A_Asset.Table_Name, whereClause.toString(), get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/AssetDelivery.java,155,PO,,A_ASSET_DELIVERY,"MAssetDelivery assetDelivery = new MAssetDelivery(asset, getBPartnerId(), 0, getParameterAsTimestamp(I_A_Asset_Delivery.",script,other constructor
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/AssetDelivery.java,160,PO,SAVE,A_ASSET_DELIVERY,assetDelivery.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationExpCheck.java,86,QUERY_API,SELECT,A_ASSET,"return new Query(getCtx(), org.compiere.asset.model.MAsset.Table_Name, whereClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationExpCheck.java,161,QUERY_API,SELECT,A_DEPRECIATION_EXP,"return new Query(getCtx(), org.compiere.asset.model.MDepreciationExp.Table_Name, whereClause, get_TrxName())",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationExpModify.java,68,PO,SELECT,A_DEPRECIATION_EXP,"MDepreciationExp exp = new MDepreciationExp(getCtx(), p_A_Depreciation_Exp_ID, get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationExpModify.java,77,PO,SAVE,A_DEPRECIATION_EXP,exp.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationExpProcess.java,20,PO,SELECT,A_DEPRECIATION_EXP,"MDepreciationExp depexp = new MDepreciationExp(getCtx(), getRecord_ID(), get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationWorkfileBuild.java,41,QUERY_API,SELECT,A_DEPRECIATION_WORKFILE,"return new Query(getCtx(), MDepreciationWorkfile.Table_Name, MDepreciationWorkfile.COLUMNNAME_IsDepreciated + ""='Y'"", ge",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationWorkfileBuild.java,45,PO,SELECT,A_DEPRECIATION_WORKFILE,"MDepreciationWorkfile depreciationWorkfile = new MDepreciationWorkfile(getCtx(), depreciationWorkfileId, trxName);",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/DepreciationWorkfileBuild.java,47,PO,SAVE,A_DEPRECIATION_WORKFILE,depreciationWorkfile.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/FixedAssetSplit.java,55,PO,SAVE,A_ASSET_SPLIT,assetSplit.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/FixedAssetSplit.java,61,PO,SAVE,A_ASSET_SPLIT,assetSplit.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,127,SQL,SELECT,A_ASSET_GROUP,"+ ""SET A_Asset_Group_ID=(SELECT MAX(A_Asset_Group_ID) FROM A_Asset_Group t""",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,138,SQL,SELECT,A_ASSET_GROUP_ACCT,"+ ""AND NOT EXISTS (SELECT 1 FROM A_Asset_Group_Acct aga WHERE ifa.A_Asset_Group_ID=aga.A_Asset_Group_ID) "" //@win change",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,147,SQL,SELECT,A_ASSET_TYPE,"+ ""SET A_Asset_Type_ID=(SELECT MAX(A_Asset_Type_ID) FROM A_Asset_Type t""",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,390,PO,SAVE,A_ASSET_ADDITION,assetAdd.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,399,PO,SAVE,A_ASSET_ADDITION,assetAdd.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,404,PO,SELECT,A_ASSET,"MAsset asset = new MAsset(getCtx(), assetAdd.getA_Asset_ID(), get_TrxName());",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ImportFixedAsset.java,409,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ProjectCreateAsset.java,77,PO,SAVE,A_ASSET_ADDITION,assetAdd.saveEx();,script,INSERT or UPDATE
+org.adempiere.asset/src/main/java/base/org/compiere/asset/process/ProjectCreateAsset.java,81,PO,SAVE,A_ASSET_ADDITION,assetAdd.saveEx();,script,INSERT or UPDATE
+serverApps/src/main/servlet/org/compiere/wstore/AssetServlet.java,176,PO,SELECT,A_ASSET,"MAsset asset = new MAsset(ctx, A_Asset_ID, null);",script,
+serverApps/src/main/servlet/org/compiere/wstore/AssetServlet.java,306,PO,SAVE,A_ASSET_DELIVERY,ad.saveEx();,script,INSERT or UPDATE
+serverApps/src/main/servlet/org/compiere/wstore/AssetServlet.java,307,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
+serverApps/src/main/servlet/org/compiere/wstore/AssetServlet.java,321,PO,SAVE,A_ASSET_DELIVERY,ad.save ();,script,INSERT or UPDATE
+serverApps/src/main/servlet/org/compiere/wstore/AssetServlet.java,346,PO,,A_ASSET_DELIVERY,"MAssetDelivery ad = new MAssetDelivery (asset, request, AD_User_ID);",script,other constructor

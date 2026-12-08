@@ -1,11 +1,11 @@
-files,language,blank,comment,code,"github.com/AlDanial/cloc v 2.12  T=35.66 s (341.8 files/s 207236.7 lines/s)"
-3211,XML,6561,2280,4380631
+files,language,blank,comment,code,"github.com/AlDanial/cloc v 2.12  T=20.33 s (599.4 files/s 363476.1 lines/s)"
+3211,XML,6561,2280,4380411
 5424,Java,214524,559778,895302
 2736,SQL,231849,342988,578374
 2,Prolog,1881,577,45793
 2,DTD,0,66,28792
 51,CSV,36,0,15774
-129,HTML,2215,1535,14676
+128,HTML,2101,1533,14126
 22,JavaScript,754,1167,6349
 53,Ant,1066,1228,6258
 17,XSLT,611,701,5143
@@ -20,7 +20,7 @@ files,language,blank,comment,code,"github.com/AlDanial/cloc v 2.12  T=35.66 s (3
 97,DOS Batch,861,401,2981
 26,Maven,53,544,2563
 7,YAML,35,79,288
-42,Properties,68,224,267
+41,Properties,68,223,266
 35,INI,0,0,217
 1,Jasper Report XML/Template,1,1,150
 3,Perl,35,134,138
@@ -29,4 +29,4 @@ files,language,blank,comment,code,"github.com/AlDanial/cloc v 2.12  T=35.66 s (3
 1,Python,20,32,54
 1,make,4,3,15
 1,Visual Basic,0,0,10
-12189,SUM,463856,914088,6012838
+12187,SUM,463742,914085,6012067

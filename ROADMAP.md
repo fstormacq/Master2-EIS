@@ -97,7 +97,7 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 
 ### 1.1 Présenter l'application
 
-> **Avancement déduit, à confirmer par Nathan.** Les cases ci-dessous sont cochées d'après le contenu de [`application-overview/README.md`](01-schema-reconstruction/application-overview/README.md) (commit `7a5cc07`). Les commandes de la 1.1 listées dans [`REPRODUCE.md`](REPRODUCE.md#11-application-overview) sont aussi **reconstituées** à partir de ce README et des fichiers produits : en particulier, les options `--csv --out` des commandes `cloc` sont déduites du format de `cloc_*.csv`, et n'ont pas été vérifiées avec cloc 2.12.
+> **Avancement déduit, à confirmer par Nathan.** Les cases ci-dessous sont cochées d'après le contenu de [`application-overview/README.md`](01-schema-reconstruction/application-overview/README.md) (commit `7a5cc07`). Les commandes de la 1.1 listées dans [`REPRODUCE.md`](REPRODUCE.md#11-application-overview), d'abord reconstituées à partir de ce README, ont été **vérifiées le 08.12.2026** par le rendu complet de `REPRODUCE.qmd` (cloc 2.12, checkout propre, tri en `LC_ALL=C`) : chiffres Java inchangés ; total toutes langues 6 012 067 et module asset 9 601 (les premiers chiffres comptaient des fichiers locaux hors submodule).
 
 - [x] Décrire ADempiere en un paragraphe : un ERP open source, issu d'un fork de Compiere
 - [x] Mesurer la taille du code : `cloc target/`, avec un tableau par langage
@@ -216,26 +216,29 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 ADempiere passe majoritairement par des mécanismes que SQLInspect ne voit pas ou voit mal. Ordre de grandeur mesuré par `grep` dans `target/` (02.12.2026) : environ 23 appels `new Query` sur une table `A_*`, 49 constructeurs `new MAsset…`/`MDepreciation…`/`X_A_…`, 26 littéraux SQL `FROM/UPDATE/INTO/JOIN A_…` dans 14 fichiers, 17 lignes de `Views.sql`. Soit **une centaine d'accès**, sans compter les getters et setters.
 
+> **Avancement (06.12.2026)** : script écrit et lancé (commit `27f9f0a`, branche `step-2.2-other-accesses`) : **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`). Reste : compléter à la main, ajouter les vues, vérifier un échantillon, rédiger le README.
+
 Mécanismes à couvrir :
 
-- [ ] **API `Query`** : `new Query(ctx, I_A_Asset.Table_Name, whereClause, trxName)`. La table est passée en paramètre, souvent par une constante
-- [ ] **ORM `PO`** : constructeurs `new MAsset(ctx, id, trxName)`, `save()`, `saveEx()`, `delete()`
-- [ ] **Helpers JDBC** : `DB.getSQLValue*`, `DB.executeUpdate*`, `DB.prepareStatement`, `DB.getKeyNamePairs`…
-- [ ] **SQL en littéral ou concaténé** dans le code Java (`StringBuilder`, `+`)
-- [ ] **Hors Java** : vues SQL (`db/database/Create/Views.sql`), **à la main** (17 lignes)
+- [x] **API `Query`** : `new Query(ctx, I_A_Asset.Table_Name, whereClause, trxName)`. La table est passée en paramètre, souvent par une constante (29 candidats)
+- [x] **ORM `PO`** : constructeurs `new MAsset(ctx, id, trxName)`, `save()`, `saveEx()`, `delete()` (100 candidats ; `save*()` noté `SAVE` = `INSERT` ou `UPDATE`, non décidable statiquement)
+- [x] **Helpers JDBC** : `DB.getSQLValue*`, `DB.executeUpdate*`, `DB.prepareStatement`, `DB.getKeyNamePairs`… (3 candidats ; les autres appels `DB.*` avec SQL sont classés `SQL`)
+- [x] **SQL en littéral ou concaténé** dans le code Java (`StringBuilder`, `+`) (20 candidats)
+- [x] **Hors Java** : vues SQL : 4 vues PostgreSQL (`db/ddlutils/postgresql/views/`) lisent nos tables : `RV_ASSET_CUSTOMER`, `RV_ASSET_DELIVERY`, `RV_ASSET_SUMMONTH` (`A_ASSET`, `A_ASSET_DELIVERY`) et `RV_UNPOSTED` (`A_ASSET_ADDITION`). **Hors inventaire** : ce sont des objets du schéma, pas des accès du code (dit dans le README). Les jointures `A_Asset_ID` servent de preuve pour H3 (1.4)
 - [ ] *(facultatif)* rapports Jasper, processus définis dans le dictionnaire
 
 Démarche (environ 1 jour) :
-- [ ] **Un seul script** de candidats (`tools/access_detection/find_accesses.py`, regex simples, bibliothèque standard) qui parcourt **tout** `target/`, ce qui couvre aussi `client/`, `zkwebui/`… sans relancer SQLInspect. Il écrit une ligne par candidat : fichier, **ligne de l'appel**, mécanisme, extrait de code, et `operation`/`tables` quand une règle simple suffit (`new Query` → `SELECT`, `saveEx` → `INSERT`/`UPDATE`, constante `I_A_*.Table_Name` → table)
-- [ ] Compléter à la main (ou avec un LLM, documenté dans `AI_USAGE.md`) les `operation` et `tables` manquantes ; colonne `detected_by` = `script` / `manual` / `LLM`
-- [ ] Vérifier un échantillon à la main et estimer la **précision** du script. Le **recall** n'est pas mesurable sans oracle (le cours 3 utilisait des tests exécutés) : le dire comme limite
-- [ ] Dans le README, justifier l'approche par le cours 3 : un accès ORM **compte comme une requête**, et sa table se déduit du mapping classe → table (`session.save(o)` → `insert into CLIENT` ; chez nous `MAsset` → `A_ASSET`, `saveEx` → `INSERT`/`UPDATE`)
+- [x] **Un seul script** de candidats (`tools/access_detection/find_accesses.py`, regex simples, bibliothèque standard) qui parcourt **tout** `target/`, ce qui couvre aussi `client/`, `zkwebui/`… sans relancer SQLInspect. Il écrit une ligne par candidat : fichier, **ligne de l'appel**, mécanisme, extrait de code, et `operation`/`tables` quand une règle simple suffit (`new Query` → `SELECT`, `saveEx` → `SAVE`, constante `I_A_*.Table_Name` → table). `candidates.csv` est régénéré à chaque run : les corrections manuelles vont dans `accesses_other.csv` (2.3), jamais dans `candidates.csv`
+- [x] Compléter à la main les `operation` manquantes : les 13 lignes sans opération sont des constructeurs `PO`, chacun vérifié à la main et retiré (un constructeur n'est pas un accès, l'accès est le `save`, déjà listé) ; la requête découpée de `MIssueProject.java:132-133` fusionnée en une ligne ; 138 accès dans `accesses_other.csv`. Détail et commandes : [`REPRODUCE.md`](REPRODUCE.md#from-candidates-to-accesses_othercsv)
+- [x] Vérifier un échantillon à la main et estimer la **précision** du script : **20/20** corrects, aucun faux positif ([`sample_review.md`](02-access-analysis/other-accesses/sample_review.md)). Le **recall** n'est pas mesurable sans oracle (le cours 3 utilisait des tests exécutés) : le dire comme limite, ou l'estimer avec un LLM (A5, facultatif)
+- [x] Rédiger [`other-accesses/README.md`](02-access-analysis/other-accesses/README.md) (démarche, règles de relecture, résultats, précision, limites) et justifier l'approche par le cours 3 : un accès ORM **compte comme une requête**, et sa table se déduit du mapping classe → table (`MAsset` → `A_ASSET`)
+- [x] Documenter la commande dans [`REPRODUCE.md`](REPRODUCE.md#22-accesses-not-detected-by-sqlinspect)
 - [ ] *(facultatif)* Analyse dynamique (cours 2) : traces SQL ou logs PostgreSQL en faisant tourner ADempiere. Lourd ; à citer comme piste et comme limite de l'analyse statique
 - [ ] *(facultatif)* un script par mécanisme, ligne de fin (`end_line`), résolution automatique des `StringBuilder`, typage des variables pour savoir sur quel objet porte `saveEx()`, parseur Java (JavaParser)
 
 ### 2.3 Inventaire structuré des accès
 
-- [ ] Définir un format commun, CSV ou JSON, par exemple :
+- [x] Définir un format commun (colonnes retenues : `file,line,mechanism,operation,tables,snippet,detected_by,note` ; pas de `columns`, déterminées en 2.5), CSV ou JSON, par exemple :
 
 | Champ | Exemple |
 |---|---|
@@ -247,11 +250,11 @@ Démarche (environ 1 jour) :
 | `columns` *(facultatif : les colonnes utilisées pour le LSS sont déterminées en 2.5)* | `A_ASSET.A_ASSET_ID;…` |
 | `detected_by` | `SQLInspect` / `script:<nom>` / `manual` / `LLM` |
 
-- [ ] Créer **deux fichiers séparés**, comme exigé par l'énoncé :
-  - `accesses_sqlinspect.csv`
-  - `accesses_other.csv`
+- [x] Créer **deux fichiers séparés** (`tools/sqlinspect/make_inventory.py` pour le premier), comme exigé par l'énoncé :
+  - `accesses_sqlinspect.csv` (`sqlinspect-results/`, 641 requêtes, 0 dans le périmètre)
+  - `accesses_other.csv` (`other-accesses/`, 138 accès)
 - [ ] *(facultatif)* Dédupliquer les accès communs aux deux sources. Les fichiers sont séparés par source, et SQLInspect ne trouve aucun accès aux 22 tables : en pratique, rien à dédupliquer
-- [ ] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (proposition : toutes, avec une colonne `in_scope`)
+- [x] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (décision : toutes, avec une colonne `in_scope`, sinon le fichier serait vide)
 
 ### 2.4 Statistiques commentées
 

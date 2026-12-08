@@ -7,12 +7,12 @@ The goal of step 2 is to find **where and how the code accesses the 22 studied t
 ```
 02-access-analysis/
 |- sqlinspect-results/   # 2.1  database accesses found by SQLInspect            done
-|- other-accesses/       # 2.2  accesses SQLInspect cannot see (ORM, Query API)  to do
+|- other-accesses/       # 2.2  accesses SQLInspect cannot see (ORM, Query API)  done
 |- statistics/           # 2.4  statistics on all the accesses                   to do
 |- logical-subschema/    # 2.5  part of the logical schema actually used         to do
 ```
 
-The structured inventory of step 2.3 (`accesses_sqlinspect.csv`, `accesses_other.csv`) will merge the results of 2.1 and 2.2.
+The structured inventory of step 2.3 is made of two files with the same columns, one per source: [`sqlinspect-results/accesses_sqlinspect.csv`](sqlinspect-results/accesses_sqlinspect.csv) (all 641 SQLInspect queries, none on the studied tables, column `in_scope`) and [`other-accesses/accesses_other.csv`](other-accesses/accesses_other.csv) (138 accesses found by our script and checked by hand).
 
 ## 2.1 SQLInspect analysis
 
