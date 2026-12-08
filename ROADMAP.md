@@ -97,7 +97,7 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 
 ### 1.1 Présenter l'application
 
-> **Avancement déduit, à confirmer par Nathan.** Les cases ci-dessous sont cochées d'après le contenu de [`application-overview/README.md`](01-schema-reconstruction/application-overview/README.md) (commit `7a5cc07`). Les commandes de la 1.1 listées dans [`REPRODUCE.md`](REPRODUCE.md#11-application-overview) sont aussi **reconstituées** à partir de ce README et des fichiers produits : en particulier, les options `--csv --out` des commandes `cloc` sont déduites du format de `cloc_*.csv`, et n'ont pas été vérifiées avec cloc 2.12.
+> **Avancement déduit, à confirmer par Nathan.** Les cases ci-dessous sont cochées d'après le contenu de [`application-overview/README.md`](01-schema-reconstruction/application-overview/README.md) (commit `7a5cc07`). Les commandes de la 1.1 listées dans [`REPRODUCE.md`](REPRODUCE.md#11-application-overview), d'abord reconstituées à partir de ce README, ont été **vérifiées le 08.12.2026** par le rendu complet de `REPRODUCE.qmd` (cloc 2.12, checkout propre, tri en `LC_ALL=C`) : chiffres Java inchangés ; total toutes langues 6 012 067 et module asset 9 601 (les premiers chiffres comptaient des fichiers locaux hors submodule).
 
 - [x] Décrire ADempiere en un paragraphe : un ERP open source, issu d'un fork de Compiere
 - [x] Mesurer la taille du code : `cloc target/`, avec un tableau par langage
