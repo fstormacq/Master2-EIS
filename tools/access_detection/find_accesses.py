@@ -219,8 +219,8 @@ def make_row(file, line_no, mechanism, operation, tables, raw, note="") -> dict:
 #   SKIP                                 the rule applies but the line is no access
 #   (mechanism, operation, tables, note) one candidate access
 # Refactored by Opus 5.5
-SKIP = "skip"
 
+SKIP = "skip"
 
 def rule_query(raw, lines, i, scan_context):
     """1. Query API: new Query(ctx, <table>, ...), table on this line or one of the next 2."""
@@ -243,7 +243,27 @@ def rule_sql(raw, lines, i, scan_context):
     if '"' not in raw or not SQL_KEYWORD.search(raw):
         return None
     tables = scan_context.tables_of(raw)
-    return ("SQL", first_sql_operation(raw), tables, "") if tables else None
+    if not tables:
+        return None
+    operation = first_sql_operation(raw)
+    note = ""
+    if not operation:
+        operation = operation_above(lines, i)
+        note = "operation found on a previous line" if operation else ""
+    return ("SQL", operation, tables, note)
+
+
+def operation_above(lines, i, max_lines=5) -> str:
+    """SQL split over several lines: look for the operation in the previous lines
+    of the same statement (stop at a line ending with ';', '{' or '}')."""
+    for j in range(i - 1, max(i - 1 - max_lines, -1), -1):
+        previous = lines[j].strip()
+        if previous.endswith((";", "{", "}")):
+            return ""
+        operation = first_sql_operation(previous)
+        if operation:
+            return operation
+    return ""
 
 
 def rule_constructor(raw, lines, i, scan_context):

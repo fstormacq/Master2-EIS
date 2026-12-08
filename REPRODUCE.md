@@ -343,7 +343,67 @@ With `-schema`, `*-taa.xml` also lists the `CREATE TABLE` statements of the sche
 
 ### 2.2 Accesses not detected by SQLInspect
 
-*No command yet.*
+| Step | Command | Output | Notes |
+|---|---|---|---|
+| Candidate accesses | `uv run tools/access_detection/find_accesses.py` | `02-access-analysis/other-accesses/candidates.csv` and a summary on stdout | Python standard library only (`python3 tools/access_detection/find_accesses.py` also works). Scans every Java file of `target/` (tests and generated `I_*`/`X_*` excluded). The file is overwritten on every run: manual corrections go to `accesses_other.csv`, never to `candidates.csv`. |
+| Reviewed inventory | see *From candidates to `accesses_other.csv`* below | `02-access-analysis/other-accesses/accesses_other.csv` | 139 accesses (152 candidates minus 13 constructors), checked on 08.12.2026. |
+
+**Expected summary** (run of 08.12.2026, Linux): 22 studied tables, 3460 Java files scanned, 17 ORM classes mapped, **152 candidates**.
+
+| By mechanism | | By operation | |
+|---|---|---|---|
+| `PO` | 100 | `SAVE` | 66 |
+| `QUERY_API` | 29 | `SELECT` | 62 |
+| `SQL` | 20 | (unknown) | 13 |
+| `JDBC_HELPER` | 3 | `UPDATE` | 8 |
+| | | `DELETE` | 3 |
+
+By module: `org.adempiere.asset` 143, `serverApps` 5, `base` 4. Tables never found (5/22): the five `A_ASSET_INFO_*` tables.
+
+A SQL query split over several lines (`"SELECT …"` then `+ "FROM A_… "`) is handled by the script: when the line naming the table has no operation, it looks at most 5 lines above, within the same statement (it stops at a line ending with `;`, `{` or `}`). Those rows carry the note `operation found on a previous line` (4 rows).
+
+#### From candidates to `accesses_other.csv`
+
+The 13 rows with an unknown operation are all `PO` rows with the note `other constructor` (for example `new MAssetAddition(matchInvoice)`). Such a constructor fills an object in memory and sends no query: the access is the `save` that writes the object. Rule: **a constructor is not an access; the access is the `save` that follows it or that it contains.** Each of the 13 was checked by hand in `target/` before being removed:
+
+| Constructor (file:line) | Where the object is saved | `save` already in the CSV |
+|---|---|---|
+| `MAsset.java:665` | `assetacct.saveEx()`, `MAsset.java:667` | yes |
+| `MAsset.java:670` | `assetwk.saveEx()`, `MAsset.java:676` | yes |
+| `MAssetAddition.java:141` | `assetAddition.saveEx()`, `:154` | yes |
+| `MAssetAddition.java:166` | `assetAddition.saveEx()`, `:175` | yes |
+| `MAssetAddition.java:188` | `assetAddition.saveEx()`, `:209` | yes |
+| `MAssetAddition.java:226` | `asset.saveEx()`, `:227` | yes |
+| `MAssetAddition.java:237` | `asset.saveEx()`, `:238` | yes |
+| `MAssetAddition.java:769` | `assetwk.saveEx()`, `:793` | yes |
+| `FixedAsset.java:223` | `asset.saveEx(…)`, `:224` | yes |
+| `AssetDelivery.java:155` | `assetDelivery.saveEx()`, `:160` | yes |
+| `MAssetAddition.java:244` | no `save` below: `createAsset()` returns the asset, and its caller `createAsset(project, product)` saves it, `MAssetAddition.java:201` | yes |
+| `MAssetDisposed.java:54` | no `save` below: the private constructor `MAssetDisposed(MInvoiceLine)` calls `saveEx()` itself, `MAssetDisposed.java:71` | yes |
+| `AssetServlet.java:346` | no `save` below: the constructor `MAssetDelivery(asset, request, userId)` calls `saveEx()` itself, `MAssetDelivery.java:95` | yes |
+
+The last three show that an ORM access is not always next to the creation of the object: it can be in the caller or hidden in the constructor.
+
+Commands (from the repository root):
+
+```bash
+uv run tools/access_detection/find_accesses.py
+cp 02-access-analysis/other-accesses/candidates.csv 02-access-analysis/other-accesses/accesses_other.csv
+cd 02-access-analysis/other-accesses
+
+# The 3 saves that are not right below their constructor are in the CSV (expected: 3 rows, PO,SAVE)
+grep -E 'MAssetAddition.java,201,|MAssetDisposed.java,71,|MAssetDelivery.java,95,' accesses_other.csv | cut -d, -f1-5
+
+# Remove the 13 constructors (expected count: 13)
+grep -c ',script,other constructor' accesses_other.csv
+grep -v ',script,other constructor' accesses_other.csv > tmp.csv && mv tmp.csv accesses_other.csv
+
+# Checks
+wc -l accesses_other.csv   # expected: 140 (139 accesses + header)
+python3 -c "import csv; r=list(csv.DictReader(open('accesses_other.csv'))); print([x['line'] for x in r if not x['operation'] or not x['tables']])"   # expected: []
+```
+
+The CSV is written by Python's `csv` module, with Windows line endings (`\r\n`): a `grep` pattern ending with `$` does not match (the `\r` comes before the end of line), hence the pattern without `$`.
 
 ### 2.3 Structured access inventory
 

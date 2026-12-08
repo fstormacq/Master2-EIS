@@ -6,6 +6,7 @@ workspace/
 
 # --- Python Specific ---
 .venv
+__pycache__/
 
 # --- MacOS Specific ---
 .DS_Store

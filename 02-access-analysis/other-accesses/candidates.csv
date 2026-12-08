@@ -4,7 +4,7 @@ base/src/org/compiere/model/MIssueProject.java,132,SQL,SELECT,A_ASSET,"String sq
 base/src/org/compiere/model/MIssueProject.java,133,SQL,SELECT,A_ASSET_GROUP,"+ ""WHERE EXISTS (SELECT * FROM A_Asset_Group ag ""	//	Tracking Assets",script,
 base/src/org/compiere/model/MProduct.java,720,SQL,UPDATE,A_ASSET,"String sql = ""UPDATE A_Asset a """,script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,55,PO,SELECT,A_ASSET,"MAsset asset = new MAsset(ctx, (Integer) value, null);",script,
-org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,138,SQL,,A_DEPRECIATION,"+ ""FROM A_Depreciation """,script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,138,SQL,SELECT,A_DEPRECIATION,"+ ""FROM A_Depreciation """,script,operation found on a previous line
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,87,QUERY_API,SELECT,A_ASSET,"MAsset retValue = new Query(ctx,I_A_Asset.Table_Name,whereClause,trxName)",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,126,QUERY_API,SELECT,A_ASSET,"return new Query(ctx, MAsset.Table_Name, whereClause, null)",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,383,QUERY_API,SELECT,A_ASSET_DELIVERY,"List<MAssetDelivery> list = new Query(getCtx(),I_A_Asset_Delivery.Table_Name,whereClause,get_TrxName())",script,
@@ -67,7 +67,7 @@ org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.j
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,258,PO,SAVE,A_ASSET,asset.saveEx(get_TrxName());,script,INSERT or UPDATE
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,442,PO,SAVE,A_DEPRECIATION_WORKFILE,assetwk.saveEx();,script,INSERT or UPDATE
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,75,PO,SELECT,A_ASSET_GROUP,"ag = new MAssetGroup(ctx, A_Asset_Group_ID, null);",script,
-org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,95,SQL,,A_ASSET_GROUP,"+ "" FROM ""+Table_Name",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,95,SQL,SELECT,A_ASSET_GROUP,"+ "" FROM ""+Table_Name",script,operation found on a previous line
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroup.java,181,PO,SAVE,A_ASSET_GROUP_ACCT,newAcct.saveEx(get_TrxName());,script,INSERT or UPDATE
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroupAcct.java,53,QUERY_API,SELECT,A_ASSET_GROUP_ACCT,"return new Query(ctx, Table_Name, COLUMNNAME_A_Asset_Group_ID+""=?"", trxName)",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetGroupAcct.java,64,QUERY_API,SELECT,A_ASSET_GROUP_ACCT,"return new Query(ctx, Table_Name, whereClause, trxName)",script,
@@ -118,9 +118,9 @@ org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedA
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,362,SQL,SELECT,A_ASSET_GROUP,"""SELECT count(*) FROM A_Asset_Group WHERE IsActive='Y' AND IsDefault='Y' AND Ad_Client_ID=? AND Ad_Org_ID=?"",",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,385,JDBC_HELPER,UPDATE,A_ASSET_GROUP,"DB.executeUpdateEx(""UPDATE A_Asset_Group SET IsDefault='N' WHERE IsActive='Y' AND Ad_Client_ID=? AND Ad_Org_ID=? AND A_A",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,401,SQL,SELECT,A_ASSET_GROUP,"""SELECT count(*) FROM A_Asset_Group WHERE IsActive='Y' AND IsDefault='Y' AND Ad_Client_ID=? AND Ad_Org_ID=? AND A_Asset_",script,
-org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,458,SQL,,A_ASSET_ADDITION,"+""FROM A_Asset_Addition WHERE C_Invoice_ID=? "";",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,458,SQL,SELECT,A_ASSET_ADDITION,"+""FROM A_Asset_Addition WHERE C_Invoice_ID=? "";",script,operation found on a previous line
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,460,PO,SELECT,A_ASSET_ADDITION,"MAssetAddition assetAdd = new MAssetAddition(invoice.getCtx(), A_Asset_Addition_ID, invoice.get_TrxName());",script,
-org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,482,SQL,,A_ASSET_ADDITION,"+""FROM A_Asset_Addition WHERE C_Invoice_ID=? "";",script,
+org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,482,SQL,SELECT,A_ASSET_ADDITION,"+""FROM A_Asset_Addition WHERE C_Invoice_ID=? "";",script,operation found on a previous line
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,484,PO,SELECT,A_ASSET_ADDITION,"MAssetAddition assetAdd = new MAssetAddition(invoice.getCtx(), A_Asset_Addition_ID, invoice.get_TrxName());",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/model/validator/FixedAsset.java,498,PO,SAVE,A_ASSET_ADDITION,assetAdd.saveEx();,script,INSERT or UPDATE
 org.adempiere.asset/src/main/java/base/org/compiere/asset/process/AssetAdditionProcessAll.java,25,QUERY_API,SELECT,A_ASSET_ADDITION,"rs = new Query(getCtx(), MAssetAddition.Table_Name, whereClause, get_TrxName())",script,

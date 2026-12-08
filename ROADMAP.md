@@ -216,20 +216,23 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 ADempiere passe majoritairement par des mécanismes que SQLInspect ne voit pas ou voit mal. Ordre de grandeur mesuré par `grep` dans `target/` (02.12.2026) : environ 23 appels `new Query` sur une table `A_*`, 49 constructeurs `new MAsset…`/`MDepreciation…`/`X_A_…`, 26 littéraux SQL `FROM/UPDATE/INTO/JOIN A_…` dans 14 fichiers, 17 lignes de `Views.sql`. Soit **une centaine d'accès**, sans compter les getters et setters.
 
+> **Avancement (06.12.2026)** : script écrit et lancé (commit `27f9f0a`, branche `step-2.2-other-accesses`) : **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`). Reste : compléter à la main, ajouter les vues, vérifier un échantillon, rédiger le README.
+
 Mécanismes à couvrir :
 
-- [ ] **API `Query`** : `new Query(ctx, I_A_Asset.Table_Name, whereClause, trxName)`. La table est passée en paramètre, souvent par une constante
-- [ ] **ORM `PO`** : constructeurs `new MAsset(ctx, id, trxName)`, `save()`, `saveEx()`, `delete()`
-- [ ] **Helpers JDBC** : `DB.getSQLValue*`, `DB.executeUpdate*`, `DB.prepareStatement`, `DB.getKeyNamePairs`…
-- [ ] **SQL en littéral ou concaténé** dans le code Java (`StringBuilder`, `+`)
-- [ ] **Hors Java** : vues SQL (`db/database/Create/Views.sql`), **à la main** (17 lignes)
+- [x] **API `Query`** : `new Query(ctx, I_A_Asset.Table_Name, whereClause, trxName)`. La table est passée en paramètre, souvent par une constante (29 candidats)
+- [x] **ORM `PO`** : constructeurs `new MAsset(ctx, id, trxName)`, `save()`, `saveEx()`, `delete()` (100 candidats ; `save*()` noté `SAVE` = `INSERT` ou `UPDATE`, non décidable statiquement)
+- [x] **Helpers JDBC** : `DB.getSQLValue*`, `DB.executeUpdate*`, `DB.prepareStatement`, `DB.getKeyNamePairs`… (3 candidats ; les autres appels `DB.*` avec SQL sont classés `SQL`)
+- [x] **SQL en littéral ou concaténé** dans le code Java (`StringBuilder`, `+`) (20 candidats)
+- [ ] **Hors Java** : vues SQL (`db/database/Create/Views.sql`), **à la main** : 3 vues (`RV_Asset_Customer`, `RV_Asset_Delivery`, `RV_Asset_SumMonth`) ; les autres lignes qui citent `A_Asset_ID` sont des colonnes d'autres tables (`Fact_Acct`…)
 - [ ] *(facultatif)* rapports Jasper, processus définis dans le dictionnaire
 
 Démarche (environ 1 jour) :
-- [ ] **Un seul script** de candidats (`tools/access_detection/find_accesses.py`, regex simples, bibliothèque standard) qui parcourt **tout** `target/`, ce qui couvre aussi `client/`, `zkwebui/`… sans relancer SQLInspect. Il écrit une ligne par candidat : fichier, **ligne de l'appel**, mécanisme, extrait de code, et `operation`/`tables` quand une règle simple suffit (`new Query` → `SELECT`, `saveEx` → `INSERT`/`UPDATE`, constante `I_A_*.Table_Name` → table)
-- [ ] Compléter à la main (ou avec un LLM, documenté dans `AI_USAGE.md`) les `operation` et `tables` manquantes ; colonne `detected_by` = `script` / `manual` / `LLM`
-- [ ] Vérifier un échantillon à la main et estimer la **précision** du script. Le **recall** n'est pas mesurable sans oracle (le cours 3 utilisait des tests exécutés) : le dire comme limite
-- [ ] Dans le README, justifier l'approche par le cours 3 : un accès ORM **compte comme une requête**, et sa table se déduit du mapping classe → table (`session.save(o)` → `insert into CLIENT` ; chez nous `MAsset` → `A_ASSET`, `saveEx` → `INSERT`/`UPDATE`)
+- [x] **Un seul script** de candidats (`tools/access_detection/find_accesses.py`, regex simples, bibliothèque standard) qui parcourt **tout** `target/`, ce qui couvre aussi `client/`, `zkwebui/`… sans relancer SQLInspect. Il écrit une ligne par candidat : fichier, **ligne de l'appel**, mécanisme, extrait de code, et `operation`/`tables` quand une règle simple suffit (`new Query` → `SELECT`, `saveEx` → `SAVE`, constante `I_A_*.Table_Name` → table). `candidates.csv` est régénéré à chaque run : les corrections manuelles vont dans `accesses_other.csv` (2.3), jamais dans `candidates.csv`
+- [x] Compléter à la main les `operation` manquantes : les 13 lignes sans opération sont des constructeurs `PO`, chacun vérifié à la main et retiré (un constructeur n'est pas un accès, l'accès est le `save`, déjà listé) ; 139 accès dans `accesses_other.csv`. Détail et commandes : [`REPRODUCE.md`](REPRODUCE.md#from-candidates-to-accesses_othercsv)
+- [ ] Vérifier un échantillon à la main (par exemple 20 lignes tirées au hasard) et estimer la **précision** du script. Le **recall** n'est pas mesurable sans oracle (le cours 3 utilisait des tests exécutés) : le dire comme limite
+- [ ] Rédiger [`other-accesses/README.md`](02-access-analysis/other-accesses/README.md) (démarche, commande, limites) et justifier l'approche par le cours 3 : un accès ORM **compte comme une requête**, et sa table se déduit du mapping classe → table (`session.save(o)` → `insert into CLIENT` ; chez nous `MAsset` → `A_ASSET`, `saveEx` → `INSERT`/`UPDATE`)
+- [x] Documenter la commande dans [`REPRODUCE.md`](REPRODUCE.md#22-accesses-not-detected-by-sqlinspect)
 - [ ] *(facultatif)* Analyse dynamique (cours 2) : traces SQL ou logs PostgreSQL en faisant tourner ADempiere. Lourd ; à citer comme piste et comme limite de l'analyse statique
 - [ ] *(facultatif)* un script par mécanisme, ligne de fin (`end_line`), résolution automatique des `StringBuilder`, typage des variables pour savoir sur quel objet porte `saveEx()`, parseur Java (JavaParser)
 
