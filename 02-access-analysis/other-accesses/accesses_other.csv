@@ -1,7 +1,6 @@
 file,line,mechanism,operation,tables,snippet,detected_by,note
 base/src/org/compiere/model/MInOut.java,2111,PO,SAVE,A_ASSET,asset.saveEx();,script,INSERT or UPDATE
-base/src/org/compiere/model/MIssueProject.java,132,SQL,SELECT,A_ASSET,"String sql = ""SELECT * FROM A_Asset a """,script,
-base/src/org/compiere/model/MIssueProject.java,133,SQL,SELECT,A_ASSET_GROUP,"+ ""WHERE EXISTS (SELECT * FROM A_Asset_Group ag ""	//	Tracking Assets",script,
+base/src/org/compiere/model/MIssueProject.java,132,SQL,SELECT,A_ASSET;A_ASSET_GROUP,"String sql = ""SELECT * FROM A_Asset a """,script,"same query as line 133, merged by hand"
 base/src/org/compiere/model/MProduct.java,720,SQL,UPDATE,A_ASSET,"String sql = ""UPDATE A_Asset a """,script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,55,PO,SELECT,A_ASSET,"MAsset asset = new MAsset(ctx, (Integer) value, null);",script,
 org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAsset.java,138,SQL,SELECT,A_DEPRECIATION,"+ ""FROM A_Depreciation """,script,operation found on a previous line

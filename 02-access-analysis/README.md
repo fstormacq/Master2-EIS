@@ -12,7 +12,7 @@ The goal of step 2 is to find **where and how the code accesses the 22 studied t
 |- logical-subschema/    # 2.5  part of the logical schema actually used         to do
 ```
 
-The structured inventory of step 2.3 is made of two files with the same columns, one per source: [`sqlinspect-results/accesses_sqlinspect.csv`](sqlinspect-results/accesses_sqlinspect.csv) (all 641 SQLInspect queries, none on the studied tables, column `in_scope`) and [`other-accesses/accesses_other.csv`](other-accesses/accesses_other.csv) (139 accesses found by our script and checked by hand).
+The structured inventory of step 2.3 is made of two files with the same columns, one per source: [`sqlinspect-results/accesses_sqlinspect.csv`](sqlinspect-results/accesses_sqlinspect.csv) (all 641 SQLInspect queries, none on the studied tables, column `in_scope`) and [`other-accesses/accesses_other.csv`](other-accesses/accesses_other.csv) (138 accesses found by our script and checked by hand).
 
 ## 2.1 SQLInspect analysis
 

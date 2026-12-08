@@ -229,7 +229,7 @@ Mécanismes à couvrir :
 
 Démarche (environ 1 jour) :
 - [x] **Un seul script** de candidats (`tools/access_detection/find_accesses.py`, regex simples, bibliothèque standard) qui parcourt **tout** `target/`, ce qui couvre aussi `client/`, `zkwebui/`… sans relancer SQLInspect. Il écrit une ligne par candidat : fichier, **ligne de l'appel**, mécanisme, extrait de code, et `operation`/`tables` quand une règle simple suffit (`new Query` → `SELECT`, `saveEx` → `SAVE`, constante `I_A_*.Table_Name` → table). `candidates.csv` est régénéré à chaque run : les corrections manuelles vont dans `accesses_other.csv` (2.3), jamais dans `candidates.csv`
-- [x] Compléter à la main les `operation` manquantes : les 13 lignes sans opération sont des constructeurs `PO`, chacun vérifié à la main et retiré (un constructeur n'est pas un accès, l'accès est le `save`, déjà listé) ; 139 accès dans `accesses_other.csv`. Détail et commandes : [`REPRODUCE.md`](REPRODUCE.md#from-candidates-to-accesses_othercsv)
+- [x] Compléter à la main les `operation` manquantes : les 13 lignes sans opération sont des constructeurs `PO`, chacun vérifié à la main et retiré (un constructeur n'est pas un accès, l'accès est le `save`, déjà listé) ; la requête découpée de `MIssueProject.java:132-133` fusionnée en une ligne ; 138 accès dans `accesses_other.csv`. Détail et commandes : [`REPRODUCE.md`](REPRODUCE.md#from-candidates-to-accesses_othercsv)
 - [x] Vérifier un échantillon à la main et estimer la **précision** du script : **20/20** corrects, aucun faux positif ([`sample_review.md`](02-access-analysis/other-accesses/sample_review.md)). Le **recall** n'est pas mesurable sans oracle (le cours 3 utilisait des tests exécutés) : le dire comme limite, ou l'estimer avec un LLM (A5, facultatif)
 - [x] Rédiger [`other-accesses/README.md`](02-access-analysis/other-accesses/README.md) (démarche, règles de relecture, résultats, précision, limites) et justifier l'approche par le cours 3 : un accès ORM **compte comme une requête**, et sa table se déduit du mapping classe → table (`MAsset` → `A_ASSET`)
 - [x] Documenter la commande dans [`REPRODUCE.md`](REPRODUCE.md#22-accesses-not-detected-by-sqlinspect)
@@ -252,7 +252,7 @@ Démarche (environ 1 jour) :
 
 - [x] Créer **deux fichiers séparés** (`tools/sqlinspect/make_inventory.py` pour le premier), comme exigé par l'énoncé :
   - `accesses_sqlinspect.csv` (`sqlinspect-results/`, 641 requêtes, 0 dans le périmètre)
-  - `accesses_other.csv` (`other-accesses/`, 139 accès)
+  - `accesses_other.csv` (`other-accesses/`, 138 accès)
 - [ ] *(facultatif)* Dédupliquer les accès communs aux deux sources. Les fichiers sont séparés par source, et SQLInspect ne trouve aucun accès aux 22 tables : en pratique, rien à dédupliquer
 - [x] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (décision : toutes, avec une colonne `in_scope`, sinon le fichier serait vide)
 

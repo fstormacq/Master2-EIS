@@ -346,7 +346,7 @@ With `-schema`, `*-taa.xml` also lists the `CREATE TABLE` statements of the sche
 | Step | Command | Output | Notes |
 |---|---|---|---|
 | Candidate accesses | `uv run tools/access_detection/find_accesses.py` | `02-access-analysis/other-accesses/candidates.csv` and a summary on stdout | Python standard library only (`python3 tools/access_detection/find_accesses.py` also works). Scans every Java file of `target/` (tests and generated `I_*`/`X_*` excluded). The file is overwritten on every run: manual corrections go to `accesses_other.csv`, never to `candidates.csv`. |
-| Reviewed inventory | see *From candidates to `accesses_other.csv`* below | `02-access-analysis/other-accesses/accesses_other.csv` | 139 accesses (152 candidates minus 13 constructors), checked on 08.12.2026. |
+| Reviewed inventory | see *From candidates to `accesses_other.csv`* below | `02-access-analysis/other-accesses/accesses_other.csv` | 138 accesses: 152 candidates minus 13 constructors, and the 2 rows of one split query merged (08.12.2026). |
 
 **Expected summary** (run of 08.12.2026, Linux): 22 studied tables, 3460 Java files scanned, 17 ORM classes mapped, **152 candidates**.
 
@@ -413,6 +413,19 @@ tail -n +2 accesses_other.csv | shuf -n 20 --random-source=<(yes) > sample.csv
 ```
 
 Fixed random source: the same 20 rows on every run (with GNU `shuf`). Review and result (20/20 correct): [`sample_review.md`](02-access-analysis/other-accesses/sample_review.md).
+
+#### Merge of a split query
+
+The sample above was drawn from the 139-row file; this last step comes after it, so that the same 20 rows still come out (neither merged row is in the sample). `MIssueProject.java:132-133` is one query (`SELECT * FROM A_Asset a WHERE EXISTS (SELECT * FROM A_Asset_Group ag …)`) split over two lines, each naming a studied table: the script wrote two rows. They were merged **by hand** in `accesses_other.csv`, with a text editor:
+
+1. in the row `base/src/org/compiere/model/MIssueProject.java,132,…`, set `tables` to `A_ASSET;A_ASSET_GROUP` and `note` to `same query as line 133, merged by hand`;
+2. delete the row `base/src/org/compiere/model/MIssueProject.java,133,…`.
+
+```bash
+wc -l accesses_other.csv   # expected: 139 (138 accesses + header)
+```
+
+It is the only such case: no other pair of `SQL` / `JDBC_HELPER` rows of the same file is less than 6 lines apart.
 
 ### 2.3 Structured access inventory
 
