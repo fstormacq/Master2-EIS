@@ -7,12 +7,12 @@ It is a fully open source software built in Java, running usually on a PostgreSQ
 The project ADempiere is actually a fork from the ERP software Compiere. It comes from the italian language and means to "fulfil (a duty)", "to accomplish" symbolizing their commitment to upholding the promises of free software in the face of the increasing commercialization of Compiere. 
 
 ## 2. Size
-We measured with `cloc` excluding blank lines and comments.
+We measured with `cloc` 2.12 excluding blank lines and comments, on a clean checkout of the submodule (re-run on 08.12.2026). The first counts (6 012 838 and 9 612) included local files outside the submodule: `target/build/`, `target/bin/`, and probably a locally modified Eclipse `.classpath` or `.project` (the only XML files of the asset module). Java counts are unchanged.
 
 | Scope | Java files | Java LoC | Total LoC (all languages) |
 |---|---|---|---|
-| Whole ADempiere | 5 424 | 895 302 | 6 012 838 |
-| Module `org.adempiere.asset/` | 77 | 9 313 | 9 612 |
+| Whole ADempiere | 5 424 | 895 302 | 6 012 067 |
+| Module `org.adempiere.asset/` | 77 | 9 313 | 9 601 |
 
 Most of the total comes from XML (4.38 M lines) and SQL (578 k lines):
 schema definitions and migration scripts, not hand-written code.

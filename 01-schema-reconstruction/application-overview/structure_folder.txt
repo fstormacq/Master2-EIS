@@ -39,8 +39,8 @@ target/jbossfacet/                            119
 target/zkpackages/                            0
 target/wildfly/                               0
 target/webStore/                              0
-target/utils/                                 0
 target/utils_dev/                             0
+target/utils/                                 0
 target/tomcat/                                0
 target/project/                               0
 target/packages/                              0
@@ -48,13 +48,11 @@ target/nbproject/                             0
 target/looks/                                 0
 target/lib/                                   0
 target/launch/                                0
-target/JasperReportsTools/                    0
 target/interfaces/                            0
-target/Ground/                                0
 target/extension/                             0
 target/docs/                                  0
 target/doc/                                   0
 target/db/                                    0
 target/data/                                  0
-target/build/                                 0
-target/bin/                                   0
+target/JasperReportsTools/                    0
+target/Ground/                                0
