@@ -195,7 +195,7 @@ C'est la partie que l'outil ne peut pas faire seul.
 5. [x] C (H4) et la combinaison H1b ∪ H4, valeurs reportées dans l'oracle (03.12)
 6. [x] E (03.12) : 152 candidates dans `implicit_candidates.csv`
 7. [x] F, à la main (07-08.12) : voir `implicit_fks_justification.md`
-8. [ ] Documentation :
+8. [x] Documentation :
    - [x] `REPRODUCE.md` section 1.4 (03.12)
    - [x] `AI_USAGE.md` : ce plan, la passe d'exécution, et une phrase sur la conversation préalable (03.12)
    - [x] `ROADMAP.md` : cocher la 1.4 (03.12)
