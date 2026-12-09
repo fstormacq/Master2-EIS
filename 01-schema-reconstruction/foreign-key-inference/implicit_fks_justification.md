@@ -83,7 +83,7 @@ Columns of `implicit_candidates.csv` used by `awk`: `$1` family, `$2` table, `$3
 
 **In short:** a piece of code shared by all ADempiere tables fills these two columns, in every new row, with the id of the user's client and organisation, so they always point to AD_CLIENT and AD_ORG.
 
-> Confirmed. Main evidence, valid for all 43 lines: the generated classes of the 22 tables all extend the common class PO; when a new row of any of these tables is created, PO.setStandardDefaults() fills AD_Client_ID and AD_Org_ID with the client and organisation of the logged-in user, i.e. ids of AD_CLIENT and AD_ORG rows (PO lines 1742-1745, called for every new object through loadDefaults(), lines 1414-1416 and 1713-1715). Checked for each line: dictionary reference (Table Direct; Table in A_DEPRECIATION_EXP), same type, no orphan value in the 5 non-empty tables. Supporting evidence: among the classes of the 22 tables, only MAssetDisposed loads the client from the column (line 335: MClient.get(getCtx(), getAD_Client_ID())); outside the 22 tables, MCash loads the organisation the same way (line 169: MOrg.get(ctx, getAD_Org_ID())); ADempiere declares this FK in 66 other tables (towards AD_CLIENT) and 87 (towards AD_ORG).
+> Confirmed. Main evidence, valid for all 43 lines: the generated classes of the 22 tables all extend the common class PO; when a new row of any of these tables is created, PO.setStandardDefaults() fills AD_Client_ID and AD_Org_ID with the client and organisation of the logged-in user, i.e. ids of AD_CLIENT and AD_ORG rows (PO lines 1742-1745, called for every new object through loadDefaults(), lines 1414-1416 and 1713-1715). Checked for each line: dictionary reference (Table Direct; Table in A_DEPRECIATION_EXP), same type, no orphan value in the 5 non-empty tables. Supporting evidence: among the classes of the 22 tables, only MAssetDisposed loads the client from the column (line 335: MClient.get(getCtx(), getAD_Client_ID())); outside the 22 tables, MCash loads the organisation the same way (line 169: MOrg.get(ctx, getAD_Org_ID())); ADempiere declares this FK 66 times in other tables (towards AD_CLIENT) and 87 times (towards AD_ORG).
 
 ```bash
 # Each of the 22 tables has a generated class that extends PO (22 lines "OK")
@@ -180,9 +180,9 @@ Expected: `setDR_Account_ID(debitAcct)`, `setCR_Account_ID(creditAcct)`, `setA_A
 
 6 columns of A_ASSET_ACCT (`A_DISPOSAL_GAIN_ACCT`, `A_DISPOSAL_REVENUE_ACCT`, `A_REVAL_ADEP_OFFSET_CUR_ACCT`, `A_REVAL_ADEP_OFFSET_PRIOR_ACCT`, `A_REVAL_COST_OFFSET_PRIOR_ACCT`, `A_REVAL_DEPEXP_OFFSET_ACCT`), the 5 empty `A_REVAL_*_ACCT` columns of A_ASSET_GROUP_ACCT, and 5 columns of A_ASSET_CHANGE (`A_ACCUMDEPRECIATION_ACCT`, `A_ASSET_ACCT`, `A_DEPRECIATION_ACCT`, `A_DISPOSAL_LOSS_ACCT`, `A_DISPOSAL_REVENUE_ACCT`).
 
-**In short:** these columns look exactly like the confirmed account columns, but nothing in the code or the data uses them, so the link is likely but not proven.
+**In short:** these columns look exactly like the confirmed account columns, but no code uses them as a reference and they hold no data, so the link is likely but not proven.
 
-> Probable. No direct evidence: no code found that uses these columns as a reference to C_VALIDCOMBINATION, and they hold no data (6 columns of A_ASSET_ACCT, 5 empty columns of A_ASSET_GROUP_ACCT, 5 columns of A_ASSET_CHANGE). One of them, A_ASSET_ACCT.A_DISPOSAL_REVENUE_ACCT, is read by MAssetTransfer and CalloutAssetTransfer, but only to compare it with other account columns. By analogy only: dictionary type Account, same type, same pattern as the 11 confirmed *_ACCT columns of this group, and ADempiere declares this convention as FK 194 times in 22 other tables.
+> Probable. No direct evidence: no code found that uses these columns as a reference to C_VALIDCOMBINATION, and they hold no data (6 columns of A_ASSET_ACCT, 5 empty columns of A_ASSET_GROUP_ACCT, 5 columns of A_ASSET_CHANGE). One of them, A_ASSET_ACCT.A_DISPOSAL_REVENUE_ACCT, is read by MAssetTransfer, which compares it with other account columns (lines 152 and 164), and by CalloutAssetTransfer, which copies it into A_ASSET_TRANSFER (lines 53-54); this proves nothing, since A_ASSET_TRANSFER declares no FK on these columns either. By analogy only: dictionary type Account, same type, same pattern as the 11 confirmed *_ACCT columns of this group, and ADempiere declares this convention as FK 194 times in 22 other tables.
 
 ```bash
 # Where the code reads the 6 columns of A_ASSET_ACCT (outside generated classes)
@@ -190,6 +190,9 @@ for c in A_Disposal_Gain_Acct A_Disposal_Revenue_Acct A_Reval_Adep_Offset_Cur_Ac
   echo "$c: $(grep -rln "get${c}()" --include=*.java $T | grep -v "/X_\|/I_" | xargs -r -n1 basename | tr '\n' ' ')"
 done
 sed -n 150,153p $A/model/MAssetTransfer.java
+sed -n 53,54p $A/controller/CalloutAssetTransfer.java
+# A_ASSET_TRANSFER declares no FK on its account columns (only A_ASSET_ID, C_ACCTSCHEMA_ID, C_PERIOD_ID)
+$Q "select k.column_name, c.table_name $FK and k.table_name = 'a_asset_transfer' order by 1;"
 # No code fills or reads the account columns of A_ASSET_CHANGE (no output)
 grep -n "set.*_Acct" $A/model/MAssetChange.java
 grep -rn "getA_.*_Acct()" --include=*.java $T | grep -v "/X_\|/I_" | grep -i "change"

@@ -1,6 +1,6 @@
 # Roadmap — Projet INFOM218 : reverse engineering d'ADempiere
 
-**Groupe 4** : Louca Mathieu (porte-parole), Nathan Lambrechts, Florian Stormacq
+**Groupe 4** : Louca Mathieu, Nathan Lambrechts, Florian Stormacq
 
 | | |
 |---|---|
@@ -148,17 +148,17 @@ Le schéma déclare des FK explicites. Il faut donc :
   - [ ] *(facultatif)* Similarité de noms graduée (Jaro-Winkler, comme dans le cours 2) et courbe precision/recall selon le seuil *(écartée le 02.12.2026, voir [`ROADMAP_FK.md`](01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md))*
   - [x] Gérer les cas particuliers : préfixes, alias comme `A_Parent_Asset_ID`, colonnes `*_Acct`, auto-références
 - [x] **Heuristique H2, par le type** : la colonne doit avoir le même type que la PK cible
-- [ ] **Heuristique H3, par les requêtes** : extraire les conditions de jointure (`a.col = b.col`) du SQL trouvé à l'étape 2 (analyse de requêtes, cours 1 et 2)
+- [ ] *(facultatif, non fait : voir les Limits du README de la 1.4)* **Heuristique H3, par les requêtes** : extraire les conditions de jointure (`a.col = b.col`) du SQL trouvé à l'étape 2 (analyse de requêtes, cours 1 et 2)
 - [x] *(facultatif)* **Heuristique H4, par le dictionnaire** : `AD_Column.AD_Reference_ID` ∈ {Table, TableDir, Search} combiné à `AD_Reference_Value_ID`. Ces données sont dans le dump seed.
 - [x] Pour chaque heuristique, puis pour leurs combinaisons, calculer :
   - **Precision** = FK correctement inférées / FK inférées
   - **Recall** = FK correctement inférées / FK déclarées
   - pour H3, donner aussi le recall sur les FK **potentiellement détectables** (celles dont les deux tables apparaissent dans les requêtes trouvées), comme dans le cours 2 : une FK que rien n'exerce ne peut pas être trouvée par les requêtes
-- [ ] Analyser les faux positifs et faux négatifs : pourquoi l'heuristique se trompe-t-elle ? (quelques exemples commentés suffisent)
-- [ ] Lister les **FK implicites**, c'est-à-dire inférées avec confiance mais non déclarées. Pistes à examiner :
-  - [ ] les tables `A_ASSET_INFO_*` → `A_ASSET` ;
-  - [ ] `AD_CLIENT_ID` et `AD_ORG_ID`, présentes dans toutes les tables ;
-  - [ ] les colonnes `*_ID` sans contrainte.
+- [x] Analyser les faux positifs et faux négatifs : pourquoi l'heuristique se trompe-t-elle ? (quelques exemples commentés suffisent)
+- [x] Lister les **FK implicites**, c'est-à-dire inférées avec confiance mais non déclarées. Pistes à examiner :
+  - [x] les tables `A_ASSET_INFO_*` → `A_ASSET` ;
+  - [x] `AD_CLIENT_ID` et `AD_ORG_ID`, présentes dans toutes les tables ;
+  - [x] les colonnes `*_ID` sans contrainte.
 - [ ] *(facultatif)* Confirmer les FK implicites candidates par **analyse des données** (cours 1) : requête d'inclusion sur la base restaurée (`ps-check`), valeurs orphelines comprises (pattern « 99 % correct » du cours 5)
 - [ ] Ajouter les FK implicites au schéma enrichi
 

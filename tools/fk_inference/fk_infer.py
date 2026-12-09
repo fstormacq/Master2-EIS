@@ -113,6 +113,10 @@ EXPECTED_EVALUATION = {
     ("H2", "internal"): (31, 36, 25, 6, 11),
     ("H1b", "all"): (146, 96, 91, 55, 5),
     ("H1b", "internal"): (41, 36, 36, 5, 0),
+    ("H4", "all"): (239, 96, 94, 145, 2),
+    ("H4", "internal"): (42, 36, 35, 7, 1),
+    ("H1b+H4", "all"): (248, 96, 96, 152, 0),
+    ("H1b+H4", "internal"): (48, 36, 36, 12, 0),
 }
 # Manual check of H1 by Louca, 02.12.2026: table -> (TP, FP, FN), scope "all".
 EXPECTED_MANUAL_H1 = {

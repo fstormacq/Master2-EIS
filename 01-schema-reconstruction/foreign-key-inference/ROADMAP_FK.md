@@ -35,7 +35,7 @@ Tous dans `01-schema-reconstruction/foreign-key-inference/`, sauf le script.
 
 - [x] **Portée de l'évaluation** : les deux (toutes les FK qui partent des 22 tables : 96 ; FK internes : 36). Le README de la 1.3 dit « la vérité terrain de la 1.4, ce sont les 36 FK internes, à confirmer avec Nathan » : à mettre à jour.
 - [x] **H4** : oui, dans cette passe (meilleur rappel, et meilleure preuve pour l'étape F).
-- [x] **H3** (jointures dans les requêtes) : pas pour le moment, car SQLInspect ne trouve aucune requête sur les 22 tables (voir `02-access-analysis/README.md`). À faire quand l'étape 2.2 aura des accès.
+- [x] **H3** (jointures dans les requêtes) : facultatif, non fait. L'énoncé demande l'inférence depuis le PS *ou* depuis les requêtes. SQLInspect ne relie aucune requête aux 22 tables (étape 2.1), et les jointures entre deux des 22 tables trouvées à l'étape 2.2 (3 vues `RV_ASSET_*`, `MIssueProject`) suivent des FK déclarées (voir le README, *Limits*).
 - [x] **Colonnes examinées** par H1, H2 et H1b : seulement les colonnes `*_ID` qui ne sont pas la PK de leur table. H4, elle, examine toutes les colonnes que le dictionnaire décrit comme une référence.
 - [x] **Heuristiques retenues** : H1, H2, H1b et H4. La combinaison H1b ∪ H4 est **facultative** : seulement si elle est simple à ajouter.
 

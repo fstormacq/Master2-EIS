@@ -29,7 +29,7 @@ Plan, decisions and expected values: [`ROADMAP_FK.md`](ROADMAP_FK.md). Commands:
 
 The script reads the CSV files of step 1.3 (`columns.csv`, `primary_keys.csv`, and `foreign_keys.csv` as ground truth) and the restored database (container `ps-check`): every table of the schema and its primary key, the ADempiere dictionary (`AD_TABLE`, `AD_COLUMN`, `AD_REF_TABLE`), and the data. It never reads the text of the dump. The heuristics never see the declared FKs: they are used only for the evaluation.
 
-The script checks itself and writes nothing if a check fails: the counts of step 1.3 (22 tables, 704 columns, 96 FKs of which 36 internal), the primary keys (identical in `primary_keys.csv` and in the database), the expected values of `ROADMAP_FK.md`, and the manual check of H1 described below.
+The script checks itself and writes nothing if a check fails: the counts of step 1.3 (22 tables, 704 columns, 96 FKs of which 36 internal), the primary keys (identical in `primary_keys.csv` and in the database), the expected values of `ROADMAP_FK.md` (the evaluation of every heuristic), and the manual check of H1 described below.
 
 ## Heuristics
 
@@ -41,7 +41,7 @@ The script checks itself and writes nothing if a check fails: the counts of step
 | **H4** (dictionary) | `AD_COLUMN.AD_REFERENCE_ID` says which columns reference a table: types Table, Table Direct and Search (target given by the dictionary), and the fixed types Account, Locator, Location and Product Attribute (target implied by the type, e.g. Account → `C_VALIDCOMBINATION`) | specific to ADempiere |
 | **H1b+H4** | union of H1b and H4 | combination |
 
-Left aside: name similarity with Jaro-Winkler (in the prototypes, its recall stayed below H1b's at every threshold), and H3 (joins in the queries), optional, since SQLInspect maps no query of the code to the 22 tables (step 2.1).
+Left aside: name similarity with Jaro-Winkler (tried only in throw-away prototypes, not kept), and H3 (joins in the queries), which is optional: the assignment asks for inference from the physical schema *or* from the queries, and the few joins found at step 2 follow declared FKs (see [Limits](#limits)).
 
 **Two scopes.** *All*: the 96 FKs declared on the 22 tables, towards any table. *Internal*: the 36 FKs between two of the 22 tables; a candidate counts in this scope only if its target is one of the 22 tables.
 
@@ -129,7 +129,7 @@ The 108 confirmed implicit FKs, by group:
 | 4 | `A_ASSET_INFO_INS/OTH/TAX.A_ASSET_ID` → `A_ASSET` | 3 | the window code filters these sub-tabs on the asset of the main tab |
 | 5 | locator, attribute set instance, combination, workfile | 7 | the code copies or loads the value as an id of the target |
 
-The details, the justification of each verdict and the commands to check every piece of evidence are in [`implicit_fks_justification.md`](implicit_fks_justification.md). The confirmed FKs are in [`implicit_fks.csv`](implicit_fks.csv), ready for the logical schema (step 1.5).
+The details, the justification of each verdict and the commands to check every piece of evidence are in [`implicit_fks_justification.md`](implicit_fks_justification.md). The confirmed FKs are in [`implicit_fks.csv`](implicit_fks.csv), ready for the logical schema (step 1.5). The 24 probable FKs are not in this file, since they have no direct evidence; step 1.5 may show them as annotated, unconfirmed references.
 
 ## Findings for the quality assessment (step 4)
 
@@ -145,5 +145,7 @@ The analysis brought out several weaknesses of the schema, detailed at the end o
 - **Small data.** The seed holds little data (17 of the 22 tables are empty), so data evidence is rarely available.
 - **Searches in the code.** "No code found" means no code found by our searches; a column read by its name (`get_Value("…")`) or inside an SQL string may have been missed.
 - **Verdicts.** They are a judgement, made transparent by the rule above and by the evidence given for each line.
-- **H3** was not done: no query of the code is mapped to the 22 tables by SQLInspect. If step 2 provides such queries, a `candidates_H3.csv` in the common format is enough: `fk_infer.py` evaluates every `candidates_*.csv` of this folder.
+- **H1b was designed on these FKs.** Its rules (suffix, abbreviation, roles) were written while looking at the declared FKs of the 22 tables, so its recall (0.95, and 1.00 on internal FKs) is measured on the data used to build it, and is optimistic. H1, H2 and H4 have no such bias.
+- **H3** was not done (optional). SQLInspect maps no query of the code to the 22 tables (step 2.1). The joins between two of the 22 tables found at step 2.2 are few: the 3 SQL views `RV_ASSET_CUSTOMER`, `RV_ASSET_DELIVERY` and `RV_ASSET_SUMMONTH` join `A_ASSET_DELIVERY.A_ASSET_ID` with `A_ASSET`, and `MIssueProject` joins `A_ASSET.A_ASSET_GROUP_ID` with `A_ASSET_GROUP`. Both are declared FKs, so H3 would bring no implicit FK there. To add H3 later, a `candidates_H3.csv` in the common format is enough: `fk_infer.py` evaluates every `candidates_*.csv` of this folder.
+- **A primary key that is also an FK.** The primary key of `A_ASSET_INFO_OTH` is `AD_CLIENT_ID`, so no heuristic examines it, but `PO` fills it like every other `AD_CLIENT_ID` (group 1): it also references `AD_CLIENT`. It is not in `implicit_fks.csv`; step 1.5 can add it.
 - **Version.** All results are for ADempiere `4ae098f`; `fk_infer.py --no-expected` runs on another version without comparing with the expected values.
