@@ -60,12 +60,10 @@ Obtenues avec les prototypes (lecture du texte du dump, mêmes données). Le scr
 | H1b | internes | 41 | 36 | 5 | 0 | 0,88 | 1,00 |
 | H4 | toutes | 239 | 94 | 145 | 2 | 0,39 | 0,98 |
 | H4 | internes | 42 | 35 | 7 | 1 | 0,83 | 0,97 |
-| H4_TABLES (H4 sans les types fixes) | toutes | 186 | 90 | 96 | 6 | 0,48 | 0,94 |
-| H4_TABLES | internes | 42 | 35 | 7 | 1 | 0,83 | 0,97 |
 | H1b ∪ H4 | toutes | 248 | 96 | 152 | 0 | 0,39 | 1,00 |
 | H1b ∪ H4 | internes | 48 | 36 | 12 | 0 | 0,75 | 1,00 |
 
-H4, H4_TABLES et H1b ∪ H4 : valeurs mesurées par le script final le 03.12 (H4 identique au prototype).
+H4 et H1b ∪ H4 : valeurs mesurées par le script final le 03.12 (H4 identique au prototype).
 
 (H1b s'appelait H1PLUS dans les prototypes.)
 
@@ -132,7 +130,7 @@ Le dictionnaire d'ADempiere (`AD_COLUMN.AD_REFERENCE_ID`) dit quelles colonnes s
 | Location (21) | `C_LOCATION` |
 
 - [x] Requête SQL sur `ad_table`, `ad_column`, `ad_ref_table` pour les 22 tables, colonnes physiques seulement (ignorer les 6 colonnes virtuelles), hors PK
-- [x] Une variante sans les types fixes (Account, Locator…) pour mesurer leur apport
+- [x] Une variante sans les types fixes (Account, Locator…) pour mesurer leur apport *(heuristique H4_TABLES retirée le 09.12 : la colonne `rule` de `details_H4.csv` donne déjà le type de chaque candidate, et suffit à mesurer cet apport : 4 TP et 49 FP)*
 
 **Pièges**
 
@@ -203,4 +201,4 @@ C'est la partie que l'outil ne peut pas faire seul.
    - [x] `ROADMAP.md` : cocher la 1.4 (03.12)
    - [x] README de la 1.3 : mettre à jour la phrase sur la vérité terrain de la 1.4
    - [x] `AI_USAGE.md` : l'étape F
-   - [ ] README de la 1.4 : méthode, résultats, analyse des erreurs, FK implicites
+   - [x] README de la 1.4 : méthode, résultats, analyse des erreurs, FK implicites

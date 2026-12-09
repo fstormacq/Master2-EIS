@@ -30,8 +30,6 @@ Heuristics (steps B and C). They never read the declared FKs.
              role at the end, role at the beginning (ROADMAP_FK.md, B)
   H4         the ADempiere dictionary: AD_COLUMN.AD_REFERENCE_ID says which
              columns reference a table (ROADMAP_FK.md, C)
-  H4_TABLES  H4 without the fixed types (Account, Locator, Location, Product
-             Attribute), to measure their contribution
   H1b+H4     union of H1b and H4
 
 Output (in --out, default 01-schema-reconstruction/foreign-key-inference/):
@@ -133,7 +131,7 @@ FIXED_TYPES = {  # reference type -> target table (its primary key is the target
 H4_TYPES = {REF_TABLE, REF_TABLE_DIRECT, REF_SEARCH} | set(FIXED_TYPES)
 
 # Heuristics written by this script, in the order of evaluation.csv.
-OWN_HEURISTICS = ["H1", "H2", "H1b", "H4", "H4_TABLES", "H1b+H4"]
+OWN_HEURISTICS = ["H1", "H2", "H1b", "H4", "H1b+H4"]
 CANDIDATE_FIELDS = ["table", "column", "target_table", "target_column", "rule"]
 
 
@@ -634,9 +632,7 @@ def main():
         h2 = heuristic_h2(inp, h1)
         h1b = heuristic_h1b(inp)
         h4, h4_notes = heuristic_h4(inp, H4_TYPES)
-        h4_tables, _ = heuristic_h4(inp, {REF_TABLE, REF_TABLE_DIRECT, REF_SEARCH})
-        heuristics = {"H1": h1, "H2": h2, "H1b": h1b, "H4": h4, "H4_TABLES": h4_tables,
-                      "H1b+H4": union(h1b, h4)}
+        heuristics = {"H1": h1, "H2": h2, "H1b": h1b, "H4": h4, "H1b+H4": union(h1b, h4)}
         for name, rows in heuristics.items():
             for c in rows:
                 if not c[3]:

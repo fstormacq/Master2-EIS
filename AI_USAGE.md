@@ -139,6 +139,15 @@ Prompt (in French): *"Réalise `ROADMAP_FK.md` de la branche `fk-1.4`, étapes A
 
 No single prompt: the work was done in the same conversation as the plan.
 
+### Note `01-schema-reconstruction/foreign-key-inference/README.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 09.12.2026 |
+| Output | [`README.md`](01-schema-reconstruction/foreign-key-inference/README.md) of step 1.4: method, results, error analysis, implicit FKs, findings for step 4 |
+| Check | Every figure taken from `evaluation.csv`, `details_*.csv` and `implicit_verdicts.csv`, and checked again by the model on the pushed files; read and corrected by us. The removal of H4_TABLES was decided during this review: the fixed dictionary types are now measured from the column `rule` of `details_H4.csv`. |
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`
