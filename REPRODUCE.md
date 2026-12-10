@@ -286,8 +286,6 @@ uv run tools/physical_schema/extract_ps.py > /dev/null && git status --short 01-
 # (expected: the title line, the "-- Foreign keys" header and the 36 ALTER TABLE lines)
 diff 01-schema-reconstruction/physical-schema/ps_dbmain.sql 01-schema-reconstruction/physical-schema/ps_dbmain_nofk.sql | grep -c '^<'
 # expected: 40 (1 title + 3 header lines + 36 FK)
-
-docker rm -f ps-check   # when every step that needs the database is done
 ```
 
 Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys.csv` 25 (22 PK on one column + 1 unique index on two columns), `foreign_keys.csv` 97 (96 FK on one column), `indexes.csv` 25 (23 indexes: 22 PK indexes + 1 unique index on two columns), `check_constraints.csv` 58.
@@ -295,6 +293,23 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 `extract_ps.py` checks itself and stops with exit code 2 if: a table of `database-scope/studied-tables.txt` is missing; the columns of a table differ from the `COLUMNNAME_*` constants of its `I_*.java` minus its virtual columns; a count differs from the values above (`--no-expected` to run on another version, bonus A); a type, `CHECK` form or index is not supported by the DDL generator; PostgreSQL syntax (`::`, `ANY (`, `adempiere.`) is left in a DDL file; a DDL file does not load in an empty database (created and dropped as `ps_ddl_check` on the same server, `--no-ddl-check` to skip). Other options: `--checks drop` (no `CHECK` in the DDL), `--psql "<command>"` (another PostgreSQL server, for example `--psql "psql -h localhost -U postgres -d adempiere"`), `--out`, `--tables`, `--models` (`--help` for the defaults).
 
 **Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain.sql`. *To be filled in after the test: DB-Main version, what was checked, what DB-Main did with the `CHECK` constraints.*
+
+### 1.4 Foreign key inference
+
+| Result | Command | Output | Notes |
+|---|---|---|---|
+| Candidate FKs of every heuristic, precision and recall, candidate implicit FKs | `uv run tools/fk_inference/fk_infer.py` | `01-schema-reconstruction/foreign-key-inference/{candidates_*,details_*,evaluation,implicit_candidates}.csv` (12 files) | Reads the CSVs of step 1.3 and the restored database (container `ps-check`, see 1.3). Deterministic: the CSVs are identical at every run. |
+| Verdicts on the implicit FKs and their justification | Manual (step F) | `foreign-key-inference/implicit_verdicts.csv`, `foreign-key-inference/implicit_fks_justification.md` | Input: `implicit_candidates.csv`, plus 5 FKs found by hand. Decided by hand, group by group (see [`AI_USAGE.md`](AI_USAGE.md#14-foreign-key-inference)). Checked with the commands of `implicit_fks_justification.md`, which give the expected result of each check. |
+| Confirmed implicit FKs | Command below | `foreign-key-inference/implicit_fks.csv` | The confirmed lines of `implicit_verdicts.csv`. Expected: 109 lines (header + 108 FKs). |
+
+```bash
+cd 01-schema-reconstruction/foreign-key-inference
+awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' implicit_verdicts.csv > implicit_fks.csv
+wc -l implicit_fks.csv   # expected: 109
+cd -
+
+docker rm -f ps-check   # when every step that needs the database is done (1.3 and 1.4)
+```
 
 ## 2. Database access analysis
 
@@ -592,6 +607,11 @@ docker rm -f ps-check   # when done (section 1.3 restores it again with tools/ph
 # 1.3 Physical schema extraction
 tools/physical_schema/restore_dump.sh
 uv run tools/physical_schema/extract_ps.py
+# 1.4 Foreign key inference (needs the container of 1.3), then the confirmed implicit FKs
+uv run tools/fk_inference/fk_infer.py
+awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' \
+  01-schema-reconstruction/foreign-key-inference/implicit_verdicts.csv \
+  > 01-schema-reconstruction/foreign-key-inference/implicit_fks.csv
 docker rm -f ps-check
 
 # 2.1 SQLInspect (the runs with --schema need the DDL of 1.3)

@@ -102,6 +102,52 @@ Attention: ne pousse rien sur le dépôt, ne modifie aucun fichier sans que je s
 
 The model first asked whether it should write the code itself, because `ROADMAP_PS.md` said that the group would write it with the model as a guide, and whether the recommended decisions were fine. We answered yes to both. The detailed plan it followed is [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md).
 
+## 1.4 Foreign key inference
+
+Before this section, an exploratory conversation with Claude (Claude Opus 5.5, in the Claude app, 21.11 to 02.12.2026) produced throw-away prototypes of the heuristics. They read the text of the dump and are not in the repository; their results only serve as expected values (the "oracle") in the plan below.
+
+### Plan `01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 02.12.2026 |
+| Output | [`ROADMAP_FK.md`](01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md) |
+| Check | Read and validated by Louca on 02.12.2026. Decisions: both scopes (96 and 36 FKs), H4 in this pass, H3 optional, Jaro-Winkler dropped. |
+
+No single prompt: the plan was drafted in the conversation above, at Louca's request, and revised after his remarks.
+
+### Python script `tools/fk_inference/fk_infer.py`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 03.12.2026 |
+| Output | [`tools/fk_inference/fk_infer.py`](tools/fk_inference/fk_infer.py) and the CSVs of [`01-schema-reconstruction/foreign-key-inference/`](01-schema-reconstruction/foreign-key-inference/) |
+| Check | Checks run by the model: the expected values of the plan are found again (one error in the plan corrected: 152 examined columns, not 146); two runs give identical files. Checks by the group: H1 computed by hand on `A_ASSET_GROUP` and `A_ASSET_SPLIT` (02.12.2026) from `columns.csv` and `foreign_keys.csv`: same TP / FP / FN as the script (2 / 2 / 0 and 8 / 3 / 5); script re-run on our machine (03.12.2026): same results. |
+
+Prompt (in French): *"Réalise `ROADMAP_FK.md` de la branche `fk-1.4`, étapes A à E, sur ta copie du dépôt à jour et avec une base restaurée de ton côté. Après chaque étape, lance son test et compare avec l'oracle. Si une valeur diffère, arrête-toi et montre-moi la différence sauf pour H4 dont les valeurs sont à confirmer. Ne fais pas l'étape F : prépare seulement `implicit_candidates.csv`. N'écris rien dans le dépôt GitHub : livre-moi le script et les CSV, je les copierai et vérifierai moi-même. Vérifie aussi que H1 donne TP 2 / FP 2 / FN 0 sur `A_ASSET_GROUP` et 8 / 3 / 5 sur `A_ASSET_SPLIT` pour voir si ça concorde avec la vérification faite manuellement."*
+
+### Implicit foreign keys (step F): `implicit_verdicts.csv`, `implicit_fks.csv`, `implicit_fks_justification.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 07-08.12.2026 |
+| Output | [`implicit_verdicts.csv`](01-schema-reconstruction/foreign-key-inference/implicit_verdicts.csv), [`implicit_fks.csv`](01-schema-reconstruction/foreign-key-inference/implicit_fks.csv), [`implicit_fks_justification.md`](01-schema-reconstruction/foreign-key-inference/implicit_fks_justification.md) |
+| Check | The verdicts were decided by us, group by group, in a guided conversation: the model proposed the checks (SQL queries on the restored database, searches in the Java code at `4ae098f`) and drafted the justifications; we ran the commands on our machine and discussed each verdict. During this review the verdict rule was made stricter (the dictionary is not independent evidence for the candidates of H4; new verdict "undetermined"), 2 lines were downgraded from confirmed to probable, and several justifications were corrected after a second check (overstated claims, wrong line numbers). Final check (08.12.2026): every command of `implicit_fks_justification.md` run by Louca, with outputs matching the file. The model assembled the two CSV files from the verdicts. |
+
+No single prompt: the work was done in the same conversation as the plan.
+
+### Note `01-schema-reconstruction/foreign-key-inference/README.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 09.12.2026 |
+| Output | [`README.md`](01-schema-reconstruction/foreign-key-inference/README.md) of step 1.4: method, results, error analysis, implicit FKs, findings for step 4 |
+| Check | Every figure taken from `evaluation.csv`, `details_*.csv` and `implicit_verdicts.csv`, and checked again by the model on the pushed files; read and corrected by us. The removal of H4_TABLES was decided during this review: the fixed dictionary types are now measured from the column `rule` of `details_H4.csv`. External review (09.12.2026): another AI assistant, with read access to the branch, re-ran the script and checked the figures and the evidence; its remarks, checked again by the model, led to the H3 decision being written the same way in every document, the design bias of H1b in the limits, a corrected sentence in the justification (3D), and the expected values of H4 and H1b+H4 in the script checks. |
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`
