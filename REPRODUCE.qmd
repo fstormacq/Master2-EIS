@@ -321,8 +321,9 @@ uv run tools/physical_schema/extract_ps.py
 # 01-schema-reconstruction/physical-schema/ps_dbmain_nofk.sql: 22 CREATE TABLE, 0 FOREIGN KEY, 57 CHECK
 # 01-schema-reconstruction/physical-schema/ps_dbmain_with_stubs.sql: 54 CREATE TABLE, 96 FOREIGN KEY, 57 CHECK
 # 01-schema-reconstruction/physical-schema/ps_dbmain_test_a_asset.sql: 1 CREATE TABLE, 1 FOREIGN KEY, 5 CHECK
-# DDL check: the 4 files load in an empty database: ok
-# written: 5 CSV and 4 DDL files in 01-schema-reconstruction/physical-schema
+# 01-schema-reconstruction/physical-schema/ps_dbmain_import.sql: 22 CREATE TABLE, 36 FOREIGN KEY, 57 CHECK
+# DDL check: the 5 files load in an empty database: ok
+# written: 5 CSV and 5 DDL files in 01-schema-reconstruction/physical-schema
 # Exit code 0. Exit code 2 and an "ERROR:" line if a check fails; the files are then left unchanged.
 
 # Determinism: a second run must not change any file
@@ -341,7 +342,7 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 
 `extract_ps.py` checks itself and stops with exit code 2 if: a table of `database-scope/studied-tables.txt` is missing; the columns of a table differ from the `COLUMNNAME_*` constants of its `I_*.java` minus its virtual columns; a count differs from the values above (`--no-expected` to run on another version, bonus A); a type, `CHECK` form or index is not supported by the DDL generator; PostgreSQL syntax (`::`, `ANY (`, `adempiere.`) is left in a DDL file; a DDL file does not load in an empty database (created and dropped as `ps_ddl_check` on the same server, `--no-ddl-check` to skip). Other options: `--checks drop` (no `CHECK` in the DDL), `--psql "<command>"` (another PostgreSQL server, for example `--psql "psql -h localhost -U postgres -d adempiere"`), `--out`, `--tables`, `--models` (`--help` for the defaults).
 
-**Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain.sql`. *To be filled in after the test: DB-Main version, what was checked, what DB-Main did with the `CHECK` constraints.*
+**Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain_import.sql` (`ps_dbmain.sql` with `"TEXT"` between double quotes; without them, DB-Main loses 5 tables). *To be filled in after the test: DB-Main version, what was checked, what DB-Main did with the `CHECK` constraints.*
 
 ## 2. Database access analysis
 
