@@ -23,12 +23,14 @@ Output (in --out, default 01-schema-reconstruction/physical-schema/):
                          key only) per table outside the subset that is the
                          target of an FK
   ps_dbmain_test_a_asset.sql  A_ASSET only, to test the import in DB-Main
+  ps_dbmain_import.sql   same DDL as ps_dbmain.sql, with the column names
+                         reserved by DB-Main (TEXT) between double quotes:
+                         the file to import into DB-Main
 
-The four DDL files come from the same function, ddl(), which works on the rows
+The five DDL files come from the same function, ddl(), which works on the rows
 written to the CSV files (not on the catalogue). The DDL is plain SQL for
 DB-Main (File > Extract > SQL): upper-case names, no schema prefix, standard
-types (NUMERIC, VARCHAR, CHAR, TIMESTAMP), column names reserved by DB-Main
-(TEXT) between double quotes, no DEFAULT (PostgreSQL casts such as
+types (NUMERIC, VARCHAR, CHAR, TIMESTAMP), no DEFAULT (PostgreSQL casts such as
 NULL::numeric), FK as ALTER TABLE at the end without DEFERRABLE / ON DELETE
 (both stay in foreign_keys.csv), CHECK rewritten as COL IN ('Y','N'), and the
 unique index of A_ASSET written as a UNIQUE constraint so that DB-Main shows it
@@ -395,6 +397,9 @@ def ddl_check(c):
 # Column names that DB-Main does not accept unquoted: TEXT is a type name for its
 # SQL parser, which then loses the rest of the table (its columns, primary key and
 # the FK towards it). Found by testing the import in DB-Main (17.12.2026).
+# SQLInspect has the opposite problem: it loses "TEXT" between double quotes and
+# every column after it (test of 17.12.2026). So only ps_dbmain_import.sql quotes
+# these names; the other DDL files, read by SQLInspect, keep them unquoted.
 DBMAIN_RESERVED = {"TEXT"}
 
 
@@ -410,12 +415,14 @@ def group(rows, *keys):
     return out
 
 
-def ddl(ps, tables, fk_scope, checks, stubs=False, title="", commit="unknown"):
+def ddl(ps, tables, fk_scope, checks, stubs=False, title="", commit="unknown", quote=False):
     """Builds the DDL of `tables` from the extracted rows.
 
     fk_scope: "none", "internal" (target among `tables`) or "all" (needs stubs).
     checks:   "rewrite" (COL IN (...)) or "drop".
-    stubs:    add a table with its primary key only for each external FK target."""
+    stubs:    add a table with its primary key only for each external FK target.
+    quote:    write the names of DBMAIN_RESERVED between double quotes (DB-Main import)."""
+    col = ident if quote else (lambda name: name)
     tables = sorted(tables)
     in_set = set(tables)
     cols = group([c for c in ps["columns"] if c["table_name"] in in_set], "table_name")
@@ -440,10 +447,10 @@ def ddl(ps, tables, fk_scope, checks, stubs=False, title="", commit="unknown"):
     for t in tables:
         lines = []
         for c in cols[t]:
-            lines.append(f"  {ident(c['column_name'])} {ddl_type(c)}" + ("" if c["is_nullable"] else " NOT NULL"))
+            lines.append(f"  {col(c['column_name'])} {ddl_type(c)}" + ("" if c["is_nullable"] else " NOT NULL"))
         for name, rows in group(keys.get(t, []), "constraint_name").items():
             kind = "PRIMARY KEY" if rows[0]["kind"] == "PRIMARY KEY" else "UNIQUE"
-            lines.append(f"  CONSTRAINT {name} {kind} ({', '.join(ident(r['column_name']) for r in rows)})")
+            lines.append(f"  CONSTRAINT {name} {kind} ({', '.join(col(r['column_name']) for r in rows)})")
         if checks == "rewrite":
             for c in chks.get(t, []):
                 lines.append(f"  CONSTRAINT {c['constraint_name']} {c['ddl_definition']}")
@@ -474,8 +481,8 @@ def ddl(ps, tables, fk_scope, checks, stubs=False, title="", commit="unknown"):
         out += ["-- Foreign keys", ""]
         for (t, name), rows in group(fks, "table_name", "constraint_name").items():
             out.append(f"ALTER TABLE {t} ADD CONSTRAINT {name} FOREIGN KEY "
-                       f"({', '.join(ident(r['column_name']) for r in rows)}) REFERENCES {rows[0]['ref_table']} "
-                       f"({', '.join(ident(r['ref_column']) for r in rows)});")
+                       f"({', '.join(col(r['column_name']) for r in rows)}) REFERENCES {rows[0]['ref_table']} "
+                       f"({', '.join(col(r['ref_column']) for r in rows)});")
         out.append("")
 
     text = "\n".join(out)
@@ -610,19 +617,23 @@ def main():
         # files untouched (no new CSV next to a stale DDL).
         commit = submodule_commit()
         n_tables = len(tables)
+        # Last field: quote the names of DBMAIN_RESERVED (only for the DB-Main import).
         variants = [
             ("ps_dbmain.sql", tables, "internal", False,
-             f"Physical schema of the {n_tables} studied tables, with the FK between them"),
+             f"Physical schema of the {n_tables} studied tables, with the FK between them", False),
             ("ps_dbmain_nofk.sql", tables, "none", False,
-             f"Physical schema of the {n_tables} studied tables, without FK (blind FK inference)"),
+             f"Physical schema of the {n_tables} studied tables, without FK (blind FK inference)", False),
             ("ps_dbmain_with_stubs.sql", tables, "all", True,
-             f"Physical schema of the {n_tables} studied tables, all FK, with stub tables for external targets"),
+             f"Physical schema of the {n_tables} studied tables, all FK, with stub tables for external targets", False),
         ]
         if TEST_TABLE in tables:
             variants.append(("ps_dbmain_test_a_asset.sql", [TEST_TABLE], "internal", False,
-                             f"Test file: {TEST_TABLE} only, for the DB-Main import"))
-        ddl_files = [(os.path.join(args.out, name), ddl(ps, tbls, scope, args.checks, stubs, title, commit))
-                     for name, tbls, scope, stubs, title in variants]
+                             f"Test file: {TEST_TABLE} only, for the DB-Main import", False))
+        variants.append(("ps_dbmain_import.sql", tables, "internal", False,
+                         f"Physical schema of the {n_tables} studied tables, with the FK between them, "
+                         "for the import into DB-Main (TEXT between double quotes)", True))
+        ddl_files = [(os.path.join(args.out, name), ddl(ps, tbls, scope, args.checks, stubs, title, commit, quote))
+                     for name, tbls, scope, stubs, title, quote in variants]
         for path, text in ddl_files:
             print(f"{path}: {text.count('CREATE TABLE ')} CREATE TABLE, "
                   f"{text.count(' FOREIGN KEY ')} FOREIGN KEY, {text.count(' CHECK (')} CHECK")

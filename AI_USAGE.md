@@ -109,9 +109,9 @@ The model first asked whether it should write the code itself, because `ROADMAP_
 | Model | Claude Opus 5.5 (Claude) |
 | Date | 17.12.2026 |
 | Input | The cause found by the group: the 5 incomplete tables in DB-Main all have a column named `TEXT`; with the name between double quotes, the import is complete. |
-| Output | In `extract_ps.py`: the set `DBMAIN_RESERVED` and the function `ident()`, which writes these names between double quotes in the DDL; in `check_ddl.py`: the quotes are removed before the comparison with `columns.csv`; two sentences in the README of 1.3. |
-| Check (by the model) | The DDL rebuilt from the CSV files with the old and the new `ddl()`: the old one gives the committed files, the new one changes only the 5 `TEXT` lines of `ps_dbmain.sql` and `ps_dbmain_nofk.sql`; the new files load in PostgreSQL 16; `check_ddl.py` gives 0 errors (5 without its fix). |
-| Check (by the group) | Re-run of `extract_ps.py` with `ps-check` (only the `TEXT` lines of 3 `.sql` files change) and new import into DB-Main: 22 complete tables, 36 FK linked. |
+| Output | In `extract_ps.py`: the set `DBMAIN_RESERVED`, the function `ident()` and the option `quote` of `ddl()`, used only for the new file `ps_dbmain_import.sql`; in `check_ddl.py`: the quotes are removed before the comparison with `columns.csv`; the README of 1.3 and the expected output in `REPRODUCE.md` and `REPRODUCE.qmd`. |
+| Check (by the model) | The DDL rebuilt from the CSV files with the new `ddl()`: `ps_dbmain.sql`, `ps_dbmain_nofk.sql` and `ps_dbmain_test_a_asset.sql` are byte-identical to `main`; `ps_dbmain_import.sql` differs from `ps_dbmain.sql` only by its title and the 5 `TEXT` lines; it loads in PostgreSQL 16, and `check_ddl.py` gives 0 errors on it. |
+| Check (by the group) | A first version quoted `TEXT` in every DDL file. The group checked it with SQLInspect (asset run with `--schema`): 675 columns instead of 704, the 29 missing ones being `"TEXT"` and every column after it in the 5 tables. Hence the separate file for DB-Main. Re-run of `extract_ps.py` with `ps-check` (the 4 existing `.sql` files unchanged, one new file) and new import of `ps_dbmain_import.sql` into DB-Main: 22 complete tables, 36 FK linked. |
 
 ## 2.1 SQLInspect analysis
 
