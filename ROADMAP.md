@@ -118,8 +118,7 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 - [x] Documenter les écarts entre sources (migrations 979/980, `db/ddlutils` pour `A_ASSET_INFO_OTH`) : observations pour l'étape 4
 - [x] *(facultatif)* Inventorier toutes les sources candidates (`db/ddlutils/model/*.xml`, `db/database/Create/Adempiere.sql`, `migration/`) et vérifier, pour chacune des 22 tables, si chaque source la contient : `table_sources.csv` et `column_counts.csv` (dump et `I_*.java` 22/22, DDLUtils 19/22, `Adempiere.sql` 8/22)
 - [x] *(facultatif)* Retracer, table par table, les migrations qui la créent ou la modifient : `table_origin.csv` (8 tables du schéma initial, 11 créées en 3.5.1, 3 en 3.8.0)
-- [ ] Rendre ces 3 CSV reproductibles : la section 1.2 (f) de `REPRODUCE.md` et `REPRODUCE.qmd`, citée par le README, n'existe pas encore (Nathan)
-- [ ] Corriger le nombre de scripts `ALTER TABLE` de 6 tables dans `table_origin.csv` et le README (Nathan, [issue #6](https://github.com/fstormacq/Master2-EIS/issues/6))
+- [x] Rendre ces 3 CSV reproductibles : [`REPRODUCE.md`](REPRODUCE.md#f-inventory-of-the-sources-and-origin-of-each-table) 1.2 (f), commandes de Nathan. Le nombre de scripts `ALTER TABLE` de 6 tables a été corrigé ([issue #6](https://github.com/fstormacq/Master2-EIS/issues/6))
 
 **Livrable :** la section *Source and origin of the physical schema* de `01-schema-reconstruction/physical-schema/README.md`
 
