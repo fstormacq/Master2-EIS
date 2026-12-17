@@ -160,15 +160,15 @@ The 8 tables of the initial schema are exactly the 8 tables of `Adempiere.sql`, 
  
 | Table | Initial definition | Created by migration | `ALTER` scripts | Last `ALTER` script |
 |---|---|---|---:|---|
-| A_ASSET | `Adempiere.sql` | — | 8 | 3.9.1, `04320_2191_CreateNewForeignKeys.xml` |
-| A_ASSET_ACCT | `Adempiere.sql` | recreated in 3.8.0, `979_FA_Stabilization.sql` | 7 | 3.8.0, `ForeignKeys380.sql` |
-| A_ASSET_ADDITION | `Adempiere.sql` | — | 6 | 3.8.0, `ForeignKeys380.sql` |
-| A_ASSET_CHANGE | `Adempiere.sql` | — | 5 | 3.8.0, `ForeignKeys380.sql` |
+| A_ASSET | `Adempiere.sql` | — | 11 | 3.9.1, `04320_2191_CreateNewForeignKeys.xml` |
+| A_ASSET_ACCT | `Adempiere.sql` | recreated in 3.8.0, `979_FA_Stabilization.sql` | 9 | 3.8.0, `ForeignKeys380.sql` |
+| A_ASSET_ADDITION | `Adempiere.sql` | — | 8 | 3.8.0, `ForeignKeys380.sql` |
+| A_ASSET_CHANGE | `Adempiere.sql` | — | 7 | 3.8.0, `ForeignKeys380.sql` |
 | A_ASSET_CLASS | — | 3.8.0, `979_FA_Stabilization.sql` | 1 | 3.8.0, `979_FA_Stabilization.sql` |
-| A_ASSET_DELIVERY | `Adempiere.sql` | — | 1 | 3.9.4, `09890_4035_Add_Foreign_Keys_3_9_4.xml` |
+| A_ASSET_DELIVERY | `Adempiere.sql` | — | 3 | 3.9.4, `09890_4035_Add_Foreign_Keys_3_9_4.xml` |
 | A_ASSET_DISPOSED | — | 3.5.1, `186_fixedAssetsIntegration.sql` | 6 | 3.8.0, `ForeignKeys380.sql` |
 | A_ASSET_GROUP | `Adempiere.sql` | — | 3 | 3.8.0, `ForeignKeys380.sql` |
-| A_ASSET_GROUP_ACCT | `Adempiere.sql` | recreated in 3.8.0, `979_FA_Stabilization.sql` | 7 | 3.8.0, `ForeignKeys380.sql` |
+| A_ASSET_GROUP_ACCT | `Adempiere.sql` | recreated in 3.8.0, `979_FA_Stabilization.sql` | 9 | 3.8.0, `ForeignKeys380.sql` |
 | A_ASSET_INFO_FIN | — | 3.5.1, `186_fixedAssetsIntegration.sql` | 3 | 3.8.0, `ForeignKeys380.sql` |
 | A_ASSET_INFO_INS | — | 3.5.1, `186_fixedAssetsIntegration.sql` | 1 | 3.5.1, `186_fixedAssetsIntegration.sql` |
 | A_ASSET_INFO_LIC | — | 3.5.1, `186_fixedAssetsIntegration.sql` | 3 | 3.8.0, `ForeignKeys380.sql` |

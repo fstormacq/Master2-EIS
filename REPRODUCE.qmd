@@ -123,7 +123,7 @@ The `grep` commands that support the *Application dictionary* section (`I_A_Asse
 
 Details and interpretation: [`01-schema-reconstruction/physical-schema/README.md`](01-schema-reconstruction/physical-schema/README.md).
 
-These commands produce no file in the repository. They are read-only checks that support the choice of the PostgreSQL seed dump as the source of the physical schema, and show that no migration has to be applied on top of it. Expected results are given after each block. Run them from the repository root, in order.
+Checks (a) to (e) are read-only and produce no file in the repository: they support the choice of the PostgreSQL seed dump as the source of the physical schema, and show that no migration has to be applied on top of it. Step (f) writes the three CSV files of section 1.2. Expected results are given after each block. Run them from the repository root, in order.
 
 | Check | Expected result | Notes |
 |--------------------|-----------------------|----------------|
@@ -132,6 +132,7 @@ These commands produce no file in the repository. They are read-only checks that
 | (c) None of the migrations applied after the dump references one of the 22 tables | Highest `SeqNo` of the dump = 9900, the same 18 files as in (b), `0` for each file | XML parsing, by table name, `AD_Table_ID` and `AD_Column_ID` |
 | (d) Virtual columns in the migration scripts | 8 in `979_FA_Stabilization.sql`, 2 of them set back to physical by `980_armen_fix_dictionary.sql` | |
 | (e) Same check in the restored database | 22 tables, exactly 6 virtual columns, 0 extra column | PostgreSQL 15 in Docker (pinned image). Restore takes about 30 s |
+| (f) Inventory of the sources and origin of each table | `table_sources.csv`, `column_counts.csv` and `table_origin.csv` in `01-schema-reconstruction/physical-schema/`, 22 tables each | `grep`, `find` and `awk` on `target/` and on the dump of (a). About 15 s |
 
 #### (a) and (b): date of the dump and later migrations
 
@@ -286,6 +287,72 @@ comm -13 workspace/ps/java_cols.tsv workspace/ps/db_cols.tsv  # in the DB, not i
 docker rm -f ps-check   # when done (section 1.3 restores it again with tools/physical_schema/restore_dump.sh)
 ```
 
+#### (f): inventory of the sources and origin of each table
+
+These commands write the three CSV files of section 1.2. They need `workspace/ps/dump.sql` from step (a), but not the database. Rules:
+
+- **`table_sources.csv`**: a table is in a source if the source has its file (DDLUtils, Java interface), a `name="<TABLE>"` (`adempiere-model.xml`) or a `CREATE TABLE` on it (`Adempiere.sql`, dump). `migration_files` counts the files of `migration/`, Oracle versions included, that name the table as a whole word, in any case.
+- **`column_counts.csv`**: `COLUMNNAME_*` constants of the Java interface, `<column>` elements of the DDLUtils file, and lines of the `CREATE TABLE` in the dump without the constraints. `awk` compares the whole line `CREATE TABLE adempiere.<table> (`, so it does not take the DDL strings of the `COPY` blocks for definitions; the total, 704, is the one of the restored database (e).
+- **`table_origin.csv`**: files with a `CREATE TABLE` or an `ALTER TABLE` on the table, `/oracle/` folders excluded, in alphabetical order of path. `not found` = no `CREATE TABLE` in the migrations, so the table comes from the initial schema. The table name can be followed by `[[:space:]]`, not only by a space: some scripts have Windows line endings, and a name at the end of a line is then followed by `\r`, which `$` does not match.
+
+```{bash}
+export LC_ALL=C
+DUMP=workspace/ps/dump.sql
+OUT=01-schema-reconstruction/physical-schema
+grep -oE '^A_[A-Z_]+' database-scope/studied-tables.txt | sort -u > workspace/ps/tables.txt
+
+# table_sources.csv: in which source each table is defined
+{
+  echo "table,ddlutils_xml,adempiere_model_xml,adempiere_sql,seed_dump,java_interface,migration_files"
+  while read t; do
+    x=$([ -f "target/db/ddlutils/model/$t.xml" ] && echo yes || echo no)
+    m=$(grep -qiE "name=\"$t\"" target/db/ddlutils/adempiere-model.xml && echo yes || echo no)
+    s=$(grep -qiE "CREATE TABLE +\"?$t\"? *\(" target/db/database/Create/Adempiere.sql && echo yes || echo no)
+    d=$(grep -qiE "CREATE TABLE +([a-z_]+\.)?\"?$t\"? *\(" "$DUMP" && echo yes || echo no)
+    j=$([ -n "$(find target/base -iname "I_$t.java")" ] && echo yes || echo no)
+    g=$(grep -rliw "$t" target/migration | wc -l | tr -d ' ')
+    echo "$t,$x,$m,$s,$d,$j,$g"
+  done < workspace/ps/tables.txt
+} > "$OUT/table_sources.csv"
+
+# column_counts.csv: number of columns in the Java interface, the DDLUtils file and the dump
+{
+  echo "table,java_columns,xml_columns,dump_columns"
+  while read t; do
+    jf=$(find target/base -iname "I_$t.java" | head -1)
+    if [ -n "$jf" ]; then j=$(grep -c "String COLUMNNAME_" "$jf"); else j=NA; fi
+    xf="target/db/ddlutils/model/$t.xml"
+    if [ -f "$xf" ]; then x=$(grep -c "<column " "$xf"); else x=NA; fi
+    lt=$(echo "$t" | tr 'A-Z' 'a-z')
+    d=$(awk -v t="$lt" '$0 == "CREATE TABLE adempiere." t " (" {f=1; next} f && /^\);/ {f=0} f' "$DUMP" | grep -vcE "^\s*(CONSTRAINT|$)")
+    echo "$t,$j,$x,$d"
+  done < workspace/ps/tables.txt
+} > "$OUT/column_counts.csv"
+
+# table_origin.csv: migration script that creates each table, and the ALTER TABLE scripts (Oracle excluded)
+{
+  echo "table,created_in,alter_files,first_alter,last_alter"
+  while read t; do
+    c=$(grep -rliE "CREATE TABLE +\"?$t\"?([[:space:](]|$)" target/migration | grep -v "/oracle/" | sort | head -1)
+    a=$(grep -rliE "ALTER TABLE +\"?$t\"?([[:space:]]|$)" target/migration | grep -v "/oracle/" | sort)
+    n=$(printf "%s" "$a" | grep -c .)
+    f=$(printf "%s\n" "$a" | head -1)
+    l=$(printf "%s\n" "$a" | tail -1)
+    echo "$t,${c:-not found},$n,${f:-},${l:-}"
+  done < workspace/ps/tables.txt
+} | sed 's|target/migration/||g' > "$OUT/table_origin.csv"
+
+wc -l "$OUT"/table_sources.csv "$OUT"/column_counts.csv "$OUT"/table_origin.csv   # expected: 23 each
+# Number of "yes" per source (expected: ddlutils_xml 19, adempiere_model_xml 19, adempiere_sql 8, seed_dump 22, java_interface 22)
+for c in 2 3 4 5 6; do head -1 "$OUT/table_sources.csv" | cut -d, -f$c | tr '\n' ' '; cut -d, -f$c "$OUT/table_sources.csv" | grep -c yes; done
+# Total columns in Java and in the dump (expected: 710 704, as in (e))
+awk -F, 'NR>1 {j+=$2; d+=$4} END {print j, d}' "$OUT/column_counts.csv"
+# Where the tables are created (expected: 11 186_fixedAssetsIntegration.sql, 5 979_FA_Stabilization.sql, 6 not found)
+cut -d, -f2 "$OUT/table_origin.csv" | tail -n +2 | sed 's|.*/||' | sort | uniq -c
+# Determinism: the files are identical to the committed ones (expected: empty)
+git status --short "$OUT"/table_sources.csv "$OUT"/column_counts.csv "$OUT"/table_origin.csv
+```
+
 ### 1.3 Physical schema extraction
 
 Details and interpretation: [`01-schema-reconstruction/physical-schema/README.md`](01-schema-reconstruction/physical-schema/README.md#physical-schema-ps), section *Physical schema (PS)*.
@@ -389,7 +456,7 @@ logged ./tools/sqlinspect/run_sqlinspect_base.sh
 
 The comparison table (`sqlinspect_summary.py`) is run below, after the runs with the schema, so that it covers the four runs.
 
-For all SQLInspect runs: entry order varies between runs, content does not. The CSVs of `filtered/` are sorted by file and line, so only their `id` column (SQLInspect's own numbering of the queries) changes; `summary.md` changes only in its *Run time* row. `*-SQLInspect.stats` holds timings and changes every run. The `*.log` files are ignored by Git. What each output file contains is explained in [`SQLINSPECT_OUTPUTS.md`](02-access-analysis/sqlinspect-results/SQLINSPECT_OUTPUTS.md).
+For all SQLInspect runs: entry order varies between runs, content does not, with one exception seen on 17.12.2026: for a query that can be reached by several callers, the `<Call>` shown in `*-queries.xml` can change (`ColumnEncryption` in `base-schema`). The CSVs of `filtered/` are sorted by file and line, so only their `id` column (SQLInspect's own numbering of the queries) changes; `summary.md` changes only in its *Run time* row. `*-SQLInspect.stats` holds timings and changes every run. The `*.log` files are ignored by Git. What each output file contains is explained in [`SQLINSPECT_OUTPUTS.md`](02-access-analysis/sqlinspect-results/SQLINSPECT_OUTPUTS.md).
 
 Underlying SQLInspect command (inside the container, working directory = repository root), with `<run>` = `asset` (`-projectdir target/org.adempiere.asset`) or `base` (`-projectdir target/base`):
 
