@@ -372,3 +372,27 @@ Prompt (original, in French):
 > - Écris le script, lance-le, puis montre-moi les 4 PNG avant d'écrire le README. J'attends ma validation sur le rendu.
 > - Vérifie chaque figure toi-même avant de me la montrer : labels qui se chevauchent, texte coupé, chiffres des titres cohérents avec les tableaux.
 > - Ensuite seulement : README, REPRODUCE.md, AI_USAGE.md. Ne touche à aucun fichier hors de tools/statistics/, 02-access-analysis/statistics/, REPRODUCE.md, AI_USAGE.md, pyproject.toml et uv.lock. Pas de commit sans mon accord.
+
+## 2.5 Used logical subschema
+
+### Python script `tools/column_usage/column_usage.py`, CSV files and `02-access-analysis/logical-subschema/README.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 17.12.2026 |
+| Output | The script, also used for the impact analysis of step 3.1; the three CSV files and the README of `02-access-analysis/logical-subschema/`; sections 2.5 and 3.1 of `REPRODUCE.md`; this entry |
+| Check | Plan validated before the code was written. Full review of the script and check of the 20 rows of `sample.csv` by Florian: to be done. Checks run by the model: two runs give identical files; the full Quarto render gives the expected figures; 24 uses drawn at random and all the ambiguous ones read; the lines that name an unused column without a detected use listed and read, which added four patterns (SQL built with `append`, aliases, generic objects, `PO.copyValues`) and the two columns of `CHECKED_BY_HAND` |
+
+**Why we used an AI for this step.** This step fell during the study period before the exams (*blocus*), when we had little time for the project. The analysis is also large: 704 columns in 22 tables, to search in about 3,460 Java files. Names such as `getName()` exist in most classes, so the class of the object has to be found for each call. The script was first planned as about a day of work by hand.
+
+**Plan first.** A first prompt asked what the script would involve. The model answered with a plan: content of the script, main difficulty (names shared by many classes), rule "a column is used if…" and reuse for step 3.1. A second prompt asked for the steps in detail. The code was written only after that.
+
+### Python script `tools/column_usage/usage_figures.py` and the 3 figures
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 17.12.2026 |
+| Output | The script, the 3 PNG files of `02-access-analysis/logical-subschema/figures/`, their comments in the README of that folder and their commands in section 2.5 of `REPRODUCE.md` |
+| Check | The figures were proposed by the model, then accepted by Florian. Checks run by the model: each figure opened (labels, cut text); two runs give identical files; the numbers are computed from the CSV files, none is written by hand in the script |
