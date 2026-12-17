@@ -28,14 +28,15 @@ Counting rules:
 Author: Claude Opus 5.5 (AI-generated), 08.12.2026.
 """
 import csv
+import os
 import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
+# Set before the import: in a Quarto/Jupyter render, MPLBACKEND names a module that is
+# not in the project environment, and matplotlib then fails at import.
+os.environ["MPLBACKEND"] = "Agg"
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
