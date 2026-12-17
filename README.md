@@ -11,8 +11,8 @@ Group project for **INFOM218 — Software Evolution**, University of Namur (2026
 | **System studied** | ADempiere, `develop` branch, commit [`4ae098f`](https://github.com/adempiere/adempiere/commit/4ae098fd18065f1a658ff56de3b90e63aabfecb2) |
 | **Scope** | Fixed assets functional area: 22 tables, validated by the teaching team on 2 Nov 2026 |
 | **Database** | PostgreSQL |
-| **Status** | Done: 1.1 (application overview), 1.2 (source of the physical schema), 1.3 (physical schema, see [`physical-schema/`](01-schema-reconstruction/physical-schema/README.md)), 2.1 (SQLInspect, with and without the physical schema, see [`02-access-analysis/README.md`](02-access-analysis/README.md)). In progress: 1.4 (foreign keys), 1.5–1.6 (LS, CS), 2.2 (accesses not found by SQLInspect). See [`ROADMAP.md`](ROADMAP.md) for detailed progress |
-| **Team** | Louca Mathieu (spokesperson), Nathan Lambrechts, Florian Stormacq |
+| **Status** | Done: 1.1 (application overview), 1.2 (source of the physical schema), 1.3 (physical schema, see [`physical-schema/`](01-schema-reconstruction/physical-schema/README.md)), 1.4 (foreign key inference, see [`foreign-key-inference/`](01-schema-reconstruction/foreign-key-inference/README.md)), 2.1 to 2.3 (SQLInspect, other accesses, structured inventory, see [`02-access-analysis/README.md`](02-access-analysis/README.md)), 2.4 (statistics, see [`statistics/`](02-access-analysis/statistics/README.md)). In progress: 1.5–1.6 (LS, CS), 2.5 (LSS), 2.6 (LLM check, optional). See [`ROADMAP.md`](ROADMAP.md) for detailed progress |
+| **Team** | Louca Mathieu, Nathan Lambrechts, Florian Stormacq |
 
 ## What this project delivers
 
@@ -103,7 +103,7 @@ Requirements, once (user install on Linux; see [quarto.org](https://quarto.org/d
 mkdir -p ~/opt && curl -L https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz | tar -xz -C ~/opt
 ln -sf ~/opt/quarto-1.11.9/bin/quarto ~/.local/bin/quarto
 
-# Jupyter with a bash kernel, in an environment of its own (the project environment stays standard library only)
+# Jupyter with a bash kernel, in an environment of its own (the project environment only holds what the scripts in tools/ need)
 uv venv ~/.venvs/quarto
 uv pip install --python ~/.venvs/quarto/bin/python jupyter bash_kernel
 ~/.venvs/quarto/bin/python -m bash_kernel.install --sys-prefix

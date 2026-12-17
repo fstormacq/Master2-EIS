@@ -102,6 +102,63 @@ Attention: ne pousse rien sur le dépôt, ne modifie aucun fichier sans que je s
 
 The model first asked whether it should write the code itself, because `ROADMAP_PS.md` said that the group would write it with the model as a guide, and whether the recommended decisions were fine. We answered yes to both. The detailed plan it followed is [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md).
 
+### Fix of the DDL for DB-Main (`TEXT` between double quotes)
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude) |
+| Date | 17.12.2026 |
+| Input | The cause found by the group: the 5 incomplete tables in DB-Main all have a column named `TEXT`; with the name between double quotes, the import is complete. |
+| Output | In `extract_ps.py`: the set `DBMAIN_RESERVED`, the function `ident()` and the option `quote` of `ddl()`, used only for the new file `ps_dbmain_import.sql`; in `check_ddl.py`: the quotes are removed before the comparison with `columns.csv`; the README of 1.3 and the expected output in `REPRODUCE.md` and `REPRODUCE.qmd`. |
+| Check (by the model) | The DDL rebuilt from the CSV files with the new `ddl()`: `ps_dbmain.sql`, `ps_dbmain_nofk.sql` and `ps_dbmain_test_a_asset.sql` are byte-identical to `main`; `ps_dbmain_import.sql` differs from `ps_dbmain.sql` only by its title and the 5 `TEXT` lines; it loads in PostgreSQL 16, and `check_ddl.py` gives 0 errors on it. |
+| Check (by the group) | A first version quoted `TEXT` in every DDL file. The group checked it with SQLInspect (asset run with `--schema`): 675 columns instead of 704, the 29 missing ones being `"TEXT"` and every column after it in the 5 tables. Hence the separate file for DB-Main. Re-run of `extract_ps.py` with `ps-check` (the 4 existing `.sql` files unchanged, one new file) and new import of `ps_dbmain_import.sql` into DB-Main: 22 complete tables, 36 FK linked. |
+
+## 1.4 Foreign key inference
+
+Before this section, an exploratory conversation with Claude (Claude Opus 5.5, in the Claude app, 21.11 to 02.12.2026) produced throw-away prototypes of the heuristics. They read the text of the dump and are not in the repository; their results only serve as expected values (the "oracle") in the plan below.
+
+### Plan `01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 02.12.2026 |
+| Output | [`ROADMAP_FK.md`](01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md) |
+| Check | Read and validated by Louca on 02.12.2026. Decisions: both scopes (96 and 36 FKs), H4 in this pass, H3 optional, Jaro-Winkler dropped. |
+
+No single prompt: the plan was drafted in the conversation above, at Louca's request, and revised after his remarks.
+
+### Python script `tools/fk_inference/fk_infer.py`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 03.12.2026 |
+| Output | [`tools/fk_inference/fk_infer.py`](tools/fk_inference/fk_infer.py) and the CSVs of [`01-schema-reconstruction/foreign-key-inference/`](01-schema-reconstruction/foreign-key-inference/) |
+| Check | Checks run by the model: the expected values of the plan are found again (one error in the plan corrected: 152 examined columns, not 146); two runs give identical files. Checks by the group: H1 computed by hand on `A_ASSET_GROUP` and `A_ASSET_SPLIT` (02.12.2026) from `columns.csv` and `foreign_keys.csv`: same TP / FP / FN as the script (2 / 2 / 0 and 8 / 3 / 5); script re-run on our machine (03.12.2026): same results. |
+
+Prompt (in French): *"Réalise `ROADMAP_FK.md` de la branche `fk-1.4`, étapes A à E, sur ta copie du dépôt à jour et avec une base restaurée de ton côté. Après chaque étape, lance son test et compare avec l'oracle. Si une valeur diffère, arrête-toi et montre-moi la différence sauf pour H4 dont les valeurs sont à confirmer. Ne fais pas l'étape F : prépare seulement `implicit_candidates.csv`. N'écris rien dans le dépôt GitHub : livre-moi le script et les CSV, je les copierai et vérifierai moi-même. Vérifie aussi que H1 donne TP 2 / FP 2 / FN 0 sur `A_ASSET_GROUP` et 8 / 3 / 5 sur `A_ASSET_SPLIT` pour voir si ça concorde avec la vérification faite manuellement."*
+
+### Implicit foreign keys (step F): `implicit_verdicts.csv`, `implicit_fks.csv`, `implicit_fks_justification.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 07-08.12.2026 |
+| Output | [`implicit_verdicts.csv`](01-schema-reconstruction/foreign-key-inference/implicit_verdicts.csv), [`implicit_fks.csv`](01-schema-reconstruction/foreign-key-inference/implicit_fks.csv), [`implicit_fks_justification.md`](01-schema-reconstruction/foreign-key-inference/implicit_fks_justification.md) |
+| Check | The verdicts were decided by us, group by group, in a guided conversation: the model proposed the checks (SQL queries on the restored database, searches in the Java code at `4ae098f`) and drafted the justifications; we ran the commands on our machine and discussed each verdict. During this review the verdict rule was made stricter (the dictionary is not independent evidence for the candidates of H4; new verdict "undetermined"), 2 lines were downgraded from confirmed to probable, and several justifications were corrected after a second check (overstated claims, wrong line numbers). Final check (08.12.2026): every command of `implicit_fks_justification.md` run by Louca, with outputs matching the file. The model assembled the two CSV files from the verdicts. |
+
+No single prompt: the work was done in the same conversation as the plan.
+
+### Note `01-schema-reconstruction/foreign-key-inference/README.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude app) |
+| Date | 09.12.2026 |
+| Output | [`README.md`](01-schema-reconstruction/foreign-key-inference/README.md) of step 1.4: method, results, error analysis, implicit FKs, findings for step 4 |
+| Check | Every figure taken from `evaluation.csv`, `details_*.csv` and `implicit_verdicts.csv`, and checked again by the model on the pushed files; read and corrected by us. The removal of H4_TABLES was decided during this review: the fixed dictionary types are now measured from the column `rule` of `details_H4.csv`. External review (09.12.2026): another AI assistant, with read access to the branch, re-ran the script and checked the figures and the evidence; its remarks, checked again by the model, led to the H3 decision being written the same way in every document, the design bias of H1b in the limits, a corrected sentence in the justification (3D), and the expected values of H4 and H1b+H4 in the script checks. |
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`
@@ -230,3 +287,88 @@ grep -A3 'Path="/repo/target' $R/base-schema/adempiere-base-taa.xml | grep -o 'n
 | Date | 03.12.2026 and 08.12.2026 |
 | Output | Command-line skeleton (argparse, CSV header), refactoring and fixes of the script written by Florian (header of the script). On 08.12.2026: the function `operation_above`, which finds the operation of a SQL query split over several lines (up to 5 lines above, within the same statement). |
 | Check | Script re-run on `target/`: still 152 candidates with the same files, lines and mechanisms; only the 4 rows of split queries changed (`CalloutAsset.java:138`, `MAssetGroup.java:95`, `FixedAsset.java:458` and `:482`), each opened in `target/` to check that the `SELECT` is on the line above. |
+
+## 2.4 Statistics
+
+### Python script `tools/statistics/access_stats.py`, figures, tables and `02-access-analysis/statistics/README.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude Code) |
+| Date | 08.12.2026 |
+| Output | The script (header `Author: Claude Opus 5.5 (AI-generated)`) and everything it generates: the 4 figures, `tables/complexity.csv`, `tables/summary.csv` and `stats.md`. Also the README of `02-access-analysis/statistics/` (counting rules, comments on the figures, tables), section 2.4 of `REPRODUCE.md` and this entry. Added `matplotlib` with `uv add` (`pyproject.toml`, `uv.lock`). |
+| Check | See below. |
+
+**Way of working.** The model wrote the script and ran it, then showed us the 4 PNGs. It wrote the README only after we approved the rendering. After the first review we asked for PNG only, with no SVG, and for the F1 heatmap to be centred horizontally in its figure.
+
+**Checks made.**
+- *Inputs.* The script checks 138 / 641 rows and 22 tables, and that no table outside the 22 appears. The failure path was tested by changing an expected value: exit code 1 with a message naming the file. No input file is modified (`git status`).
+- *Figures.* Each PNG was opened and checked for labels that overlap, cut-off text, and numbers in titles that match the tables. The first rendering had:
+  - the F2 title and the `A_ASSET` label cut off;
+  - two class names overlapping their package in F3;
+  - inconsistent cell borders in F1.
+
+  All three were fixed (wider common left margin, shorter title, no border on empty cells).
+- *Numbers.* The titles were checked against the tables: 87/138 = 63% (F1), 33/138 = 24% (F2), (24+12+10+10+7)/138 = 46% (F3).
+- *SQLInspect cross-check.* The `in_scope` column of `accesses_sqlinspect.csv` (0) agrees with a regex search for the 22 table names in the 35 resolved queries (0).
+- *README comments.* Claims were checked against the data. One claim in the first draft was wrong and was corrected: it said the asset module had no direct JDBC call. It has 8 SQLInspect hotspots (`CalloutAsset`, `MDepreciationMethod`, ...), all `{{na}}`.
+
+**Known limits, stated in the README.**
+- T1 is a regex on the snippet, which is often only a fragment of the query: its counts are lower bounds.
+- In F3, 5th place is a tie at 7 accesses (`ImportFixedAsset`, `MAssetSplit`), broken alphabetically.
+
+Prompt (original, in French):
+
+> Tâche : étape 2.4, statistiques commentées sur les accès
+>
+> Entrées (lecture seule, ne jamais les modifier)
+> 02-access-analysis/other-accesses/accesses_other.csv : 138 accès trouvés par notre script (file,line,mechanism,operation,tables,snippet,detected_by,note).
+> 02-access-analysis/sqlinspect-results/accesses_sqlinspect.csv : 641 hotspots SQLInspect (colonnes en plus : in_scope, sql).
+> database-scope/studied-tables.txt : les 22 tables ; les commentaires # donnent les sous-domaines.
+>
+> Sorties
+> Script : tools/statistics/access_stats.py, lancé par uv run tools/statistics/access_stats.py. Ajoute matplotlib avec uv add. En-tête : Author: Claude Opus 5.5 (AI-generated), \<date\>.
+> Figures : 02-access-analysis/statistics/figures/\*.png (200 dpi) et \*.svg.
+> Tableaux : 02-access-analysis/statistics/tables/\*.csv, plus leur version Markdown dans le README.
+> 02-access-analysis/statistics/README.md (en anglais, comme le reste du repo) : comment régénérer, puis pour chaque figure l'image, un commentaire de 3 à 5 phrases (ce qu'on voit, ce que ça révèle d'ADempiere, la limite), et les tableaux.
+> Section 2.4 de REPRODUCE.md (commande et résultats attendus), entrée 2.4 dans AI_USAGE.md (modèle, date, ce prompt, vérifications faites).
+>
+> Règles de comptage (à écrire aussi dans le README)
+> On compte des sites d'appel, pas des exécutions.
+> SAVE reste une catégorie à part : c'est un INSERT ou un UPDATE, et on ne peut pas le savoir statiquement. Ne jamais le répartir.
+> Un accès sur plusieurs tables compte une fois par table dans le graphe des tables (un seul cas aujourd'hui : MIssueProject.java:132). Le dire.
+> Lecture = SELECT ; écriture = SAVE, UPDATE, DELETE, INSERT.
+> Aucun chiffre en dur : tout est calculé depuis les CSV. Le script vérifie les totaux (138 et 641 lignes, 22 tables) et échoue avec un message clair sinon. Les chiffres cités dans les titres et annotations viennent des données.
+>
+> Style graphique : sobre, façon Apple
+>
+> Principe : un message par graphe, et le graphe le montre sans qu'on lise la légende. Tout est gris, sauf ce qu'il faut remarquer.
+>
+> Fond blanc, pas de cadre : retirer les spines haut et droite (et gauche pour les barres horizontales). Pas de grille, ou une grille 1 px très claire (#E5E5EA) sur l'axe des valeurs seulement.
+> Police : "SF Pro Display", "Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans" (première disponible). Texte #1D1D1F, texte secondaire #86868B. Pas de gras sauf le titre.
+> Couleurs : neutre #D2D2D7 pour le contexte, un seul accent #0071E3 pour ce qui compte, et sa version foncée #004A99 si un graphe a besoin de deux niveaux d'accent. Pas d'autres couleurs. Aucune couleur ne porte seule l'information : chaque élément en accent a aussi un label ou une annotation.
+> Titre = la conclusion, aligné à gauche, en phrase (ex. « 63 % des accès passent par l'ORM »), avec un sous-titre gris d'une ligne qui dit ce qui est mesuré (« 138 sites d'appel vers les 22 tables, commit 4ae098f »).
+> Labels de valeur directement au bout des barres, en gris secondaire, en #1D1D1F pour les barres en accent. Pas de légende quand un label direct suffit.
+> Annotations : texte court en gris ou accent, avec un trait fin (0,8 px) ou une accolade, jamais de flèche épaisse ni d'encadré.
+> Barres fines avec de l'air entre elles (height≈0.6), coins droits, pas d'ombre, pas de dégradé, pas de 3D.
+> Même taille pour toutes les figures (environ 8 × 5 pouces, plus haute pour les 22 tables), mêmes marges, réglages communs dans une fonction apply_style().
+>
+> Les quatre figures
+> F1 mechanism_operation : comment le code accède à la base. Heatmap 4 × N : mécanismes en lignes (PO, QUERY_API, SQL, JDBC_HELPER, triés par total), opérations en colonnes (SELECT, SAVE, UPDATE, DELETE, plus INSERT seulement s'il apparaît). Cellules : le compte en chiffre ; échelle d'une seule teinte (blanc → #0071E3) ; cellules à 0 laissées blanches avec un « – » gris. Totaux de ligne et de colonne en gris à droite et en bas. Highlight : contour accent sur la cellule maximale (PO × SAVE) et annotation « les sauvegardes via l'ORM : invisibles pour SQLInspect ». Titre : la part de l'ORM (PO) dans le total.
+>
+> F2 accesses_per_table : quelles tables sont utilisées. Barres horizontales pour les 22 tables, zéros compris, groupées par sous-domaine dans l'ordre de studied-tables.txt (nom du groupe en petit gris au-dessus de chaque groupe, un peu d'espace entre les groupes), triées par total à l'intérieur d'un groupe. Chaque barre est empilée lecture (teinte claire) / écriture (teinte foncée), 2 px de blanc entre les segments, mini-légende « lecture / écriture » en haut à droite. Highlight : A_ASSET en accent (#0071E3 / #004A99), les autres en gris (#D2D2D7 / #A1A1A6). Les 5 A_ASSET_INFO_\* à 0 : label « 0 » et accolade « 5 tables jamais accédées → retirées du LSS (2.5) ». Titre : du genre « A_ASSET concentre X % des accès ; 5 tables ne sont jamais lues ni écrites ».
+>
+> F3 accesses_per_file : où sont les accès dans le code. Barres horizontales des 15 fichiers avec le plus d'accès (nom de la classe, sans le chemin), plus une dernière barre « N autres fichiers » en gris clair. Package court (asset.model, asset.process, asset.model.validator, wstore, base.model…) en petit texte gris à droite du nom : pas de couleur par package. Highlight : les 5 premiers fichiers en accent, avec une accolade « 5 fichiers sur 36 = X % des accès ». Une phrase en sous-titre pour les modules (org.adempiere.asset / serverApps / base), pas de graphe pour ça.
+>
+> F4 sqlinspect_vs_script : ce que chaque méthode voit. Deux groupes de barres horizontales sur la même échelle : SQLInspect, en gris : hotspots (641) → requêtes résolues (SQL ≠ {{na}}) → requêtes sur nos 22 tables (0) ; notre script : accès aux 22 tables (138), en accent. Le « 0 » est écrit en grand à côté de la barre vide, en accent. Annotation courte : SQLInspect ne suit que JDBC ; ADempiere passe par l'ORM et l'API Query. Titre : « SQLInspect ne trouve aucun accès à nos tables ; le script en trouve 138 ».
+>
+> Tableaux (pas de graphe)
+> 1. T1 complexity : pour les accès SQL et QUERY_API dont le texte est disponible (snippet) : nombre de jointures, sous-requêtes, agrégats (COUNT, SUM…), GROUP BY, SQL concaténé ou dynamique. Mesure simple par regex sur le snippet ; dire dans le README que le snippet ne contient parfois qu'un morceau de la requête, et qu'un accès PO n'a pas de complexité mesurable (le SQL est généré par l'ORM).
+> 2. T2 summary : les comptes bruts derrière F1 à F4.
+>
+> Resume l'ensemble des stats dans un markdown.
+>
+> Façon de travailler
+> - Écris le script, lance-le, puis montre-moi les 4 PNG avant d'écrire le README. J'attends ma validation sur le rendu.
+> - Vérifie chaque figure toi-même avant de me la montrer : labels qui se chevauchent, texte coupé, chiffres des titres cohérents avec les tableaux.
+> - Ensuite seulement : README, REPRODUCE.md, AI_USAGE.md. Ne touche à aucun fichier hors de tools/statistics/, 02-access-analysis/statistics/, REPRODUCE.md, AI_USAGE.md, pyproject.toml et uv.lock. Pas de commit sans mon accord.

@@ -1,13 +1,13 @@
 table,created_in,alter_files,first_alter,last_alter
-A_ASSET,not found,8,253a-253b/migration-structure.sql,390lts-391lts/04320_2191_CreateNewForeignKeys.xml
-A_ASSET_ACCT,370lts-380lts/postgresql/979_FA_Stabilization.sql,7,316-320/postgresql/003_fix_acct_constraints_pgsql.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
-A_ASSET_ADDITION,not found,6,340s-351a/postgresql/186_fixedAssetsIntegration.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
-A_ASSET_CHANGE,not found,5,340s-351a/postgresql/186_fixedAssetsIntegration.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
+A_ASSET,not found,11,252d-253a/01_FromCompiere252dTo253a.sql,390lts-391lts/04320_2191_CreateNewForeignKeys.xml
+A_ASSET_ACCT,370lts-380lts/postgresql/979_FA_Stabilization.sql,9,314-315/postgresql/008_fix_fk_on_delete.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
+A_ASSET_ADDITION,not found,8,314-315/postgresql/008_fix_fk_on_delete.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
+A_ASSET_CHANGE,not found,7,314-315/postgresql/008_fix_fk_on_delete.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
 A_ASSET_CLASS,370lts-380lts/postgresql/979_FA_Stabilization.sql,1,370lts-380lts/postgresql/979_FA_Stabilization.sql,370lts-380lts/postgresql/979_FA_Stabilization.sql
-A_ASSET_DELIVERY,not found,1,393lts-394lts/09890_4035_Add_Foreign_Keys_3_9_4.xml,393lts-394lts/09890_4035_Add_Foreign_Keys_3_9_4.xml
+A_ASSET_DELIVERY,not found,3,314-315/postgresql/008_fix_fk_on_delete.sql,393lts-394lts/09890_4035_Add_Foreign_Keys_3_9_4.xml
 A_ASSET_DISPOSED,340s-351a/postgresql/186_fixedAssetsIntegration.sql,6,340s-351a/postgresql/186_fixedAssetsIntegration.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
 A_ASSET_GROUP,not found,3,253a-253b/migration-structure.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
-A_ASSET_GROUP_ACCT,370lts-380lts/postgresql/979_FA_Stabilization.sql,7,316-320/postgresql/003_fix_acct_constraints_pgsql.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
+A_ASSET_GROUP_ACCT,370lts-380lts/postgresql/979_FA_Stabilization.sql,9,314-315/postgresql/008_fix_fk_on_delete.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
 A_ASSET_INFO_FIN,340s-351a/postgresql/186_fixedAssetsIntegration.sql,3,340s-351a/postgresql/186_fixedAssetsIntegration.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
 A_ASSET_INFO_INS,340s-351a/postgresql/186_fixedAssetsIntegration.sql,1,340s-351a/postgresql/186_fixedAssetsIntegration.sql,340s-351a/postgresql/186_fixedAssetsIntegration.sql
 A_ASSET_INFO_LIC,340s-351a/postgresql/186_fixedAssetsIntegration.sql,3,340s-351a/postgresql/186_fixedAssetsIntegration.sql,370lts-380lts/postgresql/PostMigration/ForeignKeys380.sql
