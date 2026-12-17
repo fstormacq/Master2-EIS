@@ -77,7 +77,7 @@ def read_ddl(path):
                 tables[current]["pk"] = [c.strip() for c in pk.split(",")]
 
         else:
-            tables[current]["columns"].add(line.split()[0])
+            tables[current]["columns"].add(line.split()[0].strip('"'))  # "TEXT" is quoted for DB-Main
         
     return tables
 

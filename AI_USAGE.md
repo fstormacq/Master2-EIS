@@ -102,6 +102,17 @@ Attention: ne pousse rien sur le dépôt, ne modifie aucun fichier sans que je s
 
 The model first asked whether it should write the code itself, because `ROADMAP_PS.md` said that the group would write it with the model as a guide, and whether the recommended decisions were fine. We answered yes to both. The detailed plan it followed is [`ROADMAP_PS.md`](01-schema-reconstruction/physical-schema/ROADMAP_PS.md).
 
+### Fix of the DDL for DB-Main (`TEXT` between double quotes)
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude) |
+| Date | 17.12.2026 |
+| Input | The cause found by the group: the 5 incomplete tables in DB-Main all have a column named `TEXT`; with the name between double quotes, the import is complete. |
+| Output | In `extract_ps.py`: the set `DBMAIN_RESERVED` and the function `ident()`, which writes these names between double quotes in the DDL; in `check_ddl.py`: the quotes are removed before the comparison with `columns.csv`; two sentences in the README of 1.3. |
+| Check (by the model) | The DDL rebuilt from the CSV files with the old and the new `ddl()`: the old one gives the committed files, the new one changes only the 5 `TEXT` lines of `ps_dbmain.sql` and `ps_dbmain_nofk.sql`; the new files load in PostgreSQL 16; `check_ddl.py` gives 0 errors (5 without its fix). |
+| Check (by the group) | Re-run of `extract_ps.py` with `ps-check` (only the `TEXT` lines of 3 `.sql` files change) and new import into DB-Main: 22 complete tables, 36 FK linked. |
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`

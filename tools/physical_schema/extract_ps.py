@@ -27,7 +27,8 @@ Output (in --out, default 01-schema-reconstruction/physical-schema/):
 The four DDL files come from the same function, ddl(), which works on the rows
 written to the CSV files (not on the catalogue). The DDL is plain SQL for
 DB-Main (File > Extract > SQL): upper-case names, no schema prefix, standard
-types (NUMERIC, VARCHAR, CHAR, TIMESTAMP), no DEFAULT (PostgreSQL casts such as
+types (NUMERIC, VARCHAR, CHAR, TIMESTAMP), column names reserved by DB-Main
+(TEXT) between double quotes, no DEFAULT (PostgreSQL casts such as
 NULL::numeric), FK as ALTER TABLE at the end without DEFERRABLE / ON DELETE
 (both stay in foreign_keys.csv), CHECK rewritten as COL IN ('Y','N'), and the
 unique index of A_ASSET written as a UNIQUE constraint so that DB-Main shows it
@@ -391,6 +392,15 @@ def ddl_check(c):
         items.append(f"'{im.group(1)}'")
     return f"CHECK ({m.group(1).upper()} IN ({','.join(items)}))"
 
+# Column names that DB-Main does not accept unquoted: TEXT is a type name for its
+# SQL parser, which then loses the rest of the table (its columns, primary key and
+# the FK towards it). Found by testing the import in DB-Main (17.12.2026).
+DBMAIN_RESERVED = {"TEXT"}
+
+
+def ident(name):
+    """Column name for the DDL, between double quotes if DB-Main reserves it."""
+    return f'"{name}"' if name.upper() in DBMAIN_RESERVED else name
 
 def group(rows, *keys):
     """Groups sorted rows by the given keys, keeping their order."""
@@ -430,10 +440,10 @@ def ddl(ps, tables, fk_scope, checks, stubs=False, title="", commit="unknown"):
     for t in tables:
         lines = []
         for c in cols[t]:
-            lines.append(f"  {c['column_name']} {ddl_type(c)}" + ("" if c["is_nullable"] else " NOT NULL"))
+            lines.append(f"  {ident(c['column_name'])} {ddl_type(c)}" + ("" if c["is_nullable"] else " NOT NULL"))
         for name, rows in group(keys.get(t, []), "constraint_name").items():
             kind = "PRIMARY KEY" if rows[0]["kind"] == "PRIMARY KEY" else "UNIQUE"
-            lines.append(f"  CONSTRAINT {name} {kind} ({', '.join(r['column_name'] for r in rows)})")
+            lines.append(f"  CONSTRAINT {name} {kind} ({', '.join(ident(r['column_name']) for r in rows)})")
         if checks == "rewrite":
             for c in chks.get(t, []):
                 lines.append(f"  CONSTRAINT {c['constraint_name']} {c['ddl_definition']}")
@@ -464,8 +474,8 @@ def ddl(ps, tables, fk_scope, checks, stubs=False, title="", commit="unknown"):
         out += ["-- Foreign keys", ""]
         for (t, name), rows in group(fks, "table_name", "constraint_name").items():
             out.append(f"ALTER TABLE {t} ADD CONSTRAINT {name} FOREIGN KEY "
-                       f"({', '.join(r['column_name'] for r in rows)}) REFERENCES {rows[0]['ref_table']} "
-                       f"({', '.join(r['ref_column'] for r in rows)});")
+                       f"({', '.join(ident(r['column_name']) for r in rows)}) REFERENCES {rows[0]['ref_table']} "
+                       f"({', '.join(ident(r['ref_column']) for r in rows)});")
         out.append("")
 
     text = "\n".join(out)
