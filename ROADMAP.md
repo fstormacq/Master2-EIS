@@ -266,18 +266,19 @@ Démarche (environ 1 jour) :
 - [x] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…) : figure F1 (61 `SELECT`, 66 `SAVE`, 8 `UPDATE`, 3 `DELETE`)
 - [x] Répartition par mécanisme (SQL brut vs ORM vs API Query) : figure F1
 - [x] Répartition dans le code : par module, par package, par classe : figure F3 et tableaux T2
-- [ ] Tables et colonnes les plus accédées *(tables : fait, figure F2 ; colonnes : pas mesurées, à reprendre avec la 2.5)*
+- [x] Tables et colonnes les plus accédées : figure F2 pour les tables, README de `logical-subschema/` pour les colonnes (mesurées avec la 2.5)
 - [ ] Complexité des requêtes : nombre de jointures, sous-requêtes, agrégats, requêtes dynamiques (sur le SQL disponible : littéraux, `whereClause` de `Query`, vues) *(fait sur l'extrait de code des 48 accès `SQL` et `QUERY_API`, tableau T1 ; les vues et le contenu des `whereClause` passées en variable ne sont pas mesurés)*
 - [x] 3 à 4 graphiques (opérations, mécanismes, répartition par classe ou package, tables les plus accédées), avec un **commentaire pour chacun** : que révèle-t-il du système ? Le reste en tableaux
 - [x] Comparer SQLInspect aux autres méthodes : qu'est-ce que chacune détecte ou rate ? (un paragraphe ; le prof a cité cette comparaison comme un plus)
 
 ### 2.5 Schéma logique utilisé (LSS)
 
-- [ ] Fixer la règle « une colonne est utilisée si… » (un getter ou setter de `X_A_*` appelé suffit-il ?) et la justifier
-- [ ] Déterminer les colonnes utilisées avec un petit script : pour chaque colonne des 22 tables, chercher dans le code son nom dans du SQL, `getX`/`setX` et `COLUMNNAME_X`. Plus simple et plus fiable que de déduire les colonnes accès par accès
+- [x] Fixer la règle « une colonne est utilisée si… » (un getter ou setter de `X_A_*` appelé suffit-il ?) et la justifier : README de `logical-subschema/`
+- [x] Déterminer les colonnes utilisées avec un petit script (`tools/column_usage/column_usage.py`) : pour chaque colonne des 22 tables, chercher dans le code son nom dans du SQL, `getX`/`setX` et `COLUMNNAME_X`. Plus simple et plus fiable que de déduire les colonnes accès par accès
 - [ ] Retirer du LS les tables et colonnes jamais accédées
 - [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés
-- [ ] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant)
+- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 450 colonnes sur 704 (63,9 %), 17 tables sur 22
+- [ ] Vérifier à la main un échantillon de `column_usages.csv`, comme en 2.2
 
 ### 2.6 Usage d'un LLM (facultatif)
 
@@ -299,7 +300,7 @@ Démarche (environ 1 jour) :
 
 ### 3.1 Préparation
 
-- [ ] Écrire un petit script d'**analyse d'impact** : pour une table ou une colonne, il cherche dans le code son nom (SQL), `getX`/`setX`, `COLUMNNAME_X` et `I_X.Table_Name`, et s'appuie sur l'inventaire de l'étape 2. Pas d'outil générique
+- [x] Écrire un petit script d'**analyse d'impact** (celui de la 2.5, avec une table ou une colonne en argument) : pour une table ou une colonne, il cherche dans le code son nom (SQL), `getX`/`setX`, `COLUMNNAME_X` et `I_X.Table_Name`, et s'appuie sur l'inventaire de l'étape 2. Pas d'outil générique
 - [ ] Choisir des scénarios sur des tables et colonnes **du LSS** : sur un élément jamais utilisé, l'impact est nul et le scénario n'apprend rien
 - [ ] Varier les niveaux et les classes (le prof veut des scénarios variés). Une modification **physique** (ajout d'un index) ne change aucune requête (cours 6) : au plus un scénario pour le montrer
 - [ ] On **prépare** l'évolution, on ne la réalise pas (le prof). *(facultatif)* Demander à un LLM le code adapté pour un scénario et juger le résultat
