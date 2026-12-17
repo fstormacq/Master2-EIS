@@ -81,11 +81,11 @@ target/                      # code source d'ADempiere (submodule, lecture seule
 workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Git)
 ```
 
-- [ ] Un `README.md` par dossier : ce qu'il contient, et la commande pour le régénérer
+- [ ] Un `README.md` par dossier : ce qu'il contient, et la commande pour le régénérer *(au 17.12.2026, il reste « Not implemented yet » dans `database-scope/`, `logical-schema/`, `conceptual-schema/`, `logical-subschema/`, `03-what-if-analysis/`, `04-quality-assessment/`, `bonus-version-evolution/` et `report/`)*
 - [ ] Convenir des conventions : noms de tables en MAJUSCULES, CSV séparés par `,`, encodage UTF-8
-- [ ] Installer les outils : Python 3, `cloc`, Docker (pour SQLInspect), DB-Main ou un outil de diagramme, éventuellement PostgreSQL via Docker
+- [x] Installer les outils : Python 3, `cloc`, Docker (pour SQLInspect), DB-Main ou un outil de diagramme, éventuellement PostgreSQL via Docker
   - [x] Docker et SQLInspect, uv et Python (`pyproject.toml`, `uv.lock`), `cloc`
-  - [ ] DB-Main ou outil de diagramme, PostgreSQL éventuel
+  - [x] DB-Main ou outil de diagramme, PostgreSQL éventuel : DB-Main 11.0.2 (import testé, voir 1.3), PostgreSQL 15 via Docker (`tools/physical_schema/restore_dump.sh`)
 
 ---
 
@@ -110,16 +110,18 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 
 ### 1.2 Identifier la source du schéma physique
 
-> Non demandé par l'énoncé, mais répond à l'exigence du prof (origine des tables, démarche reproductible). Cases cochées d'après la section *Source of the physical schema* du [README](01-schema-reconstruction/physical-schema/README.md) et [`REPRODUCE.md`](REPRODUCE.md#12-source-of-the-physical-schema) 1.2.
+> Non demandé par l'énoncé, mais répond à l'exigence du prof (origine des tables, démarche reproductible). Cases cochées d'après la section *Source and origin of the physical schema* du [README](01-schema-reconstruction/physical-schema/README.md) et [`REPRODUCE.md`](REPRODUCE.md#12-source-of-the-physical-schema) 1.2.
 
 - [x] Choisir une source de référence et **justifier** ce choix : le dump seed PostgreSQL (`data/seed/Adempiere_pg.jar`), d'où proviennent les 22 tables
 - [x] Vérifier que le dump est à jour au commit analysé : aucune des 18 migrations postérieures ne touche les 22 tables (`tools/physical_schema/scan_migrations.py`)
 - [x] Comparer les colonnes avec les interfaces Java : 710 dans `I_A_*.java`, 704 en base, 6 colonnes virtuelles
 - [x] Documenter les écarts entre sources (migrations 979/980, `db/ddlutils` pour `A_ASSET_INFO_OTH`) : observations pour l'étape 4
-- [ ] *(facultatif)* Inventorier toutes les sources candidates (`db/ddlutils/model/*.xml`, `db/database/Create/Adempiere.sql`, `migration/`) et vérifier, pour chacune des 22 tables, si chaque source la contient
-- [ ] *(facultatif)* Retracer, table par table, les migrations qui la créent ou la modifient
+- [x] *(facultatif)* Inventorier toutes les sources candidates (`db/ddlutils/model/*.xml`, `db/database/Create/Adempiere.sql`, `migration/`) et vérifier, pour chacune des 22 tables, si chaque source la contient : `table_sources.csv` et `column_counts.csv` (dump et `I_*.java` 22/22, DDLUtils 19/22, `Adempiere.sql` 8/22)
+- [x] *(facultatif)* Retracer, table par table, les migrations qui la créent ou la modifient : `table_origin.csv` (8 tables du schéma initial, 11 créées en 3.5.1, 3 en 3.8.0)
+- [ ] Rendre ces 3 CSV reproductibles : la section 1.2 (f) de `REPRODUCE.md` et `REPRODUCE.qmd`, citée par le README, n'existe pas encore (Nathan)
+- [ ] Corriger le nombre de scripts `ALTER TABLE` de 6 tables dans `table_origin.csv` et le README (Nathan, [issue #6](https://github.com/fstormacq/Master2-EIS/issues/6))
 
-**Livrable :** la section *Source of the physical schema* de `01-schema-reconstruction/physical-schema/README.md`
+**Livrable :** la section *Source and origin of the physical schema* de `01-schema-reconstruction/physical-schema/README.md`
 
 ### 1.3 Extraire le schéma physique (PS)
 
@@ -131,10 +133,12 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
   - contraintes `CHECK` ;
   - index ;
   - FK déclarées.
-- [x] Produire les fichiers `columns.csv`, `primary_keys.csv`, `foreign_keys.csv`, `indexes.csv`, `check_constraints.csv` et le DDL pour DB-Main (`ps_dbmain.sql`, `ps_dbmain_nofk.sql`, `ps_dbmain_with_stubs.sql`, `ps_dbmain_test_a_asset.sql`), à la place du `ps.sql` prévu
+- [x] Produire les fichiers `columns.csv`, `primary_keys.csv`, `foreign_keys.csv`, `indexes.csv`, `check_constraints.csv` et le DDL pour DB-Main (`ps_dbmain.sql`, `ps_dbmain_nofk.sql`, `ps_dbmain_with_stubs.sql`, `ps_dbmain_test_a_asset.sql`, `ps_dbmain_import.sql`), à la place du `ps.sql` prévu
 - [x] Rédiger une brève description du PS : nombre de tables, de colonnes et de FK (internes et externes au sous-ensemble), types utilisés, conventions de nommage (section *Physical schema (PS)* du [README](01-schema-reconstruction/physical-schema/README.md))
 - [x] Mettre de côté `foreign_keys.csv` : c'est la **vérité terrain** pour la section 1.4 (96 FK, dont 36 internes, colonne `internal`)
-- [ ] Tester l'import de `ps_dbmain_test_a_asset.sql` dans DB-Main (Nathan), puis décider du traitement des FK externes et des `CHECK`
+- [x] Tester l'import dans DB-Main 11.0.2 (Nathan). `ps_dbmain_test_a_asset.sql` est importé le 02.12.2026. `ps_dbmain.sql` perdait 5 tables, à cause de la colonne `TEXT` ; avec `ps_dbmain_import.sql` (`"TEXT"` entre guillemets, 17.12.2026), les 22 tables sont complètes et les 36 FK liées
+- [x] Décider du traitement des FK externes : 36 FK internes dans le DDL principal, les 96 dans `ps_dbmain_with_stubs.sql`
+- [ ] Décider du traitement des `CHECK` : noter ce que DB-Main en fait. Constaté aussi à l'import : les `TIMESTAMP` apparaissent en `num (6)`
 
 > **Anomalie trouvée, à reprendre en 1.4, 1.5 et 4** : la PK de `A_ASSET_INFO_OTH` est `AD_CLIENT_ID`, pas `A_ASSET_INFO_OTH_ID` (au plus une ligne par client). Origine : migration `186_fixedAssetsIntegration.sql`. Détails dans le [README](01-schema-reconstruction/physical-schema/README.md).
 
@@ -143,6 +147,8 @@ workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Gi
 Le schéma déclare des FK explicites. Il faut donc :
 1. évaluer dans quelle mesure on peut les **retrouver** en faisant comme si elles n'existaient pas ;
 2. découvrir les FK **implicites**.
+
+> **Avancement (17.12.2026)** : terminée par Louca, voir le [README](01-schema-reconstruction/foreign-key-inference/README.md) et [`REPRODUCE.md`](REPRODUCE.md#14-foreign-key-inference). Sur les 36 FK internes, H1b (H1 + noms de rôle) atteint 0,88 de precision et 1,00 de recall ; sur les 96 FK, 0,62 et 0,95. H1b+H4 retrouve les 96 FK. **108 FK implicites confirmées** (`implicit_fks.csv`), 24 probables. La proposition de simplification du 02.12.2026 est tranchée : H4 est faite, H3 et Jaro-Winkler sont écartées. Reste : ajouter les FK implicites au schéma enrichi (1.5).
 
 - [x] **Heuristique H1, par le nom** : une colonne `X_ID` est candidate vers la PK de la table `X`. C'est l'analyse de schéma du cours 2 : la cible est une PK, le type est le même (H2), les noms se ressemblent
   - [ ] *(facultatif)* Similarité de noms graduée (Jaro-Winkler, comme dans le cours 2) et courbe precision/recall selon le seuil *(écartée le 02.12.2026, voir [`ROADMAP_FK.md`](01-schema-reconstruction/foreign-key-inference/ROADMAP_FK.md))*
@@ -159,7 +165,7 @@ Le schéma déclare des FK explicites. Il faut donc :
   - [x] les tables `A_ASSET_INFO_*` → `A_ASSET` ;
   - [x] `AD_CLIENT_ID` et `AD_ORG_ID`, présentes dans toutes les tables ;
   - [x] les colonnes `*_ID` sans contrainte.
-- [ ] *(facultatif)* Confirmer les FK implicites candidates par **analyse des données** (cours 1) : requête d'inclusion sur la base restaurée (`ps-check`), valeurs orphelines comprises (pattern « 99 % correct » du cours 5)
+- [x] *(facultatif)* Confirmer les FK implicites candidates par **analyse des données** (cours 1) : requête d'inclusion sur la base restaurée (`ps-check`), valeurs orphelines comprises (pattern « 99 % correct » du cours 5). Colonnes `n_rows`, `n_values` et `n_orphans` de `implicit_candidates.csv` ; portée limitée, car 17 des 22 tables sont vides dans le seed
 - [ ] Ajouter les FK implicites au schéma enrichi
 
 **Livrables :** `01-schema-reconstruction/foreign-key-inference/` (script, candidats, matrice de confusion, tableau precision/recall, liste des FK implicites)
@@ -214,7 +220,7 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 ADempiere passe majoritairement par des mécanismes que SQLInspect ne voit pas ou voit mal. Ordre de grandeur mesuré par `grep` dans `target/` (02.12.2026) : environ 23 appels `new Query` sur une table `A_*`, 49 constructeurs `new MAsset…`/`MDepreciation…`/`X_A_…`, 26 littéraux SQL `FROM/UPDATE/INTO/JOIN A_…` dans 14 fichiers, 17 lignes de `Views.sql`. Soit **une centaine d'accès**, sans compter les getters et setters.
 
-> **Avancement (06.12.2026)** : script écrit et lancé (commit `27f9f0a`, branche `step-2.2-other-accesses`) : **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`). Reste : compléter à la main, ajouter les vues, vérifier un échantillon, rédiger le README.
+> **Avancement (08.12.2026)** : terminée (PR #3). **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`), **138 accès** après relecture dans [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv), précision de 20/20 sur l'échantillon. Il ne reste que des points facultatifs.
 
 Mécanismes à couvrir :
 
@@ -256,13 +262,15 @@ Démarche (environ 1 jour) :
 
 ### 2.4 Statistiques commentées
 
-- [ ] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…)
-- [ ] Répartition par mécanisme (SQL brut vs ORM vs API Query)
-- [ ] Répartition dans le code : par module, par package, par classe
-- [ ] Tables et colonnes les plus accédées
-- [ ] Complexité des requêtes : nombre de jointures, sous-requêtes, agrégats, requêtes dynamiques (sur le SQL disponible : littéraux, `whereClause` de `Query`, vues)
-- [ ] 3 à 4 graphiques (opérations, mécanismes, répartition par classe ou package, tables les plus accédées), avec un **commentaire pour chacun** : que révèle-t-il du système ? Le reste en tableaux
-- [ ] Comparer SQLInspect aux autres méthodes : qu'est-ce que chacune détecte ou rate ? (un paragraphe ; le prof a cité cette comparaison comme un plus)
+> **Avancement (17.12.2026)** : statistiques faites par Florian, voir le [README](02-access-analysis/statistics/README.md) et [`REPRODUCE.md`](REPRODUCE.md#24-statistics) (`tools/statistics/access_stats.py`). 138 accès dans 36 fichiers, dont 63 % par l'ORM (`PO`) et 95 % dans `org.adempiere.asset` ; `A_ASSET` en reçoit 24 %, les 5 tables `A_ASSET_INFO_*` aucun. Restent deux points partiels : les colonnes et les vues.
+
+- [x] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…) : figure F1 (61 `SELECT`, 66 `SAVE`, 8 `UPDATE`, 3 `DELETE`)
+- [x] Répartition par mécanisme (SQL brut vs ORM vs API Query) : figure F1
+- [x] Répartition dans le code : par module, par package, par classe : figure F3 et tableaux T2
+- [ ] Tables et colonnes les plus accédées *(tables : fait, figure F2 ; colonnes : pas mesurées, à reprendre avec la 2.5)*
+- [ ] Complexité des requêtes : nombre de jointures, sous-requêtes, agrégats, requêtes dynamiques (sur le SQL disponible : littéraux, `whereClause` de `Query`, vues) *(fait sur l'extrait de code des 48 accès `SQL` et `QUERY_API`, tableau T1 ; les vues et le contenu des `whereClause` passées en variable ne sont pas mesurés)*
+- [x] 3 à 4 graphiques (opérations, mécanismes, répartition par classe ou package, tables les plus accédées), avec un **commentaire pour chacun** : que révèle-t-il du système ? Le reste en tableaux
+- [x] Comparer SQLInspect aux autres méthodes : qu'est-ce que chacune détecte ou rate ? (un paragraphe ; le prof a cité cette comparaison comme un plus)
 
 ### 2.5 Schéma logique utilisé (LSS)
 
@@ -273,6 +281,8 @@ Démarche (environ 1 jour) :
 - [ ] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant)
 
 ### 2.6 Usage d'un LLM (facultatif)
+
+> **En cours (17.12.2026)** : prompts et script de lancement sur la branche `step-2.6-llm-check`, pas encore de résultats.
 
 - [ ] Documenter le modèle, les prompts et les dates d'exécution
 - [ ] Vérifier **chaque** résultat dans le code source
@@ -388,10 +398,10 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 
 ### Repo GitHub (publique, documentée)
 
-- [ ] `README.md` principal : présentation, version analysée, plan de la repo, comment tout régénérer
+- [x] `README.md` principal : présentation, version analysée, plan de la repo, comment tout régénérer *(à tenir à jour jusqu'à la remise)*
 - [ ] Tous les artefacts des étapes 1 à 4 (et des bonus)
 - [ ] Documentation des outils et de l'usage des LLM
-- [ ] Repo **publique** et accessible à l'équipe enseignante
+- [x] Repo **publique** et accessible à l'équipe enseignante
 
 ### Rapport PDF (concis)
 
@@ -417,6 +427,12 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 | Mi-décembre | Bonus A | Scénarios S06 à S10 | Étape 4 |
 | Fin décembre | Rapport | README et relecture | Slides |
 | Janvier | Révision commune de toutes les étapes pour l'oral | | |
+
+> **Mise à jour (17.12.2026), répartition réelle :**
+>
+> - **Louca** a fait la 1.4 ;
+> - **Nathan** est sur l'import DB-Main (1.3), puis les 1.5 et 1.6 ;
+> - **Florian** a pris la 2.4 et termine l'étape 2 (2.5, et 2.6 facultative). Il prendra une grande partie du rapport et les slides.
 
 ---
 
