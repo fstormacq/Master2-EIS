@@ -40,7 +40,7 @@ uv sync
 | ADempiere (analysed system) | `develop` @ `4ae098f` | Git submodule `target/` |
 | SQLInspect | `0.4.2.v20241021-1301` | `docker/sqlinspect/Dockerfile` (SHA-256 checked) |
 | Java (for SQLInspect) | Temurin 21 JRE | Docker base image `eclipse-temurin:21-jre` |
-| Python (for `tools/**/*.py`) | ≥ 3.9, standard library only | `pyproject.toml` / `uv.lock`, run with `uv run` |
+| Python (for `tools/**/*.py`) | ≥ 3.9, standard library only, except `matplotlib` for step 2.4 (installed by `uv`) | `pyproject.toml` / `uv.lock`, run with `uv run` |
 | cloc (step 1.1) | 2.12 | Not pinned. Distribution packages are often older (Ubuntu: 2.06), and other versions give slightly different counts: install 2.12 from the [release page](https://github.com/AlDanial/cloc/releases/tag/v2.12) if needed (a single Perl script, for example in `~/.local/bin`) |
 | PostgreSQL (steps 1.2 and 1.3) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15@sha256:91b9edc40277…` (PostgreSQL 15.20), pinned by digest in `tools/physical_schema/restore_dump.sh` |
 
@@ -293,7 +293,7 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 
 `extract_ps.py` checks itself and stops with exit code 2 if: a table of `database-scope/studied-tables.txt` is missing; the columns of a table differ from the `COLUMNNAME_*` constants of its `I_*.java` minus its virtual columns; a count differs from the values above (`--no-expected` to run on another version, bonus A); a type, `CHECK` form or index is not supported by the DDL generator; PostgreSQL syntax (`::`, `ANY (`, `adempiere.`) is left in a DDL file; a DDL file does not load in an empty database (created and dropped as `ps_ddl_check` on the same server, `--no-ddl-check` to skip). Other options: `--checks drop` (no `CHECK` in the DDL), `--psql "<command>"` (another PostgreSQL server, for example `--psql "psql -h localhost -U postgres -d adempiere"`), `--out`, `--tables`, `--models` (`--help` for the defaults).
 
-**Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain_import.sql` (`ps_dbmain.sql` with `"TEXT"` between double quotes; without them, DB-Main loses 5 tables). *To be filled in after the test: DB-Main version, what was checked, what DB-Main did with the `CHECK` constraints.*
+**Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain_import.sql` (`ps_dbmain.sql` with `"TEXT"` between double quotes; without them, DB-Main loses 5 tables). Done by the group with DB-Main 11.0.2: `ps_dbmain_import.sql` gives 22 complete tables and 36 linked FK (17.12.2026, see the [README](01-schema-reconstruction/physical-schema/README.md#ddl-for-db-main)). *Still to be filled in: what DB-Main did with the `CHECK` constraints.*
 
 ### 1.4 Foreign key inference
 
@@ -304,6 +304,16 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 | Confirmed implicit FKs | Command below | `foreign-key-inference/implicit_fks.csv` | The confirmed lines of `implicit_verdicts.csv`. Expected: 109 lines (header + 108 FKs). |
 
 ```bash
+uv run tools/fk_inference/fk_infer.py
+# Expected, last line: written: 12 files in 01-schema-reconstruction/foreign-key-inference
+# Exit code 0. Exit code 2 and an "ERROR:" line if a check fails (counts of step 1.3,
+# expected values of ROADMAP_FK.md, manual check of H1); the files are then left unchanged.
+
+# Determinism: a second run must not change any file
+uv run tools/fk_inference/fk_infer.py > /dev/null && git status --short 01-schema-reconstruction/foreign-key-inference/
+# expected: empty
+
+# Confirmed implicit FKs, from the manual verdicts
 cd 01-schema-reconstruction/foreign-key-inference
 awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' implicit_verdicts.csv > implicit_fks.csv
 wc -l implicit_fks.csv   # expected: 109
@@ -628,6 +638,7 @@ docker rm -f ps-check   # when done (section 1.3 restores it again with tools/ph
 # 1.3 Physical schema extraction
 tools/physical_schema/restore_dump.sh
 uv run tools/physical_schema/extract_ps.py
+
 # 1.4 Foreign key inference (needs the container of 1.3), then the confirmed implicit FKs
 uv run tools/fk_inference/fk_infer.py
 awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' \
