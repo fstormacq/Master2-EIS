@@ -362,6 +362,12 @@ Line counts of the CSV files (header included): `columns.csv` 705, `primary_keys
 
 **Manual step: import in DB-Main.** *File → Extract → SQL* on `ps_dbmain_test_a_asset.sql` first, then on `ps_dbmain_import.sql` (`ps_dbmain.sql` with `"TEXT"` between double quotes; without them, DB-Main loses 5 tables). Done by the group with DB-Main 11.0.2: `ps_dbmain_import.sql` gives 22 complete tables and 36 linked FK (17.12.2026, see the [README](01-schema-reconstruction/physical-schema/README.md#ddl-for-db-main)). *Still to be filled in: what DB-Main did with the `CHECK` constraints.*
 
+Command to check the import of .lun
+```bash
+F=01-schema-reconstruction/physical-schema/Adempiere.lun
+for k in 4 7 10 25; do printf "*%s : " $k; tr -d '\r' < $F | grep -c "^\*$k$"; done
+```
+
 ### 1.4 Foreign key inference
 
 | Result | Command | Output | Notes |
