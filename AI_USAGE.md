@@ -396,3 +396,15 @@ Prompt (original, in French):
 | Date | 17.12.2026 |
 | Output | The script, the 3 PNG files of `02-access-analysis/logical-subschema/figures/`, their comments in the README of that folder and their commands in section 2.5 of `REPRODUCE.md` |
 | Check | The figures were proposed by the model, then accepted by Florian. Checks run by the model: each figure opened (labels, cut text); two runs give identical files; the numbers are computed from the CSV files, none is written by hand in the script |
+
+## 3.1 What-if analysis: preparation
+
+### Plan of the scenarios and template
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude) |
+| Date | 21.12.2026 |
+| Output | [`03-what-if-analysis/ROADMAP_WHATIF.md`](03-what-if-analysis/ROADMAP_WHATIF.md) (choice of the 10 scenarios, plus 2 optional ones, and their measured impact) and [`03-what-if-analysis/TEMPLATE.md`](03-what-if-analysis/TEMPLATE.md). The scenarios follow the list of `ROADMAP.md`, except S06: the tables `A_ASSET_INFO_*` are not in the LSS (0 of their 98 columns), so S06 merges the 3 depreciation tables instead, and the merge of the `A_ASSET_INFO_*` becomes the optional S12. |
+| Check (by the model) | Every element checked in `used_columns.csv` and `used_tables.csv` (step 2.5): all in the LSS, except the optional S12. Impact figures given by `column_usage.py` on ADempiere `4ae098f`. Roles of the 3 tables of S06 read in the headers of `MDepreciation`, `MDepreciationMethod` and `MDepreciationConvention`. No index on `A_ASSET.A_ASSET_GROUP_ID` in `indexes.csv` (S11). `MProduct.java:515` checked to be missing from `accesses_other.csv` (S01). |
+| Check (by the group) | Scenarios reviewed and validated by the group. |
