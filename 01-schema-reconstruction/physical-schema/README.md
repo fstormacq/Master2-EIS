@@ -308,3 +308,6 @@ First result (02.12.2026, DB-Main 11.0.2, in a Windows 11 ARM virtual machine wi
 | `CHECK` in the DDL | Rewritten as `IN ('Y','N')` | Standard SQL; `--checks drop` if the DB-Main test fails on them |
 | External FK | Internal FK in `ps_dbmain.sql`, all FK with stubs in `ps_dbmain_with_stubs.sql` | Both views from the same function |
 | CSV layout | One row per column of a key, index or FK, with a `position` column | Same layout in every file; multi-column keys keep their order |
+
+How the import was checked ?
+first by hand in DB-Main, the 22 tables are present and the 5 tables that were incomplete before now have their column `TEXT`, end with `UUID` and have their primary identifier. Then by counting the objects in the saved project (`Adempiere.lun`, a text file where each object starts with a marker line): 22 tables (`*4`), 704 columns (`*7`), 59 groups (`*10`: 22 primary keys, 1 secondary identifier, 36 FK) and 57 `CHECK` (`*25`), as in `ps_dbmain_import.sql`.
