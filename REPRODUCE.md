@@ -577,11 +577,45 @@ wc -l 02-access-analysis/statistics/tables/*.csv   # expected: 49 complexity.csv
 
 ### 2.5 Used logical subschema
 
-*No command yet.*
+| Step | Command | Output | Notes |
+|----|---------|-------------|---------------------------------|
+| Columns used by the code | `uv run tools/column_usage/column_usage.py` | `02-access-analysis/logical-subschema/`: `column_usages.csv`, `used_columns.csv`, `used_tables.csv` | Reads `target/`, the CSV files of 1.3 and `accesses_other.csv` (2.2). Standard library only, about 10 s. Deterministic. Rule, results and limits: [`02-access-analysis/logical-subschema/README.md`](02-access-analysis/logical-subschema/README.md). |
+| Figures | `uv run tools/column_usage/usage_figures.py` | `02-access-analysis/logical-subschema/figures/*.png` (3 figures, 200 dpi) | Reads the three CSV files above. Needs `matplotlib`; the style comes from `tools/statistics/access_stats.py`. Deterministic. |
+
+The script first checks that `columns.csv` has 22 tables and 704 columns. If not, it stops (exit code 1).
+
+```bash
+uv run tools/column_usage/column_usage.py
+# expected: 1798 uses found, 17 / 22 tables and 450 / 704 columns (63.9 %) in the LSS
+# used 287, key 53, technical 110, copied 64, ambiguous 0, unused 190
+wc -l 02-access-analysis/logical-subschema/{column_usages,used_columns,used_tables}.csv   # expected: 1799 column_usages.csv, 705 used_columns.csv, 23 used_tables.csv
+```
+
+```bash
+uv run tools/column_usage/usage_figures.py   # expected: written: 3 figures in 02-access-analysis/logical-subschema/figures
+ls 02-access-analysis/logical-subschema/figures/   # expected: the 3 PNG files
+```
+
+Expected figure titles:
+
+- **`subschema_per_table`:** 64% of the columns are in the used subschema.
+- **`most_used_columns`:** A_CREATEASSET is the most used column (37 uses).
+- **`columns_per_kind`:** the SQL text alone reveals 13% of the used columns (36 of 285).
+
+The LSS diagram has *no command yet*: it depends on the logical schema of step 1.5.
 
 ## 3. What-if analysis
 
-*No command yet.*
+### 3.1 Impact of a change
+
+The script of 2.5, with a table or a column, prints the code impacted by a change. It writes no file.
+
+```bash
+uv run tools/column_usage/column_usage.py A_ASSET.A_ASSET_GROUP_ID
+# expected: 23 uses in 8 files, 33 accesses to A_ASSET in 17 files, 2 generated classes, 3 SQL views
+```
+
+The scenarios have *no command yet*.
 
 ## 4. Quality assessment
 
@@ -799,7 +833,11 @@ uv run tools/sqlinspect/make_inventory.py
 # 2.4 Statistics
 uv run tools/statistics/access_stats.py
 
-# 2.5, 3, 4: no command yet
+# 2.5 Used logical subschema
+uv run tools/column_usage/column_usage.py
+uv run tools/column_usage/usage_figures.py
+
+# 3, 4: no command yet
 
 # Expected: only files whose content legitimately changes on every run
 # (SQLInspect timings and entry order, see 2.1)
