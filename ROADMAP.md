@@ -301,10 +301,10 @@ Démarche (environ 1 jour) :
 ### 3.1 Préparation
 
 - [x] Écrire un petit script d'**analyse d'impact** (celui de la 2.5, avec une table ou une colonne en argument) : pour une table ou une colonne, il cherche dans le code son nom (SQL), `getX`/`setX`, `COLUMNNAME_X` et `I_X.Table_Name`, et s'appuie sur l'inventaire de l'étape 2. Pas d'outil générique
-- [ ] Choisir des scénarios sur des tables et colonnes **du LSS** : sur un élément jamais utilisé, l'impact est nul et le scénario n'apprend rien
-- [ ] Varier les niveaux et les classes (le prof veut des scénarios variés). Une modification **physique** (ajout d'un index) ne change aucune requête (cours 6) : au plus un scénario pour le montrer
-- [ ] On **prépare** l'évolution, on ne la réalise pas (le prof). *(facultatif)* Demander à un LLM le code adapté pour un scénario et juger le résultat
-- [ ] Définir un gabarit commun, `03-what-if-analysis/TEMPLATE.md`
+- [x] Choisir des scénarios sur des tables et colonnes **du LSS** : sur un élément jamais utilisé, l'impact est nul et le scénario n'apprend rien
+- [x] Varier les niveaux et les classes (le prof veut des scénarios variés). Une modification **physique** (ajout d'un index) ne change aucune requête (cours 6) : au plus un scénario pour le montrer
+- [x] On **prépare** l'évolution, on ne la réalise pas (le prof). *(facultatif)* Demander à un LLM le code adapté pour un scénario et juger le résultat
+- [x] Définir un gabarit commun, `03-what-if-analysis/TEMPLATE.md`
 
 ### 3.2 Scénarios (au moins 10, variés)
 
@@ -313,12 +313,13 @@ Démarche (environ 1 jour) :
 - [ ] S03 : supprimer une colonne
 - [ ] S04 : ajouter une colonne `NOT NULL`
 - [ ] S05 : changer le type d'une colonne (précision numérique, longueur de `varchar`)
-- [ ] S06 : fusionner les tables `A_ASSET_INFO_*`, entre elles ou dans `A_ASSET`
+- [ ] S06 : fusionner `A_DEPRECIATION`, `A_DEPRECIATION_METHOD` et `A_DEPRECIATION_CONVENTION`
 - [ ] S07 : découper une table (par exemple séparer la localisation de `A_ASSET`)
 - [ ] S08 : transformer une relation 1-N en N-N (table de liaison)
 - [ ] S09 : supprimer une table (par exemple `A_ASSET_TYPE`)
 - [ ] S10 : déclarer une FK implicite, ou rendre une colonne obligatoire
-- [ ] (optionnel) S11 et suivants : déplacer une colonne, modifier une PK…
+- [ ] (optionnel) S11 : ajouter un index sur `A_ASSET.A_ASSET_GROUP_ID` (physique) 
+- [ ] (optionnel) S12 : fusionner les `A_ASSET_INFO_*` dans `A_ASSET` (hors PSS)
 
 ### 3.3 Contenu de chaque scénario
 
