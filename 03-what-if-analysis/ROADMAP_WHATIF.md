@@ -37,7 +37,7 @@ Chiffres obtenus avec `column_usage.py` sur ADempiere `4ae098f` (usages = lignes
 | S03 | Supprimer la colonne `A_ASSET.INVENTORYNO` | `A_ASSET.INVENTORYNO` | 15 usages dans 4 fichiers |
 | S04 | Ajouter une colonne `NOT NULL` à `A_ASSET` | `A_ASSET` | les créations d'actifs, parmi 33 accès dans 17 fichiers |
 | S05 | Changer le type de `A_ASSET.INVENTORYNO` | `A_ASSET.INVENTORYNO` | les mêmes 15 usages que S03 |
-| S06 | Fusionner `A_DEPRECIATION`, `A_DEPRECIATION_METHOD` et `A_DEPRECIATION_CONVENTION` | les 3 tables ; 12 colonnes FK dans `A_ASSET_ACCT` et `A_ASSET_GROUP_ACCT` | 14 usages ; 6 accès ; plus les colonnes FK |
+| S06 | Fusionner `A_DEPRECIATION`, `A_DEPRECIATION_METHOD` et `A_DEPRECIATION_CONVENTION` | les 3 tables ; 12 colonnes FK dans `A_ASSET_ACCT` et `A_ASSET_GROUP_ACCT`, et 9 colonnes texte sans FK déclarée | 14 usages ; 6 accès ; plus les colonnes FK |
 | S07 | Découper `A_ASSET` : la localisation dans une table à part | `A_ASSET.C_LOCATION_ID`, `A_ASSET.C_BPARTNER_LOCATION_ID` | à mesurer |
 | S08 | Passer `A_ASSET` → `A_ASSET_GROUP` de 1-N à N-N | `A_ASSET.A_ASSET_GROUP_ID` | même recherche que S02 |
 | S09 | Supprimer la table `A_ASSET_TYPE` | `A_ASSET_TYPE` ; FK : `A_ASSET.A_ASSET_TYPE_ID`, `A_ASSET_GROUP.A_ASSET_TYPE_ID` | 11 usages dans 1 fichier ; 2 accès ; plus les colonnes FK |
@@ -70,5 +70,5 @@ Chaque scénario suit le gabarit [`TEMPLATE.md`](TEMPLATE.md) et est écrit dans
 
 ## Remarques
 
-- S06 : les 3 tables ont la même structure (un code de type, un nom, une description, un texte). Leurs classes `MDepreciationMethod` et `MDepreciationConvention` ne sont utilisées nulle part dans le code : la fusion coûte peu en code, mais oblige à renuméroter les identifiants (les 3 tables commencent toutes à 50000) et à modifier les références du dictionnaire.
+- S06 : les 3 tables ont la même structure (un code de type, un nom, une description, un texte). Leurs classes `MDepreciationMethod` et `MDepreciationConvention` ne sont utilisées nulle part dans le code : la fusion coûte peu en code, mais oblige à renuméroter les identifiants (les 3 tables commencent toutes à 50000) et à modifier les références du dictionnaire, ainsi que 9 colonnes texte qui pointent vers les catalogues sans FK déclarée.
 - S01 : `MProduct.java:515` ouvre `A_Asset_Group` avec `MTable.get(getCtx(), "A_Asset_Group")`. Cette ligne n'est pas dans l'inventaire de la 2.2 (`accesses_other.csv`), donc pas dans les accès que donne `column_usage.py` : elle est à ajouter à la main dans S01.

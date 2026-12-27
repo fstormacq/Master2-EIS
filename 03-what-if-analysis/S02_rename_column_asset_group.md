@@ -45,7 +45,7 @@ Not to change, although they contain the same name: the SQL strings on other tab
 
 ## 3. Outside the Java code
 
-- Generated classes to regenerate: `I_A_Asset`, `X_A_Asset` (`getA_Acct_Group_ID()`, `setA_Acct_Group_ID()`, `COLUMNNAME_A_Acct_Group_ID`)
+- Generated classes to regenerate: `I_A_Asset`, `X_A_Asset` (`getA_Acct_Group_ID()`, `setA_Acct_Group_ID()`, `COLUMNNAME_A_Acct_Group_ID`; the getter of the group, `getA_Asset_Group()`, becomes `getA_Acct_Group()`, and is called by no hand-written code)
 - SQL views: `RV_ASSET_CUSTOMER`, `RV_ASSET_DELIVERY`, `RV_ASSET_SUMMONTH`. The database updates them by itself, but their source files (`db/ddlutils/postgresql/views/`) must be changed: their `SELECT` must read `a.A_Acct_Group_ID`. They can keep `A_ASSET_GROUP_ID` as the name of their own column (declared at the top of each file), so that the views and their dictionary columns do not change for their users
 - Other sources of the schema: the creation scripts `db/database/Create/Adempiere.sql`, `db/database/DatabaseBuild.sql` and `db/database/Create/Views.sql`, and the DDLUtils model (`db/ddlutils/model/A_ASSET.xml`, `db/ddlutils/adempiere-model.xml`) also name the column. They must be changed too, or they drift further from the database (step 1.2 already found these sources out of sync). The exports of the dictionary in `db/ddlutils/data/` (`AD_COLUMN.xml`, `AD_ELEMENT.xml`, `adempiere-data.xml`) follow the dictionary when they are exported again
 - Application dictionary: the column `AD_Column_ID = 8051` takes its name from the element `AD_Element_ID = 1929`, shared by 11 columns (the 8 tables and the 3 views). Renaming the element would rename all 11: a new element `A_Acct_Group_ID` must be created, and only column 8051 moved to it

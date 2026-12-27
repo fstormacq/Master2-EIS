@@ -44,7 +44,7 @@ The generated classes take the name of the table: `X_A_Asset_Group` and `I_A_Ass
 | File | Line | Use | What to change |
 |---|---|---|---|
 | `model/MAssetGroup.java` | 22, 30 | `import` and `extends X_A_Asset_Group` | `X_A_Asset_Category` |
-| `model/MAssetGroup.java` | (class) | the model class itself | rename it to `MAssetCategory` (see below) |
+| `model/MAssetGroup.java` | 38, 45, 55, 66, 71, 75, 142 | the model class itself: cache, 2 constructors, `get`, `updateAsset` | `MAssetCategory`, and rename the file to `MAssetCategory.java` (see below); the comments at lines 37, 48, 58 and 188 too |
 | 8 files (`FixedAsset` 8, `MAsset` 8, `MAssetGroupAcct` 5, `MAssetType` 1, `MIFixedAsset` 1, `UseLifeImpl` 2, tests `IT_MAsset` 5 and `TestMAsset` 3) | 33 lines | uses of the class `MAssetGroup` | `MAssetCategory` |
 
 The model class must be renamed too, although nothing forces it at compile time. ADempiere finds the model class of a table from its name (`MTable.getClass`, lines 287-305): it removes the prefix `A_` and the underscores, and looks for `M<name>` in the model package of the entity type of the table (`FA`, package `org.compiere.asset.model`). So `A_Asset_Group` gives `org.compiere.asset.model.MAssetGroup`, and `A_Asset_Category` would give `MAssetCategory`. If the class keeps its old name, the code still compiles, but a group read through the dictionary (the windows, or `MTable.get(…).getPO(…)` as in `MProduct:515`) is created as a plain `X_A_Asset_Category`. Then `MAssetGroup.afterSave` no longer runs, and the cast `(MAssetGroup)po` in `FixedAsset.java:134` fails at run time.
@@ -53,20 +53,20 @@ The model class must be renamed too, although nothing forces it at compile time.
 
 The code that uses the constant `Table_Name` instead of the name in a string follows the change when the classes are regenerated: `MAssetGroup.java:95` (`" FROM " + Table_Name`) and `FixedAsset.java:67` (`addModelChange(MAssetGroup.Table_Name, this)`). The same queries as `FixedAsset.java:362`, written with the constant, would need no change.
 
-Seen by the compiler: the 2 lines of `MAssetGroup` and, once the class is renamed, the 33 lines that use it. Not seen: the 6 lines with the name in a string, and the lookup of the model class by name.
+Seen by the compiler: the 2 lines of `MAssetGroup` and, once the class is renamed, its own 7 lines and the 33 lines that use it. Not seen: the 6 lines with the name in a string, and the lookup of the model class by name.
 
 ## 3. Outside the Java code
 
 - Generated classes to regenerate: `I_A_Asset_Group`, `X_A_Asset_Group` (renamed), and the classes of the 7 tables that point to it, whose method `getA_Asset_Group()` returns `I_A_Asset_Group` (`X_A_Asset`, `X_C_InvoiceLine`, `X_GL_JournalLine`, `X_I_Asset`, `X_I_FixedAsset`, `X_M_Product_Category` and their `I_` interfaces)
 - SQL views: none name the table
-- Application dictionary: the table `AD_Table_ID = 542` (`TableName`), and its sequence `AD_Sequence_ID = 669`, named `A_Asset_Group`: ADempiere finds the sequence that gives the new IDs by the name of the table, so it must be renamed too. No SQL of the dictionary names the table (`AD_Val_Rule`, `AD_Ref_Table`, `AD_Tab`, `AD_Column.ColumnSQL`, database functions: 0 match)
+- Application dictionary: the table `AD_Table_ID = 542` (`TableName`), and its sequence `AD_Sequence_ID = 669`, named `A_Asset_Group`: ADempiere finds the sequence that gives the new IDs by the name of the table, so it must be renamed too. The reference `AD_Reference_ID = 53357` (type *Table*) is also named `A_Asset_Group`: it points to the table by its ID, so it keeps working, and its name is changed only for coherence. No SQL of the dictionary names the table (`AD_Val_Rule`, `AD_Ref_Table`, `AD_Tab`, `AD_Column.ColumnSQL`, database functions: 0 match)
 - Other sources of the schema: `db/database/Create/Adempiere.sql` and the DDLUtils model (`db/ddlutils/model/A_ASSET_GROUP.xml`, `adempiere-model.xml`, and the models of the tables that point to it, which name it as the target of their FK). The exports of the dictionary in `db/ddlutils/data/` (`AD_TABLE.xml`, `AD_SEQUENCE.xml`, the data file `A_ASSET_GROUP.xml`) and the translations in `data/*/` follow the dictionary when they are exported again
 - Migration script: an XML file in `migration/` that renames the table and its sequence in the dictionary, then `ALTER TABLE … RENAME TO`
 
 ## 4. What to do
 
 1. Rename the table and its sequence in the dictionary; regenerate the classes of `A_Asset_Group` and of the 7 tables that point to it.
-2. Rename the model class `MAssetGroup` to `MAssetCategory`, and fix the 35 lines that no longer compile.
+2. Rename the model class `MAssetGroup` to `MAssetCategory` (file and class), and fix the 42 lines that no longer compile.
 3. Fix the 6 strings by hand.
 4. Write the migration script, and update `Adempiere.sql` and the DDLUtils model.
 5. Test at run time the paths of the 6 strings and the loading of a group from its window.
@@ -77,4 +77,4 @@ Automatic propagation: possible in principle (S=), and simpler than for S02, sin
 
 | Files | Lines | Not seen by the compiler | Difficulty |
 |---|---|---|---|
-| 12 Java files (2 of them tests) | 41 to change: 6 strings, 2 in `MAssetGroup`, 33 uses of the class | 6 strings, and the lookup of the model class by name | high |
+| 12 Java files (2 of them tests) | 48 to change: 6 strings, 9 in `MAssetGroup`, 33 uses of the class | 6 strings, and the lookup of the model class by name | high |

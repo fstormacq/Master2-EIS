@@ -719,9 +719,12 @@ select 'rows', (select count(*) from adempiere.a_depreciation), (select count(*)
 select 'common IDs', (select count(*) from adempiere.a_depreciation d join adempiere.a_depreciation_method m on m.a_depreciation_method_id=d.a_depreciation_id), (select count(*) from adempiere.a_depreciation d join adempiere.a_depreciation_convention c on c.a_depreciation_convention_id=d.a_depreciation_id);
 select 'FK references', c.ad_reference_id, c.ad_reference_value_id, count(*) from adempiere.ad_column c join adempiere.ad_table t using (ad_table_id) where lower(t.tablename) in ('a_asset_acct','a_asset_group_acct') and lower(c.columnname) ~ '^a_depreciation(_f|_method|_method_f|_conv|_conv_f)?_id$' group by 2, 3 order by 3;
 select 'accounting rows', (select count(*) from adempiere.a_asset_acct), (select count(*) from adempiere.a_asset_group_acct), (select count(a_depreciation_method_id) + count(a_depreciation_conv_id) from adempiere.a_asset_group_acct);
+select 'columns per reference', rt.ad_reference_id, count(*) from adempiere.ad_ref_table rt join adempiere.ad_table tt on tt.ad_table_id=rt.ad_table_id join adempiere.ad_column c on c.ad_reference_value_id=rt.ad_reference_id where lower(tt.tablename) in ('a_depreciation','a_depreciation_method','a_depreciation_convention') group by 2 order by 2;
+select 'text values', conventiontype, a_depreciation_calc_type, count(*) from adempiere.a_asset_group_acct group by 2, 3;
 EOF
 # expected: rows|11|3|6, common IDs|3|6, FK references|18|53264|4, |18|53267|4, |18|53362|4 (12 columns in all),
-# accounting rows|0|7|0
+# accounting rows|0|7|0, columns per reference|53264|7, |53266|1, |53267|7, |53362|6 (21 columns: the 12 FK and 9 text columns),
+# text values|50000|50000|7 (14 values to renumber)
 sed -n 155p target/base/src/org/compiere/util/CacheMgt.java   # expected: cc.getName().startsWith(tableName)
 ```
 

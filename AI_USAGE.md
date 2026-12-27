@@ -428,4 +428,6 @@ Prompt (original, in French):
 
 - S03 first missed `Doc_AssetSplit.java:149`, found by the raw `grep` of S05; the line was added and every later scenario includes a raw `grep`;
 - S02 first said that the 3 views would fail after the rename; a test showed that PostgreSQL updates them, and the sentence now says that only their source files are out of date;
-- the plan said that the merge of S06 would be "more costly in the code"; the scenario showed that 2 of the 3 classes are used nowhere, and the remark of `ROADMAP_WHATIF.md` was corrected.
+- the plan said that the merge of S06 would be "more costly in the code"; the scenario showed that 2 of the 3 classes are used nowhere, and the remark of `ROADMAP_WHATIF.md` was corrected;
+- the first query of S06 in `REPRODUCE.md` also counted 2 FK to another table; the run of the section by Louca showed it, and the filter was corrected;
+- S06 first missed 9 text columns that point to the catalogues without a declared FK (step 1.4, group 5b), and their 14 values in the seed database; S01 did not count the 7 lines of `MAssetGroup.java` itself. Both were raised by a review of the step by another model, then checked by Louca with a query on the dictionary and by the model in the code, before the scenarios, the README and `REPRODUCE.md` were corrected.

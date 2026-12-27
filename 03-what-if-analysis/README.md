@@ -60,12 +60,12 @@ Paths and line numbers refer to ADempiere `4ae098f`.
 
 | # | Scenario | Level | Class | Files | Lines to change | Not seen by the compiler | Difficulty |
 |---|---|---|---|---|---|---|---|
-| [S01](S01_rename_table_asset_group.md) | Rename the table `A_ASSET_GROUP` | logical | S= | 12 Java files (2 tests) | 41: 6 strings, 2 in `MAssetGroup`, 33 uses of the class | 6 SQL strings; the model class found by its name | high |
+| [S01](S01_rename_table_asset_group.md) | Rename the table `A_ASSET_GROUP` | logical | S= | 12 Java files (2 tests) | 48: 6 strings, 9 in `MAssetGroup`, 33 uses of the class | 6 SQL strings; the model class found by its name | high |
 | [S02](S02_rename_column_asset_group.md) | Rename the column `A_ASSET.A_ASSET_GROUP_ID` | logical | S= | 7 Java files, 1 test, 3 views | 22, plus 1 test and 3 views | 2 SQL strings; the source files of 3 views | medium |
 | [S03](S03_drop_inventoryno.md) | Drop the column `A_ASSET.INVENTORYNO` | conceptual | S- | 4 | 14 (of 15 uses) | 0 | low |
 | [S04](S04_add_mandatory_column.md) | Add a `NOT NULL` column to `A_ASSET` | conceptual | S+ | A: 1 (`MAsset`), plus the import and the window; B: 0 | A: 4 constructors; B: 0 | A: the 4 creations and the window (they fail at run time) | A: medium; B: low |
 | [S05](S05_change_type_inventoryno.md) | Change the type of `A_ASSET.INVENTORYNO` to a number | conceptual | S- | 4 | 8 (of 15 uses) | 0 lines; the conversion of the existing data | medium |
-| [S06](S06_merge_depreciation_tables.md) | Merge the 3 depreciation catalogues | logical | S= | 2 classes, never used (to remove) | 0 other line | the renumbering of 9 IDs, the 12 FK columns, 3 references of the dictionary | medium |
+| [S06](S06_merge_depreciation_tables.md) | Merge the 3 depreciation catalogues | logical | S= | 2 classes, never used (to remove) | 0 other line | the renumbering of 9 IDs; 12 FK columns and 9 text columns without a declared FK (14 values); 4 references of the dictionary | medium |
 | S07 | Split `A_ASSET`: the location in a table of its own | | | | | | to do |
 | S08 | Turn `A_ASSET` → `A_ASSET_GROUP` from 1-N into N-N | | | | | | to do |
 | S09 | Drop the table `A_ASSET_TYPE` | | | | | | to do |
@@ -95,6 +95,7 @@ The cost of a scenario comes from what escapes the compiler:
 - **Names used at run time.** ADempiere finds the model class of a table from the table name (`MTable.getClass`, `MTable.java:287-305`): in S01, if `MAssetGroup` is not renamed `MAssetCategory`, the code compiles, but a group loaded through the dictionary is a plain `X_` object and the cast in `FixedAsset.java:134` fails. In S06, a cache is emptied when a table whose name is a prefix of the cache name changes (`CacheMgt.java:155`): it keeps working after a change only if its name still starts with the right table name.
 - **Missing values.** In S04 variant A, a creation that does not set the new mandatory column fails at run time on the `NOT NULL` constraint. `PO` does not check the mandatory columns before the `INSERT`: `isMandatoryOK()` (`PO.java:1868`) is never called.
 - **The data.** In S05, the conversion of existing values; in S06, the renumbering of 9 IDs and of the rows that point to them. The compiler sees neither.
+- **Undeclared FK.** In S06, 9 text columns point to the catalogues through the dictionary, without a declared FK (the non-standard FK of step 1.4, group 5b). Neither the compiler nor the impact script sees them, and no hand-written code reads them. Yet 14 of their values hold an ID that the merge renumbers: without a change, they would designate another row, without any error. They were found only by listing the references of the dictionary.
 
 ### 3. The same query, written two ways
 
@@ -137,6 +138,7 @@ The scenarios bring evidence for the quality assessment:
 | Sources of the schema out of sync | DDLUtils model, `Adempiere.sql`, source files of the views (S02, S03, S05) | schema: weakness |
 | FK without index | `A_ASSET.A_ASSET_GROUP_ID`; `A_ASSET` has only its primary key and `A_ASSET_VALUE` (S11) | schema: weakness |
 | Naming convention `<TABLE>_ID` for the FK | readable and useful for FK inference (step 1.4), but one name is shared by 11 columns and one dictionary element (S02) | schema: merit and cost |
+| Text columns used as FK, without a declared FK | 9 `varchar` columns that the dictionary describes as references to the depreciation catalogues (step 1.4, group 5b; S06); the generated classes even read them as numbers (`int getConventionType()` in `X_A_Asset_Group_Acct`) | schema: weakness |
 | Almost identical tables | the 3 depreciation catalogues have the same structure and IDs that collide (all start at 50000) (S06) | schema: weakness |
 
 ## Findings for step 2
@@ -149,4 +151,4 @@ The scenarios also checked the inventory of step 2.2 and the impact script:
 
 ## Reproduce
 
-The commands of each scenario are given in its section 2. They will be gathered in [`REPRODUCE.md`](../REPRODUCE.md).
+The commands of each scenario are given in its section 2, and gathered with their expected results in [`REPRODUCE.md`](../REPRODUCE.md#32-scenarios), section 3.2.
