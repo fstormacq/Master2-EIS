@@ -615,7 +615,128 @@ uv run tools/column_usage/column_usage.py A_ASSET.A_ASSET_GROUP_ID
 # expected: 23 uses in 8 files, 33 accesses to A_ASSET in 17 files, 2 generated classes, 3 SQL views
 ```
 
-The scenarios have *no command yet*.
+The checks of each scenario are in 3.2.
+
+### 3.2 Scenarios
+
+Each scenario of [`03-what-if-analysis/`](03-what-if-analysis/README.md) is checked with the commands below: the impact script of 3.1, a raw `grep` on the Java code (the script misses some lines, see the [README](03-what-if-analysis/README.md#impact-analysis)), and queries on the seed database (container `ps-check` of 1.3) for the dictionary and the data. They write no file. Section 2 of each scenario explains how the lines found are sorted (to change, unchanged, other table).
+
+| Step | Command | Output | Notes |
+|----|---------|-------------|---------------------------------|
+| Checks of S01 to S06 and S11 | blocks below | none (printed only) | Need `ps-check` (1.3). Standard tools only (`grep -P`, `psql` in the container). |
+
+```bash
+tools/physical_schema/restore_dump.sh > /dev/null   # does nothing if ps-check is already restored
+psql_ad() { docker exec -i ps-check psql -U postgres -d adempiere -At "$@"; }
+```
+
+**S01: rename the table `A_ASSET_GROUP`**
+
+```bash
+uv run tools/column_usage/column_usage.py A_ASSET_GROUP
+# expected: 52 uses in 9 files, 9 accesses in 6 files
+grep -rniP 'a_asset_group(?![_a-z0-9])' target --include=*.java | grep -v "/X_\|/I_"
+# expected: 8 lines: the 6 strings (FixedAsset 362, 385, 401; ImportFixedAsset 127; MIssueProject 133; MProduct 515) and MAssetGroup 22, 30
+grep -rnw "MAssetGroup" target --include=*.java | grep -v "/MAssetGroup.java" | wc -l
+# expected: 33
+psql_ad <<'EOF'
+select c.conrelid::regclass from pg_constraint c where c.contype='f' and c.confrelid='adempiere.a_asset_group'::regclass order by 1;
+select 'table', ad_table_id, entitytype from adempiere.ad_table where lower(tablename)='a_asset_group';
+select 'sequence', ad_sequence_id from adempiere.ad_sequence where lower(name)='a_asset_group';
+select 'entity type', modelpackage from adempiere.ad_entitytype where entitytype='FA';
+EOF
+# expected: 7 tables (a_asset, a_asset_group_acct, c_invoiceline, gl_journalline, i_asset, i_fixedasset, m_product_category),
+# table|542|FA, sequence|669, entity type|org.compiere.asset.model
+```
+
+**S02: rename the column `A_ASSET.A_ASSET_GROUP_ID`**
+
+```bash
+uv run tools/column_usage/column_usage.py A_ASSET.A_ASSET_GROUP_ID
+# expected: 23 uses in 8 files, 2 generated classes, 3 SQL views
+grep -rn "getA_Asset_Group_ID\|setA_Asset_Group_ID\|COLUMNNAME_A_Asset_Group_ID" target --include=*.java | grep -v "/X_\|/I_" | wc -l
+# expected: 63 (all tables together; the A_ASSET lines are sorted in the scenario)
+psql_ad <<'EOF'
+select 'column', c.ad_column_id, c.ad_element_id from adempiere.ad_column c join adempiere.ad_table t using (ad_table_id) where lower(t.tablename)='a_asset' and lower(c.columnname)='a_asset_group_id';
+select 'columns of the element', count(*) from adempiere.ad_column where ad_element_id=1929;
+select 'views', count(*) from pg_views where definition ilike '%a_asset_group_id%';
+EOF
+# expected: column|8051|1929, columns of the element|11, views|3
+grep -rli "a_asset_group_id" target --include=*.sql --include=*.xml --include=*.jrxml --include=*.properties --include=*.zul --include=*.jsp | grep -v "/migration/\|/views/" | wc -l
+# expected: 18 files (creation scripts, DDLUtils model, dictionary exports, other tables)
+```
+
+**S03 and S05: drop `A_ASSET.INVENTORYNO`, or change its type**
+
+```bash
+uv run tools/column_usage/column_usage.py A_ASSET.INVENTORYNO
+# expected: 15 uses in 4 files
+grep -rn "getInventoryNo\|setInventoryNo" target --include=*.java | grep -v "/X_\|/I_"
+# expected: 18 lines: the 14 of the scenario (with Doc_AssetSplit 149, missed by the script),
+# and 4 on the import table (MAsset 212, MIFixedAsset 124, 136, 321)
+psql_ad <<'EOF'
+select 'assets', count(*), count(inventoryno) from adempiere.a_asset;
+select 'column', c.ad_column_id, c.ad_reference_id, c.fieldlength from adempiere.ad_column c join adempiere.ad_table t using (ad_table_id) where lower(t.tablename)='a_asset' and lower(c.columnname)='inventoryno';
+select 'tables', string_agg(table_name || ' ' || data_type || '(' || character_maximum_length || ')', ', ' order by table_name) from information_schema.columns where table_schema='adempiere' and column_name='inventoryno';
+select 'dictionary SQL', (select count(*) from adempiere.ad_val_rule where code ilike '%inventoryno%') + (select count(*) from adempiere.ad_ref_table where whereclause ilike '%inventoryno%' or orderbyclause ilike '%inventoryno%') + (select count(*) from adempiere.ad_tab where whereclause ilike '%inventoryno%' or orderbyclause ilike '%inventoryno%') + (select count(*) from adempiere.ad_column where columnsql ilike '%inventoryno%');
+select 'functions and views', (select count(*) from pg_proc where prosrc ilike '%inventoryno%') + (select count(*) from pg_views where definition ilike '%inventoryno%');
+EOF
+# expected: assets|0|0, column|59258|10|30, tables|a_asset character varying(30), i_fixedasset character varying(30),
+# dictionary SQL|0, functions and views|0
+grep -rli "inventoryno" target --include=*.sql --include=*.xml --include=*.jrxml --include=*.properties | grep -v "/migration/" | wc -l
+# expected: 0
+```
+
+**S04: add a `NOT NULL` column to `A_ASSET`**
+
+```bash
+uv run tools/column_usage/column_usage.py A_ASSET
+# expected: 386 uses in 27 files, 33 accesses to A_ASSET in 17 files
+grep -rnP "new MAsset\s*\(" target --include=*.java
+# expected: 10 lines: 5 creations (MAssetAddition 226, 237, 244; FixedAsset 223; MAssetSplit 556, with ID 0)
+# and 5 loads of an existing asset by its ID
+grep -rn "isMandatoryOK" target --include=*.java
+# expected: PO.java 1868 (definition) and 1885 (closing comment): never called
+psql_ad <<'EOF'
+select c.column_name, coalesce(c.column_default,'-'), coalesce(d.defaultvalue,'-')
+from information_schema.columns c
+left join (select lower(col.columnname) cn, col.defaultvalue from adempiere.ad_column col join adempiere.ad_table t using (ad_table_id) where lower(t.tablename)='a_asset') d on d.cn=c.column_name
+where c.table_schema='adempiere' and c.table_name='a_asset' and c.is_nullable='NO' order by 1;
+EOF
+# expected: 21 rows (column | database default | dictionary default); how they are read
+# (8 with a dictionary default, 6 with only a database default, technical columns, 4 set by the code) is in the scenario
+```
+
+**S06: merge the 3 depreciation catalogues**
+
+```bash
+for t in A_DEPRECIATION A_DEPRECIATION_METHOD A_DEPRECIATION_CONVENTION; do uv run tools/column_usage/column_usage.py $t; done
+# expected: uses 10 in 2 files, 3 in 1 file, 1 in 1 file; accesses 3 in 2 files, 2 in 1 file, 1 in 1 file
+grep -rn "MDepreciationMethod\|MDepreciationConvention" target --include=*.java | grep -v "/MDepreciationMethod.java\|/MDepreciationConvention.java\|/X_\|/I_" | wc -l
+# expected: 0 (the 2 classes are used nowhere)
+psql_ad <<'EOF'
+select 'rows', (select count(*) from adempiere.a_depreciation), (select count(*) from adempiere.a_depreciation_method), (select count(*) from adempiere.a_depreciation_convention);
+select 'common IDs', (select count(*) from adempiere.a_depreciation d join adempiere.a_depreciation_method m on m.a_depreciation_method_id=d.a_depreciation_id), (select count(*) from adempiere.a_depreciation d join adempiere.a_depreciation_convention c on c.a_depreciation_convention_id=d.a_depreciation_id);
+select 'FK references', c.ad_reference_id, c.ad_reference_value_id, count(*) from adempiere.ad_column c join adempiere.ad_table t using (ad_table_id) where lower(t.tablename) in ('a_asset_acct','a_asset_group_acct') and lower(c.columnname) ~ '^a_depreciation(_f|_method|_method_f|_conv|_conv_f)?_id$' group by 2, 3 order by 3;
+select 'accounting rows', (select count(*) from adempiere.a_asset_acct), (select count(*) from adempiere.a_asset_group_acct), (select count(a_depreciation_method_id) + count(a_depreciation_conv_id) from adempiere.a_asset_group_acct);
+EOF
+# expected: rows|11|3|6, common IDs|3|6, FK references|18|53264|4, |18|53267|4, |18|53362|4 (12 columns in all),
+# accounting rows|0|7|0
+sed -n 155p target/base/src/org/compiere/util/CacheMgt.java   # expected: cc.getName().startsWith(tableName)
+```
+
+**S11 (optional): add an index on `A_ASSET.A_ASSET_GROUP_ID`**
+
+The uses are those of S02.
+
+```bash
+psql_ad <<'EOF'
+select 'indexes of a_asset', string_agg(indexname, ', ' order by indexname) from pg_indexes where schemaname='adempiere' and tablename='a_asset';
+select 'indexes on a_asset_group_id', string_agg(tablename || '.' || indexname, ', ') from pg_indexes where schemaname='adempiere' and indexdef ilike '%a_asset_group_id%';
+select 'index tables in the dictionary', count(*) from information_schema.tables where table_schema='adempiere' and table_name in ('ad_tableindex','ad_indexcolumn');
+EOF
+# expected: a_asset_pkey, a_asset_value; only the primary key of a_asset_group; 0
+```
 
 ## 4. Quality assessment
 
@@ -837,7 +958,8 @@ uv run tools/statistics/access_stats.py
 uv run tools/column_usage/column_usage.py
 uv run tools/column_usage/usage_figures.py
 
-# 3, 4: no command yet
+# 3. What-if analysis: the checks of section 3 print only, they write no file
+# 4: no command yet
 
 # Expected: only files whose content legitimately changes on every run
 # (SQLInspect timings and entry order, see 2.1)

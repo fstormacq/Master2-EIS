@@ -408,3 +408,24 @@ Prompt (original, in French):
 | Output | [`03-what-if-analysis/ROADMAP_WHATIF.md`](03-what-if-analysis/ROADMAP_WHATIF.md) (choice of the 10 scenarios, plus 2 optional ones, and their measured impact) and [`03-what-if-analysis/TEMPLATE.md`](03-what-if-analysis/TEMPLATE.md). The scenarios follow the list of `ROADMAP.md`, except S06: the tables `A_ASSET_INFO_*` are not in the LSS (0 of their 98 columns), so S06 merges the 3 depreciation tables instead, and the merge of the `A_ASSET_INFO_*` becomes the optional S12. |
 | Check (by the model) | Every element checked in `used_columns.csv` and `used_tables.csv` (step 2.5): all in the LSS, except the optional S12. Impact figures given by `column_usage.py` on ADempiere `4ae098f`. Roles of the 3 tables of S06 read in the headers of `MDepreciation`, `MDepreciationMethod` and `MDepreciationConvention`. No index on `A_ASSET.A_ASSET_GROUP_ID` in `indexes.csv` (S11). `MProduct.java:515` checked to be missing from `accesses_other.csv` (S01). |
 | Check (by the group) | Scenarios reviewed and validated by the group. |
+
+## 3.2 and 3.3 What-if analysis: scenarios and summary
+
+### Scenarios S01 to S06 and S11, `03-what-if-analysis/README.md` and section 3.2 of `REPRODUCE.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude) |
+| Date | 21.12.2026 to 27.12.2026 |
+| Output | The 7 scenario files of [`03-what-if-analysis/`](03-what-if-analysis/) (`S01_…` to `S06_…`, `S11_…`), drafted by the model from the outputs of `column_usage.py`, `grep` and queries on the seed database; the [`README.md`](03-what-if-analysis/README.md) of that folder (method, summary table, findings for steps 2 and 4); section 3.2 of `REPRODUCE.md` and `REPRODUCE.qmd`; this entry |
+| Check (by the model) | Each line number quoted in a scenario read in the ADempiere sources (`4ae098f`). Each "not seen by the compiler: 0" backed by searches with no match: SQL strings and `get_Value` in the Java code, source files of the views, SQL of the dictionary (`AD_Val_Rule`, `AD_Ref_Table`, `AD_Tab`, `AD_Column.ColumnSQL`), database functions and files that are not Java. Raw `grep` next to the script in every scenario, which found a line missed by the script (`Doc_AssetSplit.java:149`, a lambda parameter without a type). Claim on the views of S02 tested on a local PostgreSQL (a `RENAME COLUMN` updates the views of the database, not their source files) |
+| Check (by Louca) | Every command run by Louca on his machine, and every figure taken from his outputs: the model only read a copy of the public repository and of the ADempiere sources, with no write access and no access to the database. Each scenario and the README read and questioned before being kept. Several questions changed the result: the empty seed database (17 of 22 tables) led to the rule "the data impact is reasoned from the code" in S03 to S05 and S11; "how can you know that nothing is missed?" led to the searches of the dictionary SQL, the database functions and the non-Java files; the comparison of the 7 files added the bullet *Other sources of the schema* to S03, S04 and S05 |
+| Check (by the group) | review of the scenarios and of the README |
+
+**Why we used an AI for this step.** Each scenario needs the same long search: the output of the impact script, a raw search to find what it misses, the reading of every line found, the dictionary and the other sources of the schema. The model proposed the commands for each scenario, We ran them and sent the outputs back, and the model drafted the file from these outputs. The plan of the scenarios had been made in step 3.1 (entry above).
+
+**Review.** The model corrected its own work several times during the review:
+
+- S03 first missed `Doc_AssetSplit.java:149`, found by the raw `grep` of S05; the line was added and every later scenario includes a raw `grep`;
+- S02 first said that the 3 views would fail after the rename; a test showed that PostgreSQL updates them, and the sentence now says that only their source files are out of date;
+- the plan said that the merge of S06 would be "more costly in the code"; the scenario showed that 2 of the 3 classes are used nowhere, and the remark of `ROADMAP_WHATIF.md` was corrected.

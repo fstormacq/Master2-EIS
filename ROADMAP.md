@@ -308,17 +308,17 @@ Démarche (environ 1 jour) :
 
 ### 3.2 Scénarios (au moins 10, variés)
 
-- [ ] S01 : renommer une table
-- [ ] S02 : renommer une colonne très utilisée (par exemple `A_ASSET.A_ASSET_GROUP_ID`)
-- [ ] S03 : supprimer une colonne
-- [ ] S04 : ajouter une colonne `NOT NULL`
-- [ ] S05 : changer le type d'une colonne (précision numérique, longueur de `varchar`)
-- [ ] S06 : fusionner `A_DEPRECIATION`, `A_DEPRECIATION_METHOD` et `A_DEPRECIATION_CONVENTION`
+- [x] S01 : renommer une table
+- [x] S02 : renommer une colonne très utilisée (par exemple `A_ASSET.A_ASSET_GROUP_ID`)
+- [x] S03 : supprimer une colonne
+- [x] S04 : ajouter une colonne `NOT NULL`
+- [x] S05 : changer le type d'une colonne (précision numérique, longueur de `varchar`)
+- [x] S06 : fusionner `A_DEPRECIATION`, `A_DEPRECIATION_METHOD` et `A_DEPRECIATION_CONVENTION`
 - [ ] S07 : découper une table (par exemple séparer la localisation de `A_ASSET`)
 - [ ] S08 : transformer une relation 1-N en N-N (table de liaison)
 - [ ] S09 : supprimer une table (par exemple `A_ASSET_TYPE`)
 - [ ] S10 : déclarer une FK implicite, ou rendre une colonne obligatoire
-- [ ] (optionnel) S11 : ajouter un index sur `A_ASSET.A_ASSET_GROUP_ID` (physique)
+- [x] (optionnel) S11 : ajouter un index sur `A_ASSET.A_ASSET_GROUP_ID` (physique)
 - [ ] (optionnel) S12 : fusionner les `A_ASSET_INFO_*` dans `A_ASSET` (hors PSS)
 
 ### 3.3 Contenu de chaque scénario

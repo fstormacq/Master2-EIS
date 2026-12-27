@@ -17,9 +17,10 @@ uv run tools/column_usage/column_usage.py A_ASSET.A_ASSET_GROUP_ID   # une colon
 
 Il liste les usages dans le code Java écrit à la main, les accès de l'inventaire de la 2.2, les classes générées à régénérer et les vues SQL.
 
-Deux limites :
+Trois limites :
 - sur une table, il ne liste pas les colonnes FK des autres tables qui pointent vers elle : on le lance aussi sur ces colonnes ([`foreign_keys.csv`](../01-schema-reconstruction/physical-schema/foreign_keys.csv), [`implicit_fks.csv`](../01-schema-reconstruction/foreign-key-inference/implicit_fks.csv)) ;
-- il ne connaît que les 22 tables : une colonne d'une autre table se cherche avec `grep`.
+- il ne connaît que les 22 tables : une colonne d'une autre table se cherche avec `grep` ;
+- il rattache un appel à une table d'après le type déclaré de la variable : un paramètre de lambda sans type lui échappe (`Doc_AssetSplit.java:149`, trouvé en S03). Chaque scénario est donc aussi contrôlé par une recherche brute (`grep`) des accesseurs et du nom.
 
 ## Choix des scénarios
 
@@ -31,7 +32,7 @@ Chiffres obtenus avec `column_usage.py` sur ADempiere `4ae098f` (usages = lignes
 
 | # | Scénario | Éléments | Impact mesuré |
 |---|---|---|---|
-| S01 | Renommer la table `A_ASSET_GROUP` | `A_ASSET_GROUP` ; FK vers elle : `A_ASSET.A_ASSET_GROUP_ID`, `A_ASSET_GROUP_ACCT.A_ASSET_GROUP_ID`, `M_PRODUCT_CATEGORY.A_ASSET_GROUP_ID` | 52 usages dans 9 fichiers ; 9 accès dans 6 fichiers |
+| S01 | Renommer la table `A_ASSET_GROUP` | `A_ASSET_GROUP` ; 7 FK vers elle : `A_ASSET`, `A_ASSET_GROUP_ACCT`, et 5 tables hors des 22 (`C_INVOICELINE`, `GL_JOURNALLINE`, `I_ASSET`, `I_FIXEDASSET`, `M_PRODUCT_CATEGORY`) | 52 usages dans 9 fichiers ; 9 accès dans 6 fichiers |
 | S02 | Renommer la colonne `A_ASSET.A_ASSET_GROUP_ID` | `A_ASSET.A_ASSET_GROUP_ID` | 23 usages dans 8 fichiers ; 3 vues SQL |
 | S03 | Supprimer la colonne `A_ASSET.INVENTORYNO` | `A_ASSET.INVENTORYNO` | 15 usages dans 4 fichiers |
 | S04 | Ajouter une colonne `NOT NULL` à `A_ASSET` | `A_ASSET` | les créations d'actifs, parmi 33 accès dans 17 fichiers |
@@ -53,9 +54,10 @@ Chaque scénario suit le gabarit [`TEMPLATE.md`](TEMPLATE.md) et est écrit dans
 - [x] Gabarit commun (`TEMPLATE.md`)
 
 ### 3.2 Scénarios
-- [ ] S01 à S06
+- [x] S01 à S06
 - [ ] S07 à S10
-- [ ] *(facultatif)* S11 (physique) et S12 (hors PSS)
+- [x] *(facultatif)* S11 (physique)
+- [ ] *(facultatif)* S12 (hors PSS)
 
 ### 3.3 Synthèse
 - [ ] Tableau récapitulatif dans `README.md` : scénario, niveau, classe, fichiers et lignes touchés, part non vue par le compilateur, difficulté
@@ -68,5 +70,5 @@ Chaque scénario suit le gabarit [`TEMPLATE.md`](TEMPLATE.md) et est écrit dans
 
 ## Remarques
 
-- S06 : les 3 tables ont la même structure (un code de type, un nom, une description, un texte), mais chacune a sa propre classe métier : `MDepreciation` (moteur de calcul, par exemple linéaire), `MDepreciationMethod` (méthode d'ajustement) et `MDepreciationConvention` (convention de la première année). La fusion est simple dans le schéma, plus coûteuse dans le code : c'est ce que le scénario doit montrer.
+- S06 : les 3 tables ont la même structure (un code de type, un nom, une description, un texte). Leurs classes `MDepreciationMethod` et `MDepreciationConvention` ne sont utilisées nulle part dans le code : la fusion coûte peu en code, mais oblige à renuméroter les identifiants (les 3 tables commencent toutes à 50000) et à modifier les références du dictionnaire.
 - S01 : `MProduct.java:515` ouvre `A_Asset_Group` avec `MTable.get(getCtx(), "A_Asset_Group")`. Cette ligne n'est pas dans l'inventaire de la 2.2 (`accesses_other.csv`), donc pas dans les accès que donne `column_usage.py` : elle est à ajouter à la main dans S01.
