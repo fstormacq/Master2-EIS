@@ -22,7 +22,7 @@ ALTER TABLE A_DEPRECIATION ADD COLUMN PROCESSING CHAR(1);
 -- then: copy the rows of the 2 tables with new IDs, point the 12 FK to A_DEPRECIATION, drop the 2 tables
 ```
 
-Data: unlike the other tables of the scenarios, these catalogues are filled in the seed database: 11 calculations (`SL`, `DB200`, `SYD`…), 3 methods (`MDI`, `LDI`, `YDI`) and 6 conventions (`FMCON`, `HYCON`…). All the IDs collide: the 3 tables number their rows from 50000, so 3 methods and 6 conventions have the same ID as a calculation. The rows of the methods and of the conventions must get new IDs, and every row of `A_ASSET_ACCT` and `A_ASSET_GROUP_ACCT` that points to them must be updated with the new ID. The type codes, on the other hand, do not collide, so `DEPRECIATIONTYPE` can hold the codes of the 3 kinds.
+Data: unlike the other tables of the scenarios, these catalogues are filled in the seed database: 11 calculations (`SL`, `DB200`, `SYD`…), 3 methods (`MDI`, `LDI`, `YDI`) and 6 conventions (`FMCON`, `HYCON`…). All the IDs collide: the 3 tables number their rows from 50000, so 3 methods and 6 conventions have the same ID as a calculation. The rows of the methods and of the conventions must get new IDs, and every row of `A_ASSET_ACCT` and `A_ASSET_GROUP_ACCT` that points to them must be updated with the new ID. In the seed database, no accounting row points to them yet: `A_ASSET_ACCT` is empty, and the 7 rows of `A_ASSET_GROUP_ACCT` leave `A_DEPRECIATION_METHOD_ID` and `A_DEPRECIATION_CONV_ID` empty; in a real installation, these rows must be updated too. The type codes, on the other hand, do not collide, so `DEPRECIATIONTYPE` can hold the codes of the 3 kinds.
 
 ## 2. Impacted code
 
