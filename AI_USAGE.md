@@ -372,3 +372,11 @@ Prompt (original, in French):
 > - Écris le script, lance-le, puis montre-moi les 4 PNG avant d'écrire le README. J'attends ma validation sur le rendu.
 > - Vérifie chaque figure toi-même avant de me la montrer : labels qui se chevauchent, texte coupé, chiffres des titres cohérents avec les tableaux.
 > - Ensuite seulement : README, REPRODUCE.md, AI_USAGE.md. Ne touche à aucun fichier hors de tools/statistics/, 02-access-analysis/statistics/, REPRODUCE.md, AI_USAGE.md, pyproject.toml et uv.lock. Pas de commit sans mon accord.
+
+### For LS
+
+The script `tools/logical_schema/make_ls_ddl.sh` has been made by AI. It builds ls_dbmain_import.sql from the PS and the FK of the `implicit_fks.csv`. We checked its output with the counts it prints, with the import into DB-Main, and by counting the tables, columns and keys in the saved DB-Main project file (Adempiere.lun).
+
+### For CS
+
+The LLM suggested where to look in the ADempiere code to check whether the FK of the A_ASSET_INFO_* and _ACCT tables are one-to-one (ddlutils model files, generated classes, MAssetAcct) because we asked ourselves if `A_ASSET_ID` was unique and the commands to count the relationship types and roles in the .lun file. The cardinalities of the 40 FK were derived by hand, the transformation was done in DB-Main and we ran the searches and counts ourselves; the README states only what they showed.
