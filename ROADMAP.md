@@ -345,8 +345,8 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 
 ### 4.1 Schéma de la base
 
-- [ ] Mérites : conventions de nommage, PK systématiques, FK en grande partie déclarées…
-- [ ] Inconvénients, pistes à vérifier :
+- [x] Mérites : conventions de nommage, PK systématiques, FK en grande partie déclarées…
+- [x] Inconvénients, pistes à vérifier :
   - FK manquantes ;
   - colonnes techniques dupliquées dans toutes les tables ;
   - redondances (par exemple entre `A_ASSET_ACCT` et `A_ASSET_GROUP_ACCT`) ;

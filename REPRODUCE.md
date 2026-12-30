@@ -743,6 +743,55 @@ EOF
 
 ## 4. Quality assessment
 
+### 4.1 Schema quality
+ 
+| Step | Command | Output | Notes |
+|----|---------|-------------|---------------------------------|
+| Figures of [`schema_quality.md`](04-quality-assessment/schema_quality.md) not already given by steps 1 to 3 | block below | none (printed only) | Reads the CSV files of 1.3 and `used_columns.csv` (2.5). Python standard library only. The other figures of the file come from the READMEs of steps 1 to 3 and from the scenarios, with their own commands above. |
+ 
+```bash
+python3 - <<'EOF'
+import csv
+P = '01-schema-reconstruction/physical-schema/'
+cols = list(csv.DictReader(open(P + 'columns.csv')))
+fks = list(csv.DictReader(open(P + 'foreign_keys.csv')))
+idx = list(csv.DictReader(open(P + 'indexes.csv')))
+chk = {(r['table_name'], r['column_names']) for r in csv.DictReader(open(P + 'check_constraints.csv'))}
+use = {(r['table'], r['column']): r['status'] for r in csv.DictReader(open('02-access-analysis/logical-subschema/used_columns.csv'))}
+tables = {c['table_name'] for c in cols}
+per_col = {}
+for c in cols:
+    per_col.setdefault(c['column_name'], set()).add(c['table_name'])
+tech = {n for n, t in per_col.items() if len(t) == len(tables)}
+print('M4 columns in all 22 tables:', len(tech), '| cells:', sum(c['column_name'] in tech for c in cols))
+flags = [c for c in cols if c['data_type'] == 'character' and c['character_maximum_length'] == '1']
+print('M6/W6 char(1) flags:', len(flags), '| without CHECK:', sum((c['table_name'], c['column_name']) not in chk for c in flags))
+print('W6 numeric without precision:', sum(c['data_type'] == 'numeric' and not c['numeric_precision'] for c in cols))
+print('W1 tables without a declared FK:', sorted(tables - {f['table_name'] for f in fks}))
+first = {(r['table_name'], r['column_name']) for r in idx if r['position'] == '1'}
+print('W9 FK columns with an index:', sum((f['table_name'], f['column_name']) in first for f in fks), 'of', len(fks))
+cols_of = lambda t: {c['column_name'] for c in cols if c['table_name'] == t} - tech
+a, g, ch, asset = cols_of('A_ASSET_ACCT'), cols_of('A_ASSET_GROUP_ACCT'), cols_of('A_ASSET_CHANGE'), cols_of('A_ASSET')
+shared = ch & (a | asset)
+print('W5 A_ASSET_ACCT', len(a), '| A_ASSET_GROUP_ACCT', len(g), '| common', len(a & g))
+print('W5 A_ASSET_CHANGE', len(ch), '| also in A_ASSET or A_ASSET_ACCT', len(shared), '| of them unused', sum(use[('A_ASSET_CHANGE', c)] == 'unused' for c in shared))
+print('W10', sorted((c['table_name'], c['column_name']) for c in cols if 'ENENCE' in c['column_name'] or 'POSESSION' in c['column_name']))
+EOF
+# expected:
+# M4 columns in all 22 tables: 8 | cells: 176
+# M6/W6 char(1) flags: 82 | without CHECK: 25
+# W6 numeric without precision: 81
+# W1 tables without a declared FK: the 8 tables A_ASSET_CLASS, A_ASSET_INFO_INS, A_ASSET_INFO_OTH, A_ASSET_INFO_TAX,
+#    A_ASSET_TYPE, A_DEPRECIATION, A_DEPRECIATION_CONVENTION, A_DEPRECIATION_METHOD
+# W9 FK columns with an index: 0 of 96
+# W5 A_ASSET_ACCT 42 | A_ASSET_GROUP_ACCT 41 | common 31
+# W5 A_ASSET_CHANGE 71 | also in A_ASSET or A_ASSET_ACCT 54 | of them unused 42
+# W10 the 6 columns ISINPOSESSION (A_ASSET, A_ASSET_CHANGE, A_ASSET_TYPE), LASTMAINTENENCEDATE,
+#    NEXTMAINTENENCEDATE, NEXTMAINTENENCEUNIT (A_ASSET)
+```
+ 
+### 4.2 Access code
+ 
 *No command yet.*
 
 ## Bonus A. Version evolution
@@ -962,7 +1011,8 @@ uv run tools/column_usage/column_usage.py
 uv run tools/column_usage/usage_figures.py
 
 # 3. What-if analysis: the checks of section 3 print only, they write no file
-# 4: no command yet
+# 4.1 Schema quality: the check of section 4.1 prints only, it writes no file
+# 4.2: no command yet
 
 # Expected: only files whose content legitimately changes on every run
 # (SQLInspect timings and entry order, see 2.1)

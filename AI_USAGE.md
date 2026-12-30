@@ -431,3 +431,18 @@ Prompt (original, in French):
 - the plan said that the merge of S06 would be "more costly in the code"; the scenario showed that 2 of the 3 classes are used nowhere, and the remark of `ROADMAP_WHATIF.md` was corrected;
 - the first query of S06 in `REPRODUCE.md` also counted 2 FK to another table; the run of the section by Louca showed it, and the filter was corrected;
 - S06 first missed 9 text columns that point to the catalogues without a declared FK (step 1.4, group 5b), and their 14 values in the seed database; S01 did not count the 7 lines of `MAssetGroup.java` itself. Both were raised by a review of the step by another model, then checked by Louca with a query on the dictionary and by the model in the code, before the scenarios, the README and `REPRODUCE.md` were corrected.
+
+## 4.1 Schema quality
+ 
+### `04-quality-assessment/schema_quality.md` and section 4.1 of `REPRODUCE.md`
+ 
+| | |
+|---|---|
+| Model | Claude Opus 5.5 (Claude) |
+| Date | 30.12.2026 |
+| Output | [`04-quality-assessment/schema_quality.md`](04-quality-assessment/schema_quality.md) (6 merits, 10 weaknesses, a recommendation for each weakness), drafted by the model from the READMEs and CSV files of steps 1 to 3; section 4.1 of `REPRODUCE.md` and `REPRODUCE.qmd`; the `README.md` of `04-quality-assessment/`; this entry |
+| Check (by the model) | Each figure taken from a README checked in that README; the figures not given by steps 1 to 3 (technical columns, flags without `CHECK`, FK without index, columns shared by `A_ASSET_ACCT`, `A_ASSET_GROUP_ACCT` and `A_ASSET_CHANGE`, misspelled names) computed from the CSV files of step 1.3 and step 2.5; uses of `A_ACCOUNT_NUMBER_ACCT` and `A_TIP_FINANTARE` checked in the code |
+| Check (by Louca) | The block of section 4.1 of `REPRODUCE.md` run on his machine, with the expected output; 4 pieces of evidence checked at random in the CSV files and the code (primary key of `A_ASSET_INFO_OTH`, 108 implicit FK, status of the columns of the LSS, `int getConventionType()`); the file read and discussed before being kept |
+| Check (by the group) | review of the file |
+ 
+**Why we used an AI for this step.** The material of step 4.1 already existed in the results of steps 1 to 3; the work was to gather it, to count the few figures that were missing, and to write each finding with its evidence and a recommendation. The model did the gathering and the first draft; the findings, the evidence and the recommendations were then read and checked by the group.
