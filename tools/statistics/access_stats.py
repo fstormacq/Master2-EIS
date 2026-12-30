@@ -9,7 +9,7 @@ Usage (from the repository root):
     uv run tools/statistics/access_stats.py
 
 Inputs (read only):
-    02-access-analysis/other-accesses/accesses_other.csv          138 accesses
+    02-access-analysis/other-accesses/accesses_other.csv          134 accesses
     02-access-analysis/sqlinspect-results/accesses_sqlinspect.csv 641 hotspots
     database-scope/studied-tables.txt                             22 tables
 Outputs (02-access-analysis/statistics/):
@@ -53,7 +53,7 @@ OUT = ROOT / "02-access-analysis/statistics"
 FIG, TAB = OUT / "figures", OUT / "tables"
 
 # Expected sizes of the inputs: the script stops if the data changed.
-EXPECTED = {"accesses_other.csv": 138, "accesses_sqlinspect.csv": 641,
+EXPECTED = {"accesses_other.csv": 134, "accesses_sqlinspect.csv": 641,
             "studied-tables.txt": 22}
 
 MECHANISMS = ["PO", "QUERY_API", "SQL", "JDBC_HELPER"]

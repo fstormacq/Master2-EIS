@@ -219,7 +219,7 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 ADempiere passe majoritairement par des mécanismes que SQLInspect ne voit pas ou voit mal. Ordre de grandeur mesuré par `grep` dans `target/` (02.12.2026) : environ 23 appels `new Query` sur une table `A_*`, 49 constructeurs `new MAsset…`/`MDepreciation…`/`X_A_…`, 26 littéraux SQL `FROM/UPDATE/INTO/JOIN A_…` dans 14 fichiers, 17 lignes de `Views.sql`. Soit **une centaine d'accès**, sans compter les getters et setters.
 
-> **Avancement (08.12.2026)** : terminée (PR #3). **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`), **138 accès** après relecture dans [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv), précision de 20/20 sur l'échantillon. Il ne reste que des points facultatifs.
+> **Avancement (08.12.2026)** : terminée (PR #3). **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`), **134 accès** après relecture et correction du 30.12.2026 dans [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv), précision de 20/20 sur l'échantillon. Il ne reste que des points facultatifs.
 
 Mécanismes à couvrir :
 
@@ -255,13 +255,13 @@ Démarche (environ 1 jour) :
 
 - [x] Créer **deux fichiers séparés** (`tools/sqlinspect/make_inventory.py` pour le premier), comme exigé par l'énoncé :
   - `accesses_sqlinspect.csv` (`sqlinspect-results/`, 641 requêtes, 0 dans le périmètre)
-  - `accesses_other.csv` (`other-accesses/`, 138 accès)
+  - `accesses_other.csv` (`other-accesses/`, 134 accès)
 - [ ] *(facultatif)* Dédupliquer les accès communs aux deux sources. Les fichiers sont séparés par source, et SQLInspect ne trouve aucun accès aux 22 tables : en pratique, rien à dédupliquer
 - [x] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (décision : toutes, avec une colonne `in_scope`, sinon le fichier serait vide)
 
 ### 2.4 Statistiques commentées
 
-> **Avancement (17.12.2026)** : statistiques faites par Florian, voir le [README](02-access-analysis/statistics/README.md) et [`REPRODUCE.md`](REPRODUCE.md#24-statistics) (`tools/statistics/access_stats.py`). 138 accès dans 36 fichiers, dont 63 % par l'ORM (`PO`) et 95 % dans `org.adempiere.asset` ; `A_ASSET` en reçoit 24 %, les 5 tables `A_ASSET_INFO_*` aucun. Restent deux points partiels : les colonnes et les vues.
+> **Avancement (17.12.2026)** : statistiques faites par Florian, voir le [README](02-access-analysis/statistics/README.md) et [`REPRODUCE.md`](REPRODUCE.md#24-statistics) (`tools/statistics/access_stats.py`). 134 accès dans 35 fichiers, dont 64 % par l'ORM (`PO`) et 95 % dans `org.adempiere.asset` ; `A_ASSET` en reçoit 24 %, les 5 tables `A_ASSET_INFO_*` aucun. Restent deux points partiels : les colonnes et les vues.
 
 - [x] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…) : figure F1 (61 `SELECT`, 66 `SAVE`, 8 `UPDATE`, 3 `DELETE`)
 - [x] Répartition par mécanisme (SQL brut vs ORM vs API Query) : figure F1
