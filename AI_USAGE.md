@@ -390,7 +390,7 @@ Prompt (original, in French):
 | Model | Claude Opus 5.5 (Claude Code) |
 | Date | 17.12.2026 |
 | Output | The script, also used for the impact analysis of step 3.1; the three CSV files and the README of `02-access-analysis/logical-subschema/`; sections 2.5 and 3.1 of `REPRODUCE.md`; this entry |
-| Check | Plan validated before the code was written. Full review of the script and check of the 20 rows of `sample.csv` by Florian: to be done. Checks run by the model: two runs give identical files; the full Quarto render gives the expected figures; 24 uses drawn at random and all the ambiguous ones read; the lines that name an unused column without a detected use listed and read, which added four patterns (SQL built with `append`, aliases, generic objects, `PO.copyValues`) and the two columns of `CHECKED_BY_HAND` |
+| Check | Plan validated before the code was written. Check of the 20 rows of `sample.csv` by Florian: done (18/20 correct), check of the script. Checks run by the model: two runs give identical files; the full Quarto render gives the expected figures; 24 uses drawn at random and all the ambiguous ones read; the lines that name an unused column without a detected use listed and read, which added four patterns (SQL built with `append`, aliases, generic objects, `PO.copyValues`) and the two columns of `CHECKED_BY_HAND` |
 
 **Why we used an AI for this step.** This step fell during the study period before the exams (*blocus*), when we had little time for the project. The analysis is also large: 704 columns in 22 tables, to search in about 3,460 Java files. Names such as `getName()` exist in most classes, so the class of the object has to be found for each call. The script was first planned as about a day of work by hand.
 

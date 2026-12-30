@@ -7,7 +7,7 @@ Step 2.5: the part of the schema that the code really uses (LSS). Commands: [`RE
 | [`used_columns.csv`](used_columns.csv) | One row per column (704): its status, whether it is in the LSS, and how many times it is read, written, referenced or copied |
 | [`used_tables.csv`](used_tables.csv) | The same counts per table |
 | [`column_usages.csv`](column_usages.csv) | The proof: one row per use (1798), with the file, the line and the method |
-| [`sample.csv`](sample.csv) | 20 certain uses drawn at random, to be checked by hand |
+| [`sample.csv`](sample.csv) | 20 certain uses drawn at random, checked one by one in [`sample_review.md`](sample_review.md) |
 | [`figures/`](figures/) | Three figures, written by [`usage_figures.py`](../../tools/column_usage/usage_figures.py) from the CSV files |
 
 The three CSV files are written by [`column_usage.py`](../../tools/column_usage/column_usage.py). Never edit them by hand.
@@ -93,7 +93,7 @@ The script cannot prove the use of these two columns. They were found in the sou
 - **Lambda parameters have no type.** In `MAssetSplit.java`, `depreciation -> depreciation.getExpense()` is `ambiguous`, or not found if other tables have the column.
 - **SQL on several tables** without an alias is `ambiguous`.
 - No table or column is removed from the LSS because of an ambiguous use: none has `ambiguous` as its final status.
-- The precision is not measured yet: a sample has to be checked by hand, as in step 2.2.
+- **The precision is 18/20** on a random sample ([`sample_review.md`](sample_review.md)). The two errors do not change the LSS.
 
 ## Reuse in step 3.1
 
