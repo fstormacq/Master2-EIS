@@ -278,7 +278,7 @@ Démarche (environ 1 jour) :
 - [ ] Retirer du LS les tables et colonnes jamais accédées
 - [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés
 - [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 450 colonnes sur 704 (63,9 %), 17 tables sur 22
-- [ ] Vérifier à la main un échantillon de `column_usages.csv`, comme en 2.2
+- [x] Vérifier un échantillon de `column_usages.csv`, comme en 2.2 : **18/20** ([`sample_review.md`](02-access-analysis/logical-subschema/sample_review.md))
 
 ### 2.6 Usage d'un LLM (facultatif)
 
