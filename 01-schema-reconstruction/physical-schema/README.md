@@ -138,7 +138,7 @@ The generated interfaces `I_<Table>.java` define one `COLUMNNAME_*` constant per
 
 All 6 are **virtual columns**: their `AD_Column.ColumnSQL` is not NULL. The application evaluates this SQL expression when it reads the record (for example, `A_Life_Period_Max` is a sub-query on `A_Asset` and `A_Asset_Class`), and the column has no physical existence. They are defined in `migration/370lts-380lts/postgresql/979_FA_Stabilization.sql`. In the restored database, they are the only columns of our 22 tables with a non-NULL `ColumnSQL`, and none of them exists in `information_schema.columns`. The other direction is empty: every physical column has a constant in the interfaces.
 
-They belong to the logical schema (section 1.5), not to the physical one, and are therefore left out of the PS.
+They do not exist in the database, so they are left out of the PS and of the logical schema (section 1.5).
 
 ### 6. Origin of each table
  
@@ -205,7 +205,7 @@ So reading a single migration file is not enough to know the state of a column, 
  
 - The 22 tables are described in five places of the repository, which are **not in sync**.
 - We extract the physical schema from the **PostgreSQL seed dump** (`data/seed/Adempiere_pg.jar`). It is the only schema source that contains all 22 tables, its 704 physical columns match the code, and no migration after the dump changes our tables.
-- The 6 columns of the Java interfaces that are not in the dump are **virtual columns** (computed by SQL, not stored): they belong to the logical schema, not to the physical one.
+- The 6 columns of the Java interfaces that are not in the dump are **virtual columns** (computed by SQL, not stored): they are left out of the physical and logical schemas.
 - The 22 tables arrived in **three waves**: 8 come from the initial schema, 11 were created in version 3.5.1 (integration of the fixed assets module) and 3 in version 3.8.0 (stabilisation of the module). Most foreign keys were only declared in 3.8.0 and later.
 
 ## Physical schema (PS)
@@ -276,7 +276,7 @@ CREATE TABLE A_Asset_Info_Oth (AD_Client_ID NUMERIC(10) NOT NULL, CONSTRAINT A_A
 
 In the dictionary of the dump, no column of `A_Asset_Info_Oth` has `IsKey = 'Y'`, including `A_Asset_Info_Oth_ID` (`AD_Column_ID` 55930), so nothing told the generator which column was the key. `db/ddlutils/model/A_ASSET_INFO_OTH.xml` has the same error (`AD_CLIENT_ID primaryKey="true"`). In the dump, the constraint has another name (`a_asset_info_oth_pkey`), so it was recreated or renamed after migration 186, but it is still on `AD_CLIENT_ID`.
 
-This matters for three later steps: H1 assumes that the primary key is `<TABLE>_ID` (step 1.4); in the logical schema, `A_ASSET_INFO_OTH_ID` is the real identifier (step 1.5); and it is an error of the schema to report in step 4. The script reports it on each run (`note:` line) instead of failing.
+This matters for three later steps: H1 assumes that the primary key is `<TABLE>_ID` (step 1.4); the logical schema keeps `AD_CLIENT_ID` as the identifier, because the database enforces it (step 1.5); and it is an error of the schema to report in step 4. The script reports it on each run (`note:` line) instead of failing.
 
 ### DDL for DB-Main
 

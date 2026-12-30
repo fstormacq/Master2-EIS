@@ -395,6 +395,26 @@ cd -
 docker rm -f ps-check   # when every step that needs the database is done (1.3 and 1.4)
 ```
 
+### 1.5 Logical schema
+
+```bash
+bash tools/logical_schema/make_ls_ddl.sh
+# expected: 22 tables, 36 declared FK, 4 implicit FK (internal), 104 implicit FK (external), 40 FK in the LS
+```
+
+**Manual step.** `ls_dbmain_import.sql` is imported into DB-Main, see [`logical-schema/README.md`](01-schema-reconstruction/logical-schema/README.md#import-into-db-main).
+
+### 1.6 Conceptual schema
+
+**Manual step.** The 40 FK are transformed in DB-Main, see [`conceptual-schema/README.md`](01-schema-reconstruction/conceptual-schema/README.md#building-the-cs-in-db-main). The saved project is then checked:
+
+```bash
+CS=01-schema-reconstruction/conceptual-schema/Adempiere.lun
+tr -d '\r' < $CS | grep -acx '\*5'   # relationship types, expected: 40
+# Cardinalities of the 80 roles, expected: 19 0-1, 40 0-N, 21 1-1
+tr -d '\r' < $CS | awk '$0=="*8"{getline; getline; getline; getline min; getline max; print min "-" max}' | sort | uniq -c
+```
+
 ## 2. Database access analysis
 
 ### 2.1 SQLInspect
@@ -809,6 +829,9 @@ awk -F, 'NR==1 || $7=="confirmed" {print $1","$2","$3","$4","$5}' \
   01-schema-reconstruction/foreign-key-inference/implicit_verdicts.csv \
   > 01-schema-reconstruction/foreign-key-inference/implicit_fks.csv
 docker rm -f ps-check
+
+# 1.5 Logical schema (then a manual import into DB-Main; 1.6 is done in DB-Main)
+bash tools/logical_schema/make_ls_ddl.sh
 
 # 2.1 SQLInspect (the runs with --schema need the DDL of 1.3)
 ./tools/sqlinspect/run_sqlinspect_asset.sh
