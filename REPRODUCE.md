@@ -43,6 +43,7 @@ uv sync
 | Python (for `tools/**/*.py`) | ≥ 3.9, standard library only, except `matplotlib` for step 2.4 (installed by `uv`) | `pyproject.toml` / `uv.lock`, run with `uv run` |
 | cloc (step 1.1) | 2.12 | Not pinned. Distribution packages are often older (Ubuntu: 2.06), and other versions give slightly different counts: install 2.12 from the [release page](https://github.com/AlDanial/cloc/releases/tag/v2.12) if needed (a single Perl script, for example in `~/.local/bin`) |
 | PostgreSQL (steps 1.2 and 1.3) | 15 (same major version as the dump, `pg_dump` 15.1) | Docker image `postgres:15@sha256:91b9edc40277…` (PostgreSQL 15.20), pinned by digest in `tools/physical_schema/restore_dump.sh` |
+| Pandoc and LuaLaTeX (report) | Pandoc 3.14, TeX Live 2026 | Docker image `pandoc/latex:3.14-ubuntu@sha256:c5c67780fcdd…`, pinned by digest in `tools/report/build_report.sh` |
 
 ## 1. Schema reconstruction
 
@@ -660,6 +661,18 @@ The scenarios have *no command yet*.
 
 *No command yet.* Results produced on another ADempiere version must state the commit used (see the main [README](README.md#analysed-version)).
 
+## Report
+
+| Step | Command | Output | Notes |
+|----|---------|-------------|---------------------------------|
+| Figure 1 | `uv run tools/report/simplified_cs.py` | `report/figures/simplified_cs.png` | Reads the CSV files of 1.3 and 1.4. Stops if the lines drawn are not the 40 relationship types of these files. Needs `matplotlib`. |
+| PDF of the report | `./tools/report/build_report.sh` | `report/report.pdf` | Reads `report/report.md`, the figures of `report/figures/` and those of 2.4 and 2.5. Runs Pandoc and LuaLaTeX in Docker, image pinned by digest. The PDF contains no date, so two runs give the same file. |
+
+```bash
+uv run tools/report/simplified_cs.py   # expected: 22 entity types, 40 relationship types: report/figures/simplified_cs.png
+./tools/report/build_report.sh         # expected: written: report/report.pdf
+```
+
 ## Full re-run
 
 Commands to regenerate every result, in order, from the repository root. Keep this list in sync with the sections above. The same steps, executed with their output, are in [`REPRODUCE.qmd`](REPRODUCE.qmd) (see the [README](README.md#reproducing-with-quarto)). It takes a few minutes, most of it for `cloc` and SQLInspect on `base/`. Manual steps (DB-Main import, review of the precision sample) are not repeated.
@@ -878,6 +891,10 @@ uv run tools/column_usage/column_usage.py
 uv run tools/column_usage/usage_figures.py
 
 # 3, 4: no command yet
+
+# Report
+uv run tools/report/simplified_cs.py
+./tools/report/build_report.sh
 
 # Expected: only files whose content legitimately changes on every run
 # (SQLInspect timings and entry order, see 2.1)
