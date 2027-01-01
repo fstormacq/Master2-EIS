@@ -81,7 +81,7 @@ target/                      # code source d'ADempiere (submodule, lecture seule
 workspace/                   # workspace Eclipse pour SQLInspect (ignoré par Git)
 ```
 
-- [ ] Un `README.md` par dossier : ce qu'il contient, et la commande pour le régénérer *(au 17.12.2026, il reste « Not implemented yet » dans `database-scope/`, `logical-schema/`, `conceptual-schema/`, `logical-subschema/`, `03-what-if-analysis/`, `04-quality-assessment/`, `bonus-version-evolution/` et `report/`)*
+- [ ] Un `README.md` par dossier : ce qu'il contient, et la commande pour le régénérer *(au 01.01.2027, il reste « Not implemented yet » dans `database-scope/`, `bonus-version-evolution/` et `report/`, ce dernier étant écrit dans la PR #11)*
 - [ ] Convenir des conventions : noms de tables en MAJUSCULES, CSV séparés par `,`, encodage UTF-8
 - [x] Installer les outils : Python 3, `cloc`, Docker (pour SQLInspect), DB-Main ou un outil de diagramme, éventuellement PostgreSQL via Docker
   - [x] Docker et SQLInspect, uv et Python (`pyproject.toml`, `uv.lock`), `cloc`
@@ -298,6 +298,8 @@ Démarche (environ 1 jour) :
 >
 > **Énoncé :** au moins 10 scénarios d'évolution du **schéma physique utilisé (PSS)**, c'est-à-dire la partie du PS qui correspond au LSS de la 2.5. Pour chacun : description complète et impact sur les programmes (quels fragments de code changer : classes, méthodes, lignes) pour garder la cohérence.
 
+> **Avancement (01.01.2027)** : préparation terminée, **7 scénarios écrits** (S01 à S06, et S11 facultatif) par Louca, avec le tableau récapitulatif et les constats dans le [README](03-what-if-analysis/README.md) (PR #9). Chiffres de S01 et S04 mis à jour avec l'inventaire corrigé de la 2.2. Restent S07 à S10 (Nathan).
+
 ### 3.1 Préparation
 
 - [x] Écrire un petit script d'**analyse d'impact** (celui de la 2.5, avec une table ou une colonne en argument) : pour une table ou une colonne, il cherche dans le code son nom (SQL), `getX`/`setX`, `COLUMNNAME_X` et `I_X.Table_Name`, et s'appuie sur l'inventaire de l'étape 2. Pas d'outil générique
@@ -343,6 +345,8 @@ Démarche (environ 1 jour) :
 
 Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chiffre, exemple de code, scénario).
 
+> **Avancement (01.01.2027)** : 4.1 faite par Louca ([`schema_quality.md`](04-quality-assessment/schema_quality.md) : 6 mérites, 10 défauts), 4.2 faite par Florian ([`access_code_quality.md`](04-quality-assessment/access_code_quality.md) : 2 mérites, 6 défauts). Chaque défaut a sa recommandation (4.3). À compléter si S07 à S10 apportent d'autres constats.
+
 ### 4.1 Schéma de la base
 
 - [x] Mérites : conventions de nommage, PK systématiques, FK en grande partie déclarées…
@@ -356,8 +360,8 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 
 ### 4.2 Code d'accès à la base
 
-- [ ] Mérites : couche persistante générée à partir du dictionnaire (cours 7), API Query…
-- [ ] Inconvénients, pistes à vérifier :
+- [x] Mérites : couche persistante générée à partir du dictionnaire (cours 7), API Query…
+- [x] Inconvénients, pistes à vérifier :
   - mélange de mécanismes d'accès ;
   - SQL concaténé (maintenance, risque d'injection) ;
   - dispersion des accès ;
@@ -368,7 +372,7 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 
 ### 4.3 Recommandations
 
-- [ ] Au moins une recommandation **concrète** par type d'inconvénient
+- [x] Au moins une recommandation **concrète** par type d'inconvénient
 - [ ] *(facultatif)* Les classer par priorité, selon l'effort et le gain
 
 **Livrable de l'étape 4 :** liste documentée des mérites, des inconvénients et des recommandations
@@ -434,6 +438,12 @@ Chaque constat doit s'appuyer sur une **preuve** tirée des étapes 1 à 3 (chif
 > - **Louca** a fait la 1.4 ;
 > - **Nathan** est sur l'import DB-Main (1.3), puis les 1.5 et 1.6 ;
 > - **Florian** a pris la 2.4 et termine l'étape 2 (2.5, et 2.6 facultative). Il prendra une grande partie du rapport et les slides.
+
+> **Mise à jour (01.01.2027) :**
+>
+> - **Louca** a fait la 3.1, les scénarios S01 à S06 et S11, et la 4.1 ;
+> - **Nathan** fait les scénarios S07 à S10 et le diagramme DB-Main du LSS (2.5) ;
+> - **Florian** a fait la 2.5 et la 4.2, et s'occupe du premier jet du rapport (PR #11).
 
 ---
 
