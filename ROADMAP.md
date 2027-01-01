@@ -165,32 +165,32 @@ Le schéma déclare des FK explicites. Il faut donc :
   - [x] `AD_CLIENT_ID` et `AD_ORG_ID`, présentes dans toutes les tables ;
   - [x] les colonnes `*_ID` sans contrainte.
 - [x] *(facultatif)* Confirmer les FK implicites candidates par **analyse des données** (cours 1) : requête d'inclusion sur la base restaurée (`ps-check`), valeurs orphelines comprises (pattern « 99 % correct » du cours 5). Colonnes `n_rows`, `n_values` et `n_orphans` de `implicit_candidates.csv` ; portée limitée, car 17 des 22 tables sont vides dans le seed
-- [ ] Ajouter les FK implicites au schéma enrichi
+- [x] Ajouter les FK implicites au schéma enrichi
 
 **Livrables :** `01-schema-reconstruction/foreign-key-inference/` (script, candidats, matrice de confusion, tableau precision/recall, liste des FK implicites)
 
 ### 1.5 Schéma logique (LS)
 
-- [ ] Partir du PS, ajouter les FK implicites et les identifiants secondaires
-- [ ] Retirer les constructions physiques (index) : le LS ne garde que les tables, colonnes, identifiants et FK (cours 5)
-- [ ] Ajouter les 6 colonnes virtuelles (dans `I_*.java` mais pas en base, voir 1.2) ou justifier leur absence. La comparaison `I_*.java` ↔ base de la 1.2 est une **analyse du mapping ORM ↔ base** (cours 1) : la citer comme telle
-- [ ] Repérer les colonnes « techniques » communes à toutes les tables (`AD_Client_ID`, `AD_Org_ID`, `IsActive`, `Created`, `CreatedBy`, `Updated`, `UpdatedBy`, `UUID`) et décider comment les représenter
+- [x] Partir du PS, ajouter les FK implicites et les identifiants secondaires
+- [x] Retirer les constructions physiques (index) : le LS ne garde que les tables, colonnes, identifiants et FK (cours 5)
+- [x] Ajouter les 6 colonnes virtuelles (dans `I_*.java` mais pas en base, voir 1.2) ou justifier leur absence. La comparaison `I_*.java` ↔ base de la 1.2 est une **analyse du mapping ORM ↔ base** (cours 1) : la citer comme telle
+- [x] Repérer les colonnes « techniques » communes à toutes les tables (`AD_Client_ID`, `AD_Org_ID`, `IsActive`, `Created`, `CreatedBy`, `Updated`, `UpdatedBy`, `UUID`) et décider comment les représenter
 - [ ] *(facultatif)* Enrichir avec ce que révèle le code : domaines de valeurs (listes de référence), contraintes métier dans les classes `M*`
-- [ ] Dessiner le LS en notation GER (DB-Main) ou à défaut avec un outil équivalent, et exporter en PNG/SVG
+- [x] Dessiner le LS en notation GER (DB-Main) ou à défaut avec un outil équivalent, et exporter en PNG/SVG
 
 ### 1.6 Schéma conceptuel (CS)
 
 > Le prof : la conceptualisation n'est pas le cœur du projet. Rester sobre, mais montrer qu'on comprend finement au moins une partie du schéma.
 
-- [ ] Abstraire le LS en entités, relations et attributs :
+- [x] Abstraire le LS en entités, relations et attributs *(volontairement sobre : pas de sous-types ni de regroupement par domaine)* :
   - remplacer les FK par des types de relations ;
   - identifier les relations 1-1, par exemple entre `ASSET` et chaque fiche `INFO_*` ;
   - repérer les sous-types possibles ;
   - traiter les tables `_ACCT` (une ligne par schéma comptable) ;
   - séparer ce qui relève de la classification, des mouvements et de l'amortissement.
-- [ ] Interpréter les FK notables avec le **catalogue de patterns du cours 5** : fiches `A_ASSET_INFO_*` (1-1 ? identifiante ?), référence réflexive (ne pas lui inventer de sens sans preuve dans le code ou les données), tables `_ACCT`, PK anormale de `A_ASSET_INFO_OTH`
-- [ ] Documenter les principales décisions d'abstraction (transformation appliquée et justification)
-- [ ] Dessiner le CS
+- [x] Interpréter les FK notables avec le **catalogue de patterns du cours 5** : fiches `A_ASSET_INFO_*` (1-1 ? identifiante ?), référence réflexive (ne pas lui inventer de sens sans preuve dans le code ou les données), tables `_ACCT`, PK anormale de `A_ASSET_INFO_OTH`
+- [x] Documenter les principales décisions d'abstraction (transformation appliquée et justification)
+- [x] Dessiner le CS
 
 **Livrables de l'étape 1 :** description de l'application, PS, analyse des FK, LS, CS
 
