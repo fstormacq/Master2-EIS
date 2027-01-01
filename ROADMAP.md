@@ -263,7 +263,7 @@ Démarche (environ 1 jour) :
 
 > **Avancement (17.12.2026)** : statistiques faites par Florian, voir le [README](02-access-analysis/statistics/README.md) et [`REPRODUCE.md`](REPRODUCE.md#24-statistics) (`tools/statistics/access_stats.py`). 134 accès dans 35 fichiers, dont 64 % par l'ORM (`PO`) et 95 % dans `org.adempiere.asset` ; `A_ASSET` en reçoit 24 %, les 5 tables `A_ASSET_INFO_*` aucun. Restent deux points partiels : les colonnes et les vues.
 
-- [x] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…) : figure F1 (61 `SELECT`, 66 `SAVE`, 8 `UPDATE`, 3 `DELETE`)
+- [x] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…) : figure F1 (59 `SELECT`, 64 `SAVE`, 8 `UPDATE`, 3 `DELETE`)
 - [x] Répartition par mécanisme (SQL brut vs ORM vs API Query) : figure F1
 - [x] Répartition dans le code : par module, par package, par classe : figure F3 et tableaux T2
 - [x] Tables et colonnes les plus accédées : figure F2 pour les tables, README de `logical-subschema/` pour les colonnes (mesurées avec la 2.5)
@@ -275,9 +275,9 @@ Démarche (environ 1 jour) :
 
 - [x] Fixer la règle « une colonne est utilisée si… » (un getter ou setter de `X_A_*` appelé suffit-il ?) et la justifier : README de `logical-subschema/`
 - [x] Déterminer les colonnes utilisées avec un petit script (`tools/column_usage/column_usage.py`) : pour chaque colonne des 22 tables, chercher dans le code son nom dans du SQL, `getX`/`setX` et `COLUMNNAME_X`. Plus simple et plus fiable que de déduire les colonnes accès par accès
-- [ ] Retirer du LS les tables et colonnes jamais accédées
-- [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés
-- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 450 colonnes sur 704 (63,9 %), 17 tables sur 22
+- [x] Retirer du LS les tables et colonnes jamais accédées : 5 tables et 249 colonnes retirées, SQL dans `lss_dbmain_import.sql`
+- [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés *(liste faite, dans le README de `logical-subschema/` ; il reste le diagramme DB-Main, demandé à Nathan dans la PR #8)*
+- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 455 colonnes sur 704 (64,6 %), 17 tables sur 22
 - [x] Vérifier un échantillon de `column_usages.csv`, comme en 2.2 : **18/20** ([`sample_review.md`](02-access-analysis/logical-subschema/sample_review.md))
 
 ### 2.6 Usage d'un LLM (facultatif)
