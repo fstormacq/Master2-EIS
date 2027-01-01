@@ -35,7 +35,7 @@ The 52 uses of the columns given by the script do not change, since the columns 
 | `model/validator/FixedAsset.java` | 401 | `beforeDelete` | SQL `FROM A_Asset_Group` | same |
 | `process/ImportFixedAsset.java` | 127 | `doIt` | SQL `FROM A_Asset_Group t` | same |
 | `MIssueProject.java` | 133 | `setA_Asset_ID` | SQL `FROM A_Asset_Group ag` | same |
-| `MProduct.java` | 515 | `isOneAssetPerUOM` | `MTable.get(getCtx(), "A_Asset_Group")` | same (this line is not in the inventory of step 2.2) |
+| `MProduct.java` | 515 | `isOneAssetPerUOM` | `MTable.get(getCtx(), "A_Asset_Group")` | same (this line was missing from the inventory of step 2.2 and has been added) |
 
 **The model class (seen by the compiler, once renamed)**
 

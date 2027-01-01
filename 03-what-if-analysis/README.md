@@ -145,8 +145,8 @@ The scenarios bring evidence for the quality assessment:
 
 The scenarios also checked the inventory of step 2.2 and the impact script:
 
-- `MProduct.java:515` opens `A_Asset_Group` with `MTable.get(getCtx(), "A_Asset_Group")`, but is not in [`accesses_other.csv`](../02-access-analysis/other-accesses/accesses_other.csv) (found in S01);
-- the inventory contains `MInOut.java:2111`, a line in a comment;
+- `MProduct.java:515` opens `A_Asset_Group` with `MTable.get(getCtx(), "A_Asset_Group")`, but was missing from [`accesses_other.csv`](../02-access-analysis/other-accesses/accesses_other.csv) (found in S01). It has been added;
+- the inventory contained `MInOut.java:2111`, a line in a comment. It has been removed, with four other rows of the same kind;
 - `column_usage.py` misses a lambda parameter without a declared type (`Doc_AssetSplit.java:149`, found in S03).
 
 ## Reproduce

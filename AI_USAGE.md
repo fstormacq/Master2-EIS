@@ -454,3 +454,14 @@ Prompt (original, in French):
 | Check (by the group) | review of the file |
  
 **Why we used an AI for this step.** The material of step 4.1 already existed in the results of steps 1 to 3; the work was to gather it, to count the few figures that were missing, and to write each finding with its evidence and a recommendation. The model did the gathering and the first draft; the findings, the evidence and the recommendations were then read and checked by the group.
+
+## 4.2 Access code quality
+
+### `04-quality-assessment/access_code_quality.md`
+
+| | |
+|---|---|
+| Model | Claude Opus 5.6 (plan), Claude Opus 5.6 in Claude Code (first draft) |
+| Date | 01.01.2027 |
+| Output | The structure and a first draft of the file |
+| Check (by Florian) | The draft was then rewritten by Florian |

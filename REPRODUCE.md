@@ -676,7 +676,7 @@ psql_ad() { docker exec -i ps-check psql -U postgres -d adempiere -At "$@"; }
 
 ```bash
 uv run tools/column_usage/column_usage.py A_ASSET_GROUP
-# expected: 52 uses in 9 files, 9 accesses in 6 files
+# expected: 52 uses in 9 files, 10 accesses in 7 files
 grep -rniP 'a_asset_group(?![_a-z0-9])' target --include=*.java | grep -v "/X_\|/I_"
 # expected: 8 lines: the 6 strings (FixedAsset 362, 385, 401; ImportFixedAsset 127; MIssueProject 133; MProduct 515) and MAssetGroup 22, 30
 grep -rnw "MAssetGroup" target --include=*.java | grep -v "/MAssetGroup.java" | wc -l
@@ -733,7 +733,7 @@ grep -rli "inventoryno" target --include=*.sql --include=*.xml --include=*.jrxml
 
 ```bash
 uv run tools/column_usage/column_usage.py A_ASSET
-# expected: 386 uses in 27 files, 33 accesses to A_ASSET in 17 files
+# expected: 386 uses in 27 files, 32 accesses to A_ASSET in 16 files
 grep -rnP "new MAsset\s*\(" target --include=*.java
 # expected: 10 lines: 5 creations (MAssetAddition 226, 237, 244; FixedAsset 223; MAssetSplit 556, with ID 0)
 # and 5 loads of an existing asset by its ID
@@ -834,7 +834,19 @@ EOF
  
 ### 4.2 Access code
  
-*No command yet.*
+Only new figure of [`access_code_quality.md`](04-quality-assessment/access_code_quality.md): the tables accessed both through the ORM and in SQL. It is computed from the inventory of step 2.2. The other figures come from steps 2 and 3.
+
+```bash
+python3 - <<'EOF'
+import csv
+tables = {}
+for r in csv.DictReader(open('02-access-analysis/other-accesses/accesses_other.csv')):
+    for t in r['tables'].split(';'):
+        tables.setdefault(t, set()).add(r['mechanism'] in ('SQL', 'JDBC_HELPER'))
+print('tables with ORM and SQL:', sum(len(s) == 2 for s in tables.values()), 'of', len(tables))
+EOF
+# expected: tables with ORM and SQL: 8 of 17
+```
 
 ## Bonus A. Version evolution
 
@@ -1060,7 +1072,7 @@ uv run tools/logical_schema/make_lss_ddl.py
 
 # 3. What-if analysis: the checks of section 3 print only, they write no file
 # 4.1 Schema quality: the check of section 4.1 prints only, it writes no file
-# 4.2: no command yet
+# 4.2 Access code: the check of section 4.2 prints only, it writes no file
 
 # Expected: only files whose content legitimately changes on every run
 # (SQLInspect timings and entry order, see 2.1)

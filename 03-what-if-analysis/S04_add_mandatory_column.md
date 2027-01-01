@@ -20,7 +20,7 @@ Data: in variant A, the `ALTER TABLE` fails as soon as the table holds a row, si
 
 ## 2. Impacted code
 
-Commands: `uv run tools/column_usage/column_usage.py A_ASSET` (33 accesses to the table in 17 files, inventory of step 2.2), and `grep -rn "new MAsset" target --include=*.java` to keep only the creations. Paths are relative to `target/org.adempiere.asset/src/main/java/base/org/compiere/asset/`.
+Commands: `uv run tools/column_usage/column_usage.py A_ASSET` (32 accesses to the table in 16 files, inventory of step 2.2), and `grep -rn "new MAsset" target --include=*.java` to keep only the creations. Paths are relative to `target/org.adempiere.asset/src/main/java/base/org/compiere/asset/`.
 
 A new column breaks nothing that exists: no line stops compiling. What matters is where an asset is created, since in variant A each creation must give the value.
 

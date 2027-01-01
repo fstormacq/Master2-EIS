@@ -32,7 +32,7 @@ Sources cited below, relative to the root of the repository:
 | W4 | Inconsistent and unused information tables | weakness | 5 `A_ASSET_INFO_*`: FK in 2 of 5, 0 of 98 columns used (FK, LSS) |
 | W5 | Redundant data | weakness | `A_ASSET_ACCT` / `A_ASSET_GROUP_ACCT`, `A_ASSET_CHANGE`, catalogues of S06, duplicate columns |
 | W6 | Imprecise types | weakness | 81 `numeric` without precision, 25 flags without `CHECK` (PS) |
-| W7 | Many columns never used | weakness | 254 of 704 columns outside the LSS (LSS) |
+| W7 | Many columns never used | weakness | 249 of 704 columns outside the LSS (LSS) |
 | W8 | Sources of the schema out of sync | weakness | DDLUtils model: 483 of 660 columns, 3 tables missing (PS) |
 | W9 | No index on foreign keys | weakness | 0 of 96 FK indexed (PS, S11) |
 | W10 | Spelling errors in column names | weakness | `LASTMAINTENENCEDATE` next to `LASTMAINTENANCEDATE` (PS) |
@@ -117,7 +117,7 @@ These columns are an older generation: the same tables have numeric FK columns f
 ### W5. Redundant data
 
 **Evidence.**
-- **Accounting settings of the asset and of its group.** Without the technical columns, `A_ASSET_ACCT` and `A_ASSET_GROUP_ACCT` have 42 and 41 columns, 31 of them in common (`columns.csv`). The values go from the group to the asset: 27 columns of `A_ASSET_GROUP_ACCT` and 17 of `A_ASSET_ACCT` are only copied (LSS).
+- **Accounting settings of the asset and of its group.** Without the technical columns, `A_ASSET_ACCT` and `A_ASSET_GROUP_ACCT` have 42 and 41 columns, 31 of them in common (`columns.csv`). The values go from the group to the asset: 24 columns of `A_ASSET_GROUP_ACCT` and 16 of `A_ASSET_ACCT` are only copied (LSS).
 - **History table.** 54 of the 71 business columns of `A_ASSET_CHANGE` also exist in `A_ASSET` or `A_ASSET_ACCT`, and 42 of these 54 are never used (`columns.csv`, `used_columns.csv`).
 - **Three catalogues with the same structure.** `A_DEPRECIATION`, `A_DEPRECIATION_METHOD` and `A_DEPRECIATION_CONVENTION` have the same columns, and their IDs collide (all start at 50000) (S06).
 - **Duplicate columns.** `A_ASSET.INVENTORYNO` gets the same value as `VALUE` at import, or the ID of the asset (S03). `A_DEPRECIATION_EXP.A_ACCOUNT_NUMBER_ACCT` holds the same value as `DR_ACCOUNT_ID` and is marked "TODO: DELETEME" in the code (FK, group 5).
@@ -143,7 +143,7 @@ These columns are an older generation: the same tables have numeric FK columns f
 
 ### W7. Many columns are never used
 
-**Evidence.** 254 of the 704 columns are outside the logical subschema used by the code: 190 are never named by hand-written code, and 64 are only copied from one record to another (LSS). They are concentrated: all 98 columns of the `A_ASSET_INFO_*` tables, and 51 of the 79 columns of `A_ASSET_CHANGE`. Only half of the business columns (261 of 528) are used by the code.
+**Evidence.** 249 of the 704 columns are outside the logical subschema used by the code: 189 are never named by hand-written code, and 60 are only copied from one record to another (LSS). They are concentrated: all 98 columns of the `A_ASSET_INFO_*` tables, and 51 of the 79 columns of `A_ASSET_CHANGE`. Only half of the business columns (266 of 528) are used by the code.
 
 A column unused by the Java code can still be shown in a window, since windows are built from the dictionary (LSS, *Limits*). The finding is therefore about the code, not about the users.
 
