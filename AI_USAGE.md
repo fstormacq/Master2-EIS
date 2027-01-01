@@ -159,6 +159,14 @@ No single prompt: the work was done in the same conversation as the plan.
 | Output | [`README.md`](01-schema-reconstruction/foreign-key-inference/README.md) of step 1.4: method, results, error analysis, implicit FKs, findings for step 4 |
 | Check | Every figure taken from `evaluation.csv`, `details_*.csv` and `implicit_verdicts.csv`, and checked again by the model on the pushed files; read and corrected by us. The removal of H4_TABLES was decided during this review: the fixed dictionary types are now measured from the column `rule` of `details_H4.csv`. External review (09.12.2026): another AI assistant, with read access to the branch, re-ran the script and checked the figures and the evidence; its remarks, checked again by the model, led to the H3 decision being written the same way in every document, the design bias of H1b in the limits, a corrected sentence in the justification (3D), and the expected values of H4 and H1b+H4 in the script checks. |
 
+## 1.5 Logical schema
+
+The script `tools/logical_schema/make_ls_ddl.sh` has been made by AI. It builds ls_dbmain_import.sql from the PS and the FK of the `implicit_fks.csv`. We checked its output with the counts it prints, with the import into DB-Main, and by counting the tables, columns and keys in the saved DB-Main project file (Adempiere.lun).
+
+## 1.6 Conceptual schema
+
+The LLM suggested where to look in the ADempiere code to check whether the FK of the A_ASSET_INFO_* and _ACCT tables are one-to-one (ddlutils model files, generated classes, MAssetAcct) because we asked ourselves if `A_ASSET_ID` was unique and the commands to count the relationship types and roles in the .lun file. The cardinalities of the 40 FK were derived by hand, the transformation was done in DB-Main and we ran the searches and counts ourselves; the README states only what they showed.
+
 ## 2.1 SQLInspect analysis
 
 ### Python script `tools/sqlinspect/sqlinspect_summary.py`
@@ -382,7 +390,7 @@ Prompt (original, in French):
 | Model | Claude Opus 5.5 (Claude Code) |
 | Date | 17.12.2026 |
 | Output | The script, also used for the impact analysis of step 3.1; the three CSV files and the README of `02-access-analysis/logical-subschema/`; sections 2.5 and 3.1 of `REPRODUCE.md`; this entry |
-| Check | Plan validated before the code was written. Full review of the script and check of the 20 rows of `sample.csv` by Florian: to be done. Checks run by the model: two runs give identical files; the full Quarto render gives the expected figures; 24 uses drawn at random and all the ambiguous ones read; the lines that name an unused column without a detected use listed and read, which added four patterns (SQL built with `append`, aliases, generic objects, `PO.copyValues`) and the two columns of `CHECKED_BY_HAND` |
+| Check | Plan validated before the code was written. Check of the 20 rows of `sample.csv` by Florian: done (18/20 correct), check of the script. Checks run by the model: two runs give identical files; the full Quarto render gives the expected figures; 24 uses drawn at random and all the ambiguous ones read; the lines that name an unused column without a detected use listed and read, which added four patterns (SQL built with `append`, aliases, generic objects, `PO.copyValues`) and the two columns of `CHECKED_BY_HAND` |
 
 **Why we used an AI for this step.** This step fell during the study period before the exams (*blocus*), when we had little time for the project. The analysis is also large: 704 columns in 22 tables, to search in about 3,460 Java files. Names such as `getName()` exist in most classes, so the class of the object has to be found for each call. The script was first planned as about a day of work by hand.
 

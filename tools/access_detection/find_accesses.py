@@ -26,6 +26,8 @@ Output (--out, default 02-access-analysis/other-accesses/candidates.csv):
     operation: SELECT, INSERT, UPDATE, DELETE, SAVE (PO save(): INSERT for a
     new object, UPDATE for a loaded one, not decidable statically) or empty
     (unknown, e.g. "other constructor": to be completed by hand).
+    note: "in a block comment" marks a line inside /* ... */, which never
+    runs. Such a line is kept here and removed during the manual review.
 
 Only the Python standard library is used.
 
@@ -64,6 +66,10 @@ NEW_CLASS = re.compile(r"\bnew\s+(M\w+)\s*\(")
 CTOR_SECOND_ARG = re.compile(r"\bnew\s+\w+\s*\(\s*[\w.]*(?:ctx|getCtx\(\))\s*,\s*([^,]+?)\s*,")
 SAVE_DELETE = re.compile(r"(?:\b(\w+)\.)?\b(saveEx|save|deleteEx|delete)\s*\(")
 VAR_DECL = re.compile(r"\b(M\w+)\s+(\w+)\s*[=;]")
+# String literals are matched too, so that "/*" inside a string opens no comment
+STRING_OR_COMMENT = re.compile(
+    r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?\*/', re.DOTALL)
+BLOCK_COMMENT_NOTE = "in a block comment"
 
 
 def write_csv(rows, out_path):
@@ -175,6 +181,23 @@ def is_comment(line) -> bool:
     """Return True if the line is a comment (// or /* ... */)."""
     line = line.strip()
     return line.startswith("//") or line.startswith("/*") or line.startswith("*")
+
+def lines_in_block_comments(text) -> set[int]:
+    """
+    Return the indexes (from 0) of the lines whose code is all inside /* ... */.
+
+    is_comment only sees one line at a time: it misses a line of commented-out
+    code when the "/*" is a few lines above.
+    """
+    def hide(match):
+        if match.group().startswith("/*"):
+            return re.sub(r"\S", " ", match.group())
+        return match.group()
+
+    visible = STRING_OR_COMMENT.sub(hide, text).splitlines()
+    return {i for i, raw in enumerate(text.splitlines())
+            if raw.strip() and not visible[i].strip()}
+
 
 def first_sql_operation(code) -> str:
     """
@@ -310,13 +333,15 @@ def scan_file(path, target, scope, scope_re, class_map) -> list[dict]:
     Scan a Java file for candidate accesses to the studied tables.
 
     The RULES are tried in order on every non-comment line; the first one that
-    applies wins, so a line gives at most one row.
+    applies wins, so a line gives at most one row. A row inside a block comment
+    is kept, with BLOCK_COMMENT_NOTE in its note.
     Returns a list of rows (dicts) for the CSV output.
     """
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
     relative_path = path.relative_to(target).as_posix()
     current_table = class_map.get(path.stem)  # MAsset.java -> A_ASSET
+    commented = lines_in_block_comments(text)
 
     scan_context = SimpleNamespace(
         class_map=class_map,
@@ -338,6 +363,8 @@ def scan_file(path, target, scope, scope_re, class_map) -> list[dict]:
                 continue
             if result is not SKIP:
                 mechanism, operation, tables, note = result
+                if i in commented:
+                    note = f"{note}; {BLOCK_COMMENT_NOTE}" if note else BLOCK_COMMENT_NOTE
                 rows.append(make_row(relative_path, i + 1, mechanism, operation,
                                      tables, raw, note))
             break

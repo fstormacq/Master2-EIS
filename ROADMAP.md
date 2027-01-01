@@ -165,32 +165,32 @@ Le schéma déclare des FK explicites. Il faut donc :
   - [x] `AD_CLIENT_ID` et `AD_ORG_ID`, présentes dans toutes les tables ;
   - [x] les colonnes `*_ID` sans contrainte.
 - [x] *(facultatif)* Confirmer les FK implicites candidates par **analyse des données** (cours 1) : requête d'inclusion sur la base restaurée (`ps-check`), valeurs orphelines comprises (pattern « 99 % correct » du cours 5). Colonnes `n_rows`, `n_values` et `n_orphans` de `implicit_candidates.csv` ; portée limitée, car 17 des 22 tables sont vides dans le seed
-- [ ] Ajouter les FK implicites au schéma enrichi
+- [x] Ajouter les FK implicites au schéma enrichi
 
 **Livrables :** `01-schema-reconstruction/foreign-key-inference/` (script, candidats, matrice de confusion, tableau precision/recall, liste des FK implicites)
 
 ### 1.5 Schéma logique (LS)
 
-- [ ] Partir du PS, ajouter les FK implicites et les identifiants secondaires
-- [ ] Retirer les constructions physiques (index) : le LS ne garde que les tables, colonnes, identifiants et FK (cours 5)
-- [ ] Ajouter les 6 colonnes virtuelles (dans `I_*.java` mais pas en base, voir 1.2) ou justifier leur absence. La comparaison `I_*.java` ↔ base de la 1.2 est une **analyse du mapping ORM ↔ base** (cours 1) : la citer comme telle
-- [ ] Repérer les colonnes « techniques » communes à toutes les tables (`AD_Client_ID`, `AD_Org_ID`, `IsActive`, `Created`, `CreatedBy`, `Updated`, `UpdatedBy`, `UUID`) et décider comment les représenter
+- [x] Partir du PS, ajouter les FK implicites et les identifiants secondaires
+- [x] Retirer les constructions physiques (index) : le LS ne garde que les tables, colonnes, identifiants et FK (cours 5)
+- [x] Ajouter les 6 colonnes virtuelles (dans `I_*.java` mais pas en base, voir 1.2) ou justifier leur absence. La comparaison `I_*.java` ↔ base de la 1.2 est une **analyse du mapping ORM ↔ base** (cours 1) : la citer comme telle
+- [x] Repérer les colonnes « techniques » communes à toutes les tables (`AD_Client_ID`, `AD_Org_ID`, `IsActive`, `Created`, `CreatedBy`, `Updated`, `UpdatedBy`, `UUID`) et décider comment les représenter
 - [ ] *(facultatif)* Enrichir avec ce que révèle le code : domaines de valeurs (listes de référence), contraintes métier dans les classes `M*`
-- [ ] Dessiner le LS en notation GER (DB-Main) ou à défaut avec un outil équivalent, et exporter en PNG/SVG
+- [x] Dessiner le LS en notation GER (DB-Main) ou à défaut avec un outil équivalent, et exporter en PNG/SVG
 
 ### 1.6 Schéma conceptuel (CS)
 
 > Le prof : la conceptualisation n'est pas le cœur du projet. Rester sobre, mais montrer qu'on comprend finement au moins une partie du schéma.
 
-- [ ] Abstraire le LS en entités, relations et attributs :
+- [x] Abstraire le LS en entités, relations et attributs *(volontairement sobre : pas de sous-types ni de regroupement par domaine)* :
   - remplacer les FK par des types de relations ;
   - identifier les relations 1-1, par exemple entre `ASSET` et chaque fiche `INFO_*` ;
   - repérer les sous-types possibles ;
   - traiter les tables `_ACCT` (une ligne par schéma comptable) ;
   - séparer ce qui relève de la classification, des mouvements et de l'amortissement.
-- [ ] Interpréter les FK notables avec le **catalogue de patterns du cours 5** : fiches `A_ASSET_INFO_*` (1-1 ? identifiante ?), référence réflexive (ne pas lui inventer de sens sans preuve dans le code ou les données), tables `_ACCT`, PK anormale de `A_ASSET_INFO_OTH`
-- [ ] Documenter les principales décisions d'abstraction (transformation appliquée et justification)
-- [ ] Dessiner le CS
+- [x] Interpréter les FK notables avec le **catalogue de patterns du cours 5** : fiches `A_ASSET_INFO_*` (1-1 ? identifiante ?), référence réflexive (ne pas lui inventer de sens sans preuve dans le code ou les données), tables `_ACCT`, PK anormale de `A_ASSET_INFO_OTH`
+- [x] Documenter les principales décisions d'abstraction (transformation appliquée et justification)
+- [x] Dessiner le CS
 
 **Livrables de l'étape 1 :** description de l'application, PS, analyse des FK, LS, CS
 
@@ -219,7 +219,7 @@ Le schéma déclare des FK explicites. Il faut donc :
 
 ADempiere passe majoritairement par des mécanismes que SQLInspect ne voit pas ou voit mal. Ordre de grandeur mesuré par `grep` dans `target/` (02.12.2026) : environ 23 appels `new Query` sur une table `A_*`, 49 constructeurs `new MAsset…`/`MDepreciation…`/`X_A_…`, 26 littéraux SQL `FROM/UPDATE/INTO/JOIN A_…` dans 14 fichiers, 17 lignes de `Views.sql`. Soit **une centaine d'accès**, sans compter les getters et setters.
 
-> **Avancement (08.12.2026)** : terminée (PR #3). **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`), **138 accès** après relecture dans [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv), précision de 20/20 sur l'échantillon. Il ne reste que des points facultatifs.
+> **Avancement (08.12.2026)** : terminée (PR #3). **152 candidats** dans [`candidates.csv`](02-access-analysis/other-accesses/candidates.csv) (100 `PO`, 29 `QUERY_API`, 20 `SQL`, 3 `JDBC_HELPER`), **134 accès** après relecture et correction du 30.12.2026 dans [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv), précision de 20/20 sur l'échantillon. Il ne reste que des points facultatifs.
 
 Mécanismes à couvrir :
 
@@ -255,13 +255,13 @@ Démarche (environ 1 jour) :
 
 - [x] Créer **deux fichiers séparés** (`tools/sqlinspect/make_inventory.py` pour le premier), comme exigé par l'énoncé :
   - `accesses_sqlinspect.csv` (`sqlinspect-results/`, 641 requêtes, 0 dans le périmètre)
-  - `accesses_other.csv` (`other-accesses/`, 138 accès)
+  - `accesses_other.csv` (`other-accesses/`, 134 accès)
 - [ ] *(facultatif)* Dédupliquer les accès communs aux deux sources. Les fichiers sont séparés par source, et SQLInspect ne trouve aucun accès aux 22 tables : en pratique, rien à dédupliquer
 - [x] Décider si `accesses_sqlinspect.csv` contient toutes les requêtes de SQLInspect ou seulement celles du périmètre (décision : toutes, avec une colonne `in_scope`, sinon le fichier serait vide)
 
 ### 2.4 Statistiques commentées
 
-> **Avancement (17.12.2026)** : statistiques faites par Florian, voir le [README](02-access-analysis/statistics/README.md) et [`REPRODUCE.md`](REPRODUCE.md#24-statistics) (`tools/statistics/access_stats.py`). 138 accès dans 36 fichiers, dont 63 % par l'ORM (`PO`) et 95 % dans `org.adempiere.asset` ; `A_ASSET` en reçoit 24 %, les 5 tables `A_ASSET_INFO_*` aucun. Restent deux points partiels : les colonnes et les vues.
+> **Avancement (17.12.2026)** : statistiques faites par Florian, voir le [README](02-access-analysis/statistics/README.md) et [`REPRODUCE.md`](REPRODUCE.md#24-statistics) (`tools/statistics/access_stats.py`). 134 accès dans 35 fichiers, dont 64 % par l'ORM (`PO`) et 95 % dans `org.adempiere.asset` ; `A_ASSET` en reçoit 24 %, les 5 tables `A_ASSET_INFO_*` aucun. Restent deux points partiels : les colonnes et les vues.
 
 - [x] Répartition par type d'opération (SELECT, INSERT, UPDATE, DELETE…) : figure F1 (61 `SELECT`, 66 `SAVE`, 8 `UPDATE`, 3 `DELETE`)
 - [x] Répartition par mécanisme (SQL brut vs ORM vs API Query) : figure F1
@@ -277,8 +277,8 @@ Démarche (environ 1 jour) :
 - [x] Déterminer les colonnes utilisées avec un petit script (`tools/column_usage/column_usage.py`) : pour chaque colonne des 22 tables, chercher dans le code son nom dans du SQL, `getX`/`setX` et `COLUMNNAME_X`. Plus simple et plus fiable que de déduire les colonnes accès par accès
 - [ ] Retirer du LS les tables et colonnes jamais accédées
 - [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés
-- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 450 colonnes sur 704 (63,9 %), 17 tables sur 22
-- [ ] Vérifier à la main un échantillon de `column_usages.csv`, comme en 2.2
+- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 455 colonnes sur 704 (64,6 %), 17 tables sur 22
+- [x] Vérifier un échantillon de `column_usages.csv`, comme en 2.2 : **18/20** ([`sample_review.md`](02-access-analysis/logical-subschema/sample_review.md))
 
 ### 2.6 Usage d'un LLM (facultatif)
 

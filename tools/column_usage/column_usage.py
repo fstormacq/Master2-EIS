@@ -36,7 +36,12 @@ EXPECTED_COLUMNS = 704
 TECHNICAL_COLUMNS = {"AD_CLIENT_ID", "AD_ORG_ID", "ISACTIVE", "CREATED",
                      "CREATEDBY", "UPDATED", "UPDATEDBY", "UUID"}
 CHECKED_BY_HAND = {("A_ASSET_GROUP", "ISONEASSETPERUOM"),
-                   ("A_ASSET_DISPOSED", "A_ASSET_STATUS")}
+                   ("A_ASSET_DISPOSED", "A_ASSET_STATUS"),
+                   ("A_ASSET_ADDITION", "CURRENCYRATE"),
+                   ("A_ASSET_GROUP_ACCT", "USELIFEMONTHS"),
+                   ("A_ASSET_GROUP_ACCT", "USELIFEMONTHS_F"),
+                   ("A_ASSET_GROUP_ACCT", "A_DEPRECIATION_MANUAL_PERIOD"),
+                   ("A_ASSET_ACCT", "A_DEPRECIATION_MANUAL_PERIOD")}
 
 USAGE_FIELDS = ["table", "column", "file", "line", "method", "kind",
                 "operation", "confidence", "snippet"]
