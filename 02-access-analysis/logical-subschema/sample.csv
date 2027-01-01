@@ -1,0 +1,21 @@
+table,column,file,line,method,kind,operation,confidence,snippet
+A_ASSET,A_ASSET_GROUP_ID,base/src/org/compiere/model/MIssueProject.java,134,setA_Asset_ID,SQL,READ,certain,"+ ""WHERE a.A_Asset_Group_ID=ag.A_Asset_Group_ID AND ag.IsTrackIssues='Y')"""
+A_ASSET_SPLIT,DOCACTION,org.adempiere.asset/src/main/java/base/org/compiere/asset/process/FixedAssetSplit.java,50,doIt,ACCESSOR,WRITE,certain,assetSplit.setDocAction(DocAction.ACTION_Complete);
+A_DEPRECIATION_WORKFILE,A_ASSET_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationWorkfile.java,92,getAsset,ACCESSOR,READ,certain,"m_asset = MAsset.get(getCtx(), getA_Asset_ID(), get_TrxName());"
+A_ASSET_CHANGE,A_QTY_CURRENT,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetChange.java,125,createAddition,ACCESSOR,WRITE,certain,change.setA_QTY_Current(assetBalance.getA_QTY_Current());
+A_ASSET_SPLIT,A_ASSET_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/process/FixedAssetSplit.java,43,doIt,ACCESSOR,WRITE,certain,assetSplit.setA_Asset_ID(assetId);
+A_DEPRECIATION_EXP,A_ASSET_REMAINING_F,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetSplit.java,670,createDepreciation,ACCESSOR,WRITE,certain,depreciationTarge.setA_Asset_Remaining_F(remainingFiscal);
+A_DEPRECIATION_EXP,HELP,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationExp.java,163,createDepreciation,ACCESSOR,WRITE,certain,depexp.setHelp(help);
+A_DEPRECIATION_EXP,DATEACCT,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationEntry.java,264,run,ACCESSOR,READ,certain,if (!period.isInPeriod(depexp.getDateAcct()))
+A_ASSET_DISPOSED,A_DISPOSAL_AMT,org.adempiere.asset/src/main/java/base/org/compiere/asset/controller/CalloutAssetDisposed.java,69,amt,ACCESSOR,WRITE,certain,MAssetDisposed.setA_Disposal_Amt(assetDisposed);
+A_ASSET,M_PRODUCT_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,122,forASI,CONSTANT,REFERENCE,certain,"whereClause += "" AND "" + COLUMNNAME_M_Product_ID + ""=?"";"
+A_ASSET,A_PARENT_ASSET_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,525,beforeSave,ACCESSOR,WRITE,certain,setA_Parent_Asset_ID(getA_Asset_ID());
+A_ASSET_DISPOSED,A_DISPOSAL_AMT,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,418,setA_Disposal_Amt,ACCESSOR,READ,certain,BigDecimal A_Disposal_Amt = bean.getA_Disposal_Amt();
+A_ASSET,M_PRODUCT_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,295,MAsset,ACCESSOR,WRITE,certain,setM_Product_ID(product.getM_Product_ID());
+A_ASSET,A_PARENT_ASSET_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,645,afterSave,SQL,WRITE,certain,"DB.executeUpdateEx(""UPDATE A_Asset SET A_Parent_Asset_ID=A_Asset_ID WHERE A_Asset_ID="" + A_Asset_ID, get_TrxName());"
+A_ASSET_DISPOSED,A_DISPOSED_METHOD,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetDisposed.java,67,MAssetDisposed,ACCESSOR,WRITE,certain,setA_Disposed_Method(A_DISPOSED_METHOD_Trade);
+A_ASSET,M_PRODUCT_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAsset.java,586,beforeSave,ACCESSOR,READ,certain,if (getM_Product_ID() > 0 && getM_AttributeSetInstance_ID() <= 0)
+A_ASSET_ACCT,A_ACCUMDEPRECIATION_ACCT,org.adempiere.asset/src/main/java/base/org/compiere/asset/acct/Doc_AssetReval.java,48,createFacts,ACCESSOR,READ,certain,"MAccount crd = MAccount.getValidCombination(getCtx(), assetAccount.getA_Accumdepreciation_Acct() , getTrxName());"
+A_DEPRECIATION_EXP,AD_CLIENT_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MDepreciationEntry.java,130,selectLines,SQL,READ,certain,"+ "" AND AD_Client_ID=? AND AD_Org_ID=?"";"
+A_ASSET_ADDITION,A_ASSET_ID,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetAddition.java,595,prepareIt,ACCESSOR,READ,certain,"MDepreciationWorkfile assetwk = MDepreciationWorkfile.get(getCtx(), getA_Asset_ID(), getPostingType(), get_TrxName());"
+A_ASSET_ACCT,A_DEPRECIATION_VARIABLE_PERC,org.adempiere.asset/src/main/java/base/org/compiere/asset/model/MAssetTransfer.java,210,completeIt,COPY,COPY,certain,"PO.copyValues(assetAcctPrev, assetAcct);"

@@ -467,7 +467,7 @@ With `-schema`, `*-taa.xml` also lists the `CREATE TABLE` statements of the sche
 | Step | Command | Output | Notes |
 |---|---|---|---|
 | Candidate accesses | `uv run tools/access_detection/find_accesses.py` | `02-access-analysis/other-accesses/candidates.csv` and a summary on stdout | Python standard library only (`python3 tools/access_detection/find_accesses.py` also works). Scans every Java file of `target/` (tests and generated `I_*`/`X_*` excluded). The file is overwritten on every run: manual corrections go to `accesses_other.csv`, never to `candidates.csv`. |
-| Reviewed inventory | see *From candidates to `accesses_other.csv`* below | `02-access-analysis/other-accesses/accesses_other.csv` | 138 accesses: 152 candidates minus 13 constructors, and the 2 rows of one split query merged (08.12.2026). |
+| Reviewed inventory | see *From candidates to `accesses_other.csv`* below | `02-access-analysis/other-accesses/accesses_other.csv` | 134 accesses: 152 candidates minus 13 constructors, the 2 rows of one split query merged (08.12.2026), minus 5 rows of commented-out code, plus 1 access added by hand (30.12.2026). |
 
 **Expected summary** (run of 08.12.2026, Linux): 22 studied tables, 3460 Java files scanned, 17 ORM classes mapped, **152 candidates**.
 
@@ -554,6 +554,21 @@ sed -i -E '/^base\/src\/org\/compiere\/model\/MIssueProject\.java,133,/d; s#^(ba
 
 It is the only such case: no other pair of `SQL` / `JDBC_HELPER` rows of the same file is less than 6 lines apart.
 
+#### Correction after step 3
+
+The scenarios of step 3 revealed two errors in the inventory (30.12.2026): a missing access, `MProduct.java:515`, and a row of commented-out code, `MInOut.java:2111`. A check of all the rows gave four more rows of commented-out code. Since then, `find_accesses.py` marks these 5 rows with the note `in a block comment`. It still writes them, so that the sample above is drawn from the same 139 rows; they are removed here. Explanation: [`other-accesses/README.md`](02-access-analysis/other-accesses/README.md#correction-after-step-3-30122026).
+
+```bash
+# Remove the 5 rows of commented-out code (expected count: 5)
+grep -c 'in a block comment' accesses_other.csv
+grep -v 'in a block comment' accesses_other.csv > tmp.csv && mv tmp.csv accesses_other.csv
+
+# Add the access missed by the script, before the other row of MProduct.java
+sed -i '/MProduct\.java,720,/i base/src/org/compiere/model/MProduct.java,515,PO,SELECT,A_ASSET_GROUP,"PO assetGroup = MTable.get(getCtx(), ""A_Asset_Group"").getPO(pc.getA_Asset_Group_ID(), get_TrxName());",manual,missed by the script and found in step 3 (S01)\r' accesses_other.csv
+
+wc -l accesses_other.csv   # expected: 135 (134 accesses + header)
+```
+
 ### 2.3 Structured access inventory
 
 The inventory is made of two files with the same columns (`file,line,mechanism,operation,tables,snippet,detected_by,note`), one per source, as the statement asks: [`accesses_other.csv`](02-access-analysis/other-accesses/accesses_other.csv) (step 2.2) and `accesses_sqlinspect.csv`, which adds `in_scope` and `sql`.
@@ -577,31 +592,72 @@ print(len(r), Counter(x['operation'] for x in r), Counter(x['in_scope'] for x in
 |---|---|---|---|
 | Statistics and figures | `uv run tools/statistics/access_stats.py` | `02-access-analysis/statistics/figures/*.png` (4 figures, 200 dpi), `tables/complexity.csv`, `tables/summary.csv`, `stats.md` | Reads `accesses_other.csv` (2.2), `accesses_sqlinspect.csv` (2.3) and `database-scope/studied-tables.txt`, never writes them. Needs `matplotlib` (in `pyproject.toml`). Deterministic. Counting rules and comments on the figures: [`02-access-analysis/statistics/README.md`](02-access-analysis/statistics/README.md). |
 
-The script first checks its inputs: 138 accesses, 641 SQLInspect rows, 22 tables, and no table outside the 22. If a check fails, it stops (exit code 1) with a message that names the file and the count it found. Expected output, one line:
+The script first checks its inputs: 134 accesses, 641 SQLInspect rows, 22 tables, and no table outside the 22. If a check fails, it stops (exit code 1) with a message that names the file and the count it found. Expected output, one line:
 
 ```
-138 accesses, 641 SQLInspect hotspots, 22 tables: 4 figures, 2 tables and stats.md written to 02-access-analysis/statistics/
+134 accesses, 641 SQLInspect hotspots, 22 tables: 4 figures, 2 tables and stats.md written to 02-access-analysis/statistics/
 ```
 
 Expected results (figure titles and `stats.md`):
 
-- **F1:** 63% of the accesses go through the ORM (`PO` 87, `QUERY_API` 29, `SQL` 19, `JDBC_HELPER` 3). Largest cell: `PO` × `SAVE` = 66.
-- **F2:** 139 table uses (one access, `MIssueProject.java:132`, spans 2 tables). `A_ASSET` gets 33 (24%). The 5 `A_ASSET_INFO_*` tables get 0.
-- **F3:** 36 files. The top 5 hold 63 accesses (46%). By module: `org.adempiere.asset` 131, `serverApps` 4, `base` 3.
-- **F4:** 641 hotspots, 35 resolved, 0 on the 22 tables (`in_scope` and the regex check agree), against 138 for the script.
-- **T1:** 48 accesses with SQL text: 0 joins, 3 with a subquery, 6 with an aggregate, 0 with `GROUP BY`, 42 concatenated or dynamic.
+- **F1:** 64% of the accesses go through the ORM (`PO` 86, `QUERY_API` 27, `SQL` 18, `JDBC_HELPER` 3). Largest cell: `PO` × `SAVE` = 64.
+- **F2:** 135 table uses (one access, `MIssueProject.java:132`, spans 2 tables). `A_ASSET` gets 32 (24%). The 5 `A_ASSET_INFO_*` tables get 0.
+- **F3:** 35 files. The top 5 hold 61 accesses (46%). By module: `org.adempiere.asset` 127, `serverApps` 4, `base` 3.
+- **F4:** 641 hotspots, 35 resolved, 0 on the 22 tables (`in_scope` and the regex check agree), against 134 in our inventory.
+- **T1:** 45 accesses with SQL text: 0 joins, 2 with a subquery, 5 with an aggregate, 0 with `GROUP BY`, 39 concatenated or dynamic.
 
 ```bash
-wc -l 02-access-analysis/statistics/tables/*.csv   # expected: 49 complexity.csv (48 + header), 117 summary.csv
+wc -l 02-access-analysis/statistics/tables/*.csv   # expected: 46 complexity.csv (45 + header), 116 summary.csv
 ```
 
 ### 2.5 Used logical subschema
 
-*No command yet.*
+| Step | Command | Output | Notes |
+|----|---------|-------------|---------------------------------|
+| Columns used by the code | `uv run tools/column_usage/column_usage.py` | `02-access-analysis/logical-subschema/`: `column_usages.csv`, `used_columns.csv`, `used_tables.csv` | Reads `target/`, the CSV files of 1.3 and `accesses_other.csv` (2.2). Standard library only, about 10 s. Deterministic. Rule, results and limits: [`02-access-analysis/logical-subschema/README.md`](02-access-analysis/logical-subschema/README.md). |
+| Figures | `uv run tools/column_usage/usage_figures.py` | `02-access-analysis/logical-subschema/figures/*.png` (3 figures, 200 dpi) | Reads the three CSV files above. Needs `matplotlib`; the style comes from `tools/statistics/access_stats.py`. Deterministic. |
+
+The script first checks that `columns.csv` has 22 tables and 704 columns. If not, it stops (exit code 1).
+
+```bash
+uv run tools/column_usage/column_usage.py
+# expected: 1798 uses found, 17 / 22 tables and 455 / 704 columns (64.6 %) in the LSS
+# used 292, key 53, technical 110, copied 60, ambiguous 0, unused 189
+wc -l 02-access-analysis/logical-subschema/{column_usages,used_columns,used_tables}.csv   # expected: 1799 column_usages.csv, 705 used_columns.csv, 23 used_tables.csv
+```
+
+```bash
+uv run tools/column_usage/usage_figures.py   # expected: written: 3 figures in 02-access-analysis/logical-subschema/figures
+ls 02-access-analysis/logical-subschema/figures/   # expected: the 3 PNG files
+```
+
+Expected figure titles:
+
+- **`subschema_per_table`:** 65% of the columns are in the used subschema.
+- **`most_used_columns`:** A_CREATEASSET is the most used column (37 uses).
+- **`columns_per_kind`:** the SQL text alone reveals 13% of the used columns (36 of 285).
+
+SQL of the LSS, without the unused tables and columns:
+
+```bash
+uv run tools/logical_schema/make_lss_ddl.py
+# expected: 17 tables, 455 columns, 35 FK (34 declared, 1 implicit)
+```
+
+**Manual step.** `02-access-analysis/logical-subschema/lss_dbmain_import.sql` is imported into DB-Main to draw the diagram (not done yet).
 
 ## 3. What-if analysis
 
-*No command yet.*
+### 3.1 Impact of a change
+
+The script of 2.5, with a table or a column, prints the code impacted by a change. It writes no file.
+
+```bash
+uv run tools/column_usage/column_usage.py A_ASSET.A_ASSET_GROUP_ID
+# expected: 23 uses in 8 files, 32 accesses to A_ASSET in 16 files, 2 generated classes, 3 SQL views
+```
+
+The scenarios have *no command yet*.
 
 ## 4. Quality assessment
 
@@ -814,6 +870,8 @@ cp candidates.csv accesses_other.csv
 grep -v ',script,other constructor' accesses_other.csv > tmp.csv && mv tmp.csv accesses_other.csv
 tail -n +2 accesses_other.csv | shuf -n 20 --random-source=<(yes) > sample.csv
 sed -i -E '/^base\/src\/org\/compiere\/model\/MIssueProject\.java,133,/d; s#^(base/src/org/compiere/model/MIssueProject\.java,132,SQL,SELECT,)A_ASSET,(.*,script,)\r$#\1A_ASSET;A_ASSET_GROUP,\2"same query as line 133, merged by hand"\r#' accesses_other.csv
+grep -v 'in a block comment' accesses_other.csv > tmp.csv && mv tmp.csv accesses_other.csv
+sed -i '/MProduct\.java,720,/i base/src/org/compiere/model/MProduct.java,515,PO,SELECT,A_ASSET_GROUP,"PO assetGroup = MTable.get(getCtx(), ""A_Asset_Group"").getPO(pc.getA_Asset_Group_ID(), get_TrxName());",manual,missed by the script and found in step 3 (S01)\r' accesses_other.csv
 cd ../..
 
 # 2.3 Structured access inventory
@@ -822,7 +880,12 @@ uv run tools/sqlinspect/make_inventory.py
 # 2.4 Statistics
 uv run tools/statistics/access_stats.py
 
-# 2.5, 3, 4: no command yet
+# 2.5 Used logical subschema
+uv run tools/column_usage/column_usage.py
+uv run tools/column_usage/usage_figures.py
+uv run tools/logical_schema/make_lss_ddl.py
+
+# 3, 4: no command yet
 
 # Expected: only files whose content legitimately changes on every run
 # (SQLInspect timings and entry order, see 2.1)
