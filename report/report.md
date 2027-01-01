@@ -5,7 +5,7 @@ author-meta: "Nathan Lambrechts, Louca Mathieu, Florian Stormacq"
 ---
 
 <!--
-DRAFT, 30.12.2026. Written with Claude Opus 5.6 (AI-generated) from the READMEs and the CSV files of the
+DRAFT, 01.01.2027. Written with Claude Opus 5.6 (AI-generated) from the READMEs and the CSV files of the
 repository; to be reviewed by Nathan Lambrechts, Louca Mathieu and Florian Stormacq.
 Every open point is marked [TODO: ...].
 -->
@@ -205,7 +205,7 @@ Figure 2 gives the distribution of the 134 accesses. Four observations can be ma
 
 The logical subschema (LSS) is the part of the LS that the code uses. A second script searches the code for each of the 704 columns. A column belongs to the LSS if hand-written code reads it, writes it or names it. The generated classes are ignored, because they contain every column. The keys and the technical columns of a used table are also kept, since `PO` needs them.
 
-The LSS contains **17 of the 22 tables and 450 of the 704 columns (64 %)**. In the example, `A_ASSET.A_ASSET_GROUP_ID` is part of it, with 23 uses in 8 files.
+The LSS contains **17 of the 22 tables and 455 of the 704 columns (65 %)**. In the example, `A_ASSET.A_ASSET_GROUP_ID` is part of it, with 23 uses in 8 files. In a random sample of 20 uses found by the script, 18 were correct. Seven columns that the script could not link to a table were added after reading the code.
 
 ![Columns of each table that belong to the LSS (in blue).](../02-access-analysis/logical-subschema/figures/subschema_per_table.png){width=70%}
 
@@ -213,7 +213,7 @@ Figure 3 shows where the unused columns are. The five tables `A_ASSET_INFO_*` ar
 
 An unused column cannot be removed without another check. ADempiere builds its windows from the dictionary, so a user can fill a column that no Java code names.
 
-[TODO: diagram of the LSS and manual check of the sample of 20 uses.]
+[TODO: link to the DB-Main diagram of the LSS.]
 
 Full results: [`sqlinspect-results/`][sqli], [`other-accesses/`][other], [`statistics/`][stats], [`logical-subschema/`][lss].
 
@@ -253,7 +253,7 @@ This line still compiles, and only fails when a user runs the process. Replacing
 
 ### 5.3 What the scenarios show
 
-The generated classes make most changes easier. The compiler reports all the lines to change in S03 (14) and S05 (8), and 20 of the 22 lines in S02.
+The generated classes make most changes easier. In S01, S02, S03 and S05, the compiler reports 84 of the 92 lines to change. However, 40 of these lines are reported only after the class `MAssetGroup` has been renamed by hand (S01).
 
 The remaining difficulties are of three kinds, which the compiler cannot detect:
 
@@ -267,7 +267,7 @@ Full results: [`03-what-if-analysis/`][whatif], with one file per scenario.
 
 ## 6. Quality assessment (step 4)
 
-[TODO: this section is a proposal based on the results of steps 1 to 3. The three authors must discuss and validate it.]
+This section gives the main findings. The complete lists are in the repository, with 6 merits and 10 drawbacks for the schema, and 2 merits and 6 drawbacks for the access code.
 
 ### 6.1 The schema
 
@@ -278,14 +278,16 @@ The schema has two main merits:
 
 | Drawback | Evidence | Recommendation |
 |:----------------------------|:-----------------------------------------|:-----------------------------------------|
-| Missing FKs | 108 implicit FKs, 4 of them between the studied tables | Declare these 4 first, after a search for rows without a target |
+| Missing FKs | 108 implicit FKs, 21 of them outside the technical columns | Declare these 21 first, after a search for rows without a target |
 | Wrong primary key | `A_ASSET_INFO_OTH` accepts one row per company | Use `A_ASSET_INFO_OTH_ID` as the key, in the database and in the dictionary |
 | Old columns kept next to new ones | The text column `CONVENTIONTYPE` is filled, but its replacement `A_DEPRECIATION_CONV_ID` is empty in the seed data | Move the values to the new column, then drop the old one |
 | Unused columns | 5 tables, and 51 of the 79 columns of `A_ASSET_CHANGE` | Check their use in the windows, then remove or document them |
 | Several descriptions of the same schema | The DDLUtils model misses 3 tables and 177 columns | Generate these files from the database, or delete them |
-| FK without an index | `A_ASSET.A_ASSET_GROUP_ID` | Add an index (S11), after measuring its effect on a filled database |
+| Redundant tables | The three depreciation catalogues have the same structure | Merge them into one table (S06) |
+| Imprecise types | 25 of the 82 yes/no columns accept any character | Add the missing `CHECK` constraints |
+| FKs without an index | None of the 96 FK columns has an index | Start with `A_ASSET.A_ASSET_GROUP_ID` (S11), after measuring the effect on a filled database |
 
-: Drawbacks of the schema.
+: Main drawbacks of the schema.
 
 ### 6.2 The data access code
 
@@ -296,19 +298,20 @@ The data access code also has two main merits:
 
 | Drawback | Evidence | Recommendation |
 |:----------------------------|:-----------------------------------------|:-----------------------------------------|
+| Mixed technologies | 8 of the 17 accessed tables use both the ORM and SQL, often for simple queries | Use the ORM by default, and keep SQL for complex queries |
+| Writes that bypass the ORM | 10 of the 75 writes are in SQL, so the checks of the model are not executed | Use the ORM when a single row changes, and document the other cases |
 | Names written by hand in SQL strings | 8 lines in S01 and S02 | Use the generated constants, as `MAssetGroup.java` already does at line 143 |
-| Queries that tools cannot read | SQLInspect rebuilds 35 queries out of 641 | Keep each query in one constant string with parameters when possible |
-| Dead code | `MDepreciationMethod` and `MDepreciationConvention` are never used; 5 accesses are commented out | Remove it, since Git keeps the history |
-| Duplicated code | The same block sets the inventory number twice in `MAsset` | Move it to one method |
-| Late check of mandatory columns | `PO.isMandatoryOK()` exists but is never called (S04) | Call it before saving, to give a clear error message |
+| Queries that tools cannot read | SQLInspect rebuilds 35 queries out of 641 | Write each query as one constant, with parameters for the values |
+| Dead and duplicated code | `MDepreciationMethod` and `MDepreciationConvention` are never used; `MAsset` sets the inventory number twice | Remove the dead code, and keep one block for the inventory number |
+| Late check of mandatory columns | `PO.isMandatoryOK()` exists but is never called (S04) | Call it before saving, once the default values of the database are also in the dictionary |
 
 : Drawbacks of the data access code.
 
-Full results: [TODO: `04-quality-assessment/` is still empty].
+Full results: [`04-quality-assessment/`][quality].
 
 ## 7. Limitations
 
-- **The program was never run.** The windows that ADempiere builds from its dictionary also read and write the tables, and this analysis does not see them. The used part of the schema may therefore be larger than 64 %.
+- **The program was never run.** The windows that ADempiere builds from its dictionary also read and write the tables, and this analysis does not see them. The used part of the schema may therefore be larger than 65 %.
 - **Some accesses may be missing.** The script searches for text patterns and does not fully understand Java.
 - **The recall of the "name and role" heuristic is optimistic.** Its rules were written while looking at the FKs that it had to find.
 - **The seed database is almost empty.** 17 of the 22 tables have no row, so the effect of a scenario on the data was deduced from the code.
@@ -318,7 +321,7 @@ Full results: [TODO: `04-quality-assessment/` is still empty].
 
 The fixed-asset database of ADempiere contains more links than it declares. 108 implicit foreign keys were confirmed in addition to the 96 declared ones, mostly thanks to regular names and to the application dictionary.
 
-The code uses 17 of the 22 tables and 64 % of the columns. It rarely contains the SQL that it sends, which explains why SQLInspect finds no query on these tables and why another method was needed.
+The code uses 17 of the 22 tables and 65 % of the columns. It rarely contains the SQL that it sends, which explains why SQLInspect finds no query on these tables and why another method was needed.
 
 For the scenarios studied so far, a change is easy to follow when the code uses the generated classes. It is riskier when a name is written in a string, or when a link is not declared. The first improvements to make are therefore to declare the missing foreign keys and to replace the hand-written names with the generated constants.
 
@@ -343,3 +346,4 @@ For more details, see [`AI_USAGE.md`][ai], which gives the models, the prompts a
 [stats]: https://github.com/fstormacq/Master2-EIS/tree/main/02-access-analysis/statistics
 [lss]: https://github.com/fstormacq/Master2-EIS/tree/main/02-access-analysis/logical-subschema
 [whatif]: https://github.com/fstormacq/Master2-EIS/tree/main/03-what-if-analysis
+[quality]: https://github.com/fstormacq/Master2-EIS/tree/main/04-quality-assessment
