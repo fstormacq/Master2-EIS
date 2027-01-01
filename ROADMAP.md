@@ -277,7 +277,7 @@ Démarche (environ 1 jour) :
 - [x] Déterminer les colonnes utilisées avec un petit script (`tools/column_usage/column_usage.py`) : pour chaque colonne des 22 tables, chercher dans le code son nom dans du SQL, `getX`/`setX` et `COLUMNNAME_X`. Plus simple et plus fiable que de déduire les colonnes accès par accès
 - [ ] Retirer du LS les tables et colonnes jamais accédées
 - [ ] Produire le LSS sous forme de diagramme, avec la liste des éléments retirés
-- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 450 colonnes sur 704 (63,9 %), 17 tables sur 22
+- [x] Chiffrer la proportion du LS réellement utilisée (le prof a cité ce chiffre comme particulièrement intéressant) : 455 colonnes sur 704 (64,6 %), 17 tables sur 22
 - [x] Vérifier un échantillon de `column_usages.csv`, comme en 2.2 : **18/20** ([`sample_review.md`](02-access-analysis/logical-subschema/sample_review.md))
 
 ### 2.6 Usage d'un LLM (facultatif)

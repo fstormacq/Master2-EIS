@@ -696,8 +696,8 @@ The script first checks that `columns.csv` has 22 tables and 704 columns. If not
 
 ```{bash}
 uv run tools/column_usage/column_usage.py
-# expected: 1798 uses found, 17 / 22 tables and 450 / 704 columns (63.9 %) in the LSS
-# used 287, key 53, technical 110, copied 64, ambiguous 0, unused 190
+# expected: 1798 uses found, 17 / 22 tables and 455 / 704 columns (64.6 %) in the LSS
+# used 292, key 53, technical 110, copied 60, ambiguous 0, unused 189
 wc -l 02-access-analysis/logical-subschema/{column_usages,used_columns,used_tables}.csv   # expected: 1799 column_usages.csv, 705 used_columns.csv, 23 used_tables.csv
 ```
 
@@ -708,11 +708,18 @@ ls 02-access-analysis/logical-subschema/figures/   # expected: the 3 PNG files
 
 Expected figure titles:
 
-- **`subschema_per_table`:** 64% of the columns are in the used subschema.
+- **`subschema_per_table`:** 65% of the columns are in the used subschema.
 - **`most_used_columns`:** A_CREATEASSET is the most used column (37 uses).
 - **`columns_per_kind`:** the SQL text alone reveals 13% of the used columns (36 of 285).
 
-The LSS diagram has *no command yet*: it depends on the logical schema of step 1.5.
+SQL of the LSS, without the unused tables and columns:
+
+```{bash}
+uv run tools/logical_schema/make_lss_ddl.py
+# expected: 17 tables, 455 columns, 35 FK (34 declared, 1 implicit)
+```
+
+**Manual step.** `02-access-analysis/logical-subschema/lss_dbmain_import.sql` is imported into DB-Main to draw the diagram (not done yet).
 
 ## 3. What-if analysis
 
