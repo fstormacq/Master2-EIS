@@ -62,6 +62,39 @@ Many classes have a `getName()` or a `getDescription()`. The script therefore lo
 - **The accounting settings are copied, not used.** 24 columns of `A_ASSET_GROUP_ACCT` and 16 of `A_ASSET_ACCT` only go from the group to the asset. Most of them are the `A_REVAL_*` and `A_DISPOSAL_*` accounts.
 - **Most used columns:** `A_ASSET_ADDITION.A_CREATEASSET` (37 uses), `A_ASSET.A_ASSET_ID` (34), `A_ASSET_ADDITION.A_ASSET_ID` and `A_DEPRECIATION_WORKFILE.A_ASSET_COST` (28), `A_DEPRECIATION_WORKFILE.A_ACCUMULATED_DEPR` (27). Copies and ambiguous uses are left out.
 
+## Removed from the logical schema
+
+The LSS is the logical schema of step 1.5 without 5 tables, 249 columns and 5 foreign keys.
+
+- **Tables removed:** `A_ASSET_INFO_FIN` (22 columns), `A_ASSET_INFO_INS` (17 columns), `A_ASSET_INFO_LIC` (17 columns), `A_ASSET_INFO_OTH` (26 columns), `A_ASSET_INFO_TAX` (16 columns). No hand-written code uses these tables, which hold 98 columns in total.
+- **Foreign keys removed:** the link of each of these five tables to `A_ASSET`.
+- **Columns removed from the other tables:** 151 columns in 16 tables. `A_ASSET_DELIVERY` is the only table that keeps all its columns.
+
+| Table | Columns | Removed | `unused` | `copied` |
+|---|---:|---:|---:|---:|
+| `A_ASSET_CHANGE` | 79 | 51 | 51 | 0 |
+| `A_ASSET_GROUP_ACCT` | 49 | 25 | 1 | 24 |
+| `A_ASSET_ACCT` | 50 | 17 | 1 | 16 |
+| `A_ASSET` | 70 | 14 | 0 | 14 |
+| `A_DEPRECIATION_WORKFILE` | 44 | 7 | 1 | 6 |
+| `A_ASSET_DISPOSED` | 39 | 5 | 5 | 0 |
+| `A_ASSET_SPLIT` | 45 | 5 | 5 | 0 |
+| `A_DEPRECIATION` | 15 | 5 | 5 | 0 |
+| `A_DEPRECIATION_CONVENTION` | 15 | 5 | 5 | 0 |
+| `A_ASSET_ADDITION` | 52 | 4 | 4 | 0 |
+| `A_DEPRECIATION_METHOD` | 14 | 4 | 4 | 0 |
+| `A_ASSET_GROUP` | 21 | 3 | 3 | 0 |
+| `A_ASSET_TYPE` | 15 | 2 | 2 | 0 |
+| `A_DEPRECIATION_EXP` | 37 | 2 | 2 | 0 |
+| `A_ASSET_CLASS` | 20 | 1 | 1 | 0 |
+| `A_ASSET_PRODUCT` | 15 | 1 | 1 | 0 |
+
+The names of the 249 columns are the rows of [`used_columns.csv`](used_columns.csv) with `in_lss = no`:
+
+```bash
+awk -F, '$4 == "no" { print $1 "." $2, $3 }' 02-access-analysis/logical-subschema/used_columns.csv
+```
+
 ## Figures
 
 Same style as step 2.4. A use is one place in the code, not one execution.

@@ -77,4 +77,5 @@ The conclusions do not change. The ORM and `Query` still account for 84 % of the
 
 - **Regular expressions, not a Java parser.** The script does not know the type of a variable that is not declared in the same file, nor the value of a table name passed through a variable or a method parameter. Such accesses are missed, which is why the recall is unknown.
 - **Code locations, not executions.** A line is listed once, whether it runs once or in a loop, and whatever path leads to it. An access hidden behind a helper (`MDepreciationWorkfile.forA_Asset_ID(...)`) is listed where the helper sends the query, not where it is called.
+- **One query is never sent.** `MIssueProject.java:132` builds a `SELECT` on `A_ASSET` and `A_ASSET_GROUP`, but the method ends without running it. The row stays in the inventory because this code is compiled and names the tables, so it must be changed with the schema.
 - **Line of the call only**, no end line: the statement accepts it.
